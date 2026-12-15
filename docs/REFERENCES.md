@@ -19,6 +19,7 @@ Each entry says what the code takes from it. BibTeX is below the list.
 | Standish & Williams, JPL "Keplerian elements for approximate positions of the major planets" | Mars's orbital node and inclination (J2000) | `frames.py` |
 | Allison & McEwen (2000) | perihelion at Ls 251° and today's tilt, the sky frame's check | `tests/test_frames.py` |
 | Anderson & Francis (2012); d3-celestial (O. Frohn, BSD 3-Clause) | star positions, magnitudes, colours and constellation figures | `scripts/build_sky.py` |
+| Richardson & Mischna (2005); Haberle et al. (2001) | surface melting criterion and the o25/o25_pe/o45/o45_pe runs | `scripts/compare_surface_melting.py`, [VALIDATION.md](VALIDATION.md) |
 | Vos et al. (2023); Schorghofer (2007); Schorghofer & Forget (2012); Head et al. (2003); Smith et al. (2009) | validation benchmarks | `validation.py`, [VALIDATION.md](VALIDATION.md) |
 
 ```bibtex
@@ -96,6 +97,14 @@ Each entry says what the code takes from it. BibTeX is below the list.
   author = {Posiolova, L. V. and others}, year = {2022},
   title = {Largest recent impact craters on {Mars}: Orbital imaging and surface seismic co-investigation},
   journal = {Science}, volume = {378}, pages = {412--417}, doi = {10.1126/science.abq7704}}
+@article{RichardsonMischna2005,
+  author = {Richardson, M. I. and Mischna, M. A.}, year = {2005},
+  title = {Long-term evolution of transient liquid water on {Mars}},
+  journal = {J. Geophys. Res.}, volume = {110}, pages = {E03003}, doi = {10.1029/2004JE002367}}
+@article{Haberle2001,
+  author = {Haberle, R. M. and others}, year = {2001},
+  title = {On the possibility of liquid water on present-day {Mars}},
+  journal = {J. Geophys. Res.}, volume = {106}, pages = {23317--23326}, doi = {10.1029/2000JE001360}}
 @article{Archinal2011,
   author = {Archinal, B. A. and others}, year = {2011},
   title = {Report of the {IAU} Working Group on Cartographic Coordinates and Rotational Elements: 2009},

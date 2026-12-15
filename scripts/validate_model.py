@@ -77,11 +77,52 @@ The two-stream solver is checked against limits with exact answers, not against 
 """
 
 
+def surface_melting_section(path: Path) -> str:
+    """Markdown for the surface-melting comparison written by scripts/compare_surface_melting.py, if present."""
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    fmt = lambda v, f: "-" if v is None else format(v, f)  # noqa: E731
+    lines = [
+        "",
+        "## Surface melting against Richardson & Mischna (2005)",
+        "",
+        "Richardson & Mischna (2005, JGR 110, E03003) map transient liquid water potential from a GCM: the *surface*",
+        "above 273 K while the pressure is above the triple point. Their o25, o25_pe, o45 and o45_pe runs match our",
+        "tilt and perihelion cases. `scripts/compare_surface_melting.py` gives the same quantities here (nominal",
+        "surface, no dust), with how warm ground ice gets beside them. Pressure is the MOLA zonal mean.",
+        "",
+        "| Run | Lat | Surface max (K) | Sols a year above 273 K | Pressure (Pa) | Ice table (m) | Ice-table max (K) | Ice 2 cm down, max (K) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in data["rows"]:
+        lines.append(f"| {r['case']} | {r['lat']:.0f}°N | {r['surface_max_K']:.1f} | {r['sols_above_273']} | "
+                     f"{fmt(r['pressure_Pa'], '.0f')} | {fmt(r['ice_table_m'], '.2f')} | "
+                     f"{fmt(r['ice_table_max_K'], '.1f')} | {fmt(r['ice_2cm_max_K'], '.1f')} |")
+    lines += [
+        "",
+        "**Reading it.** At 40°N the surface passes 273 K on 141 to 265 sols a year in all four runs, and the band's",
+        "mean pressure (about 760 Pa) is above the triple point, so the paper's surface criterion is met there even",
+        "today, as the paper and Haberle et al. (2001) find for much of the planet. Ice does not share that warmth:",
+        "where the ice table is within 1 m it peaks at 212-228 K, and ice placed 2 cm down peaks at 228-258 K (30-50°N). So the",
+        "paper's \"transient melting\" is warm dry ground, not melting ground ice, and it does not contradict the ice",
+        "result here.",
+        "",
+        "**Not validated.** The paper's TLWP maps and zonal means were not digitized: its full text and figures",
+        "could not be read from this environment. The comparison above uses the run definitions and the criterion",
+        "from the paper's text, and the signs it reports (today's surface passes 273 K widely; perihelion in northern",
+        "summer moves the region north), which `tests/test_compare_surface_melting.py` checks.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     with np.load(root / "data" / "results" / "freeze_thaw_grid.npz") as d:
         rows = run_benchmarks({k: d[k] for k in d.files})
-    (root / "docs" / "VALIDATION.md").write_text(INTRO + to_markdown(rows) + OUTRO)
+    melting = surface_melting_section(root / "data" / "results" / "surface_melting_rm2005.json")
+    (root / "docs" / "VALIDATION.md").write_text(INTRO + to_markdown(rows) + OUTRO + melting)
     # the same rows for the website's Methods page
     web = root / "web" / "public" / "data" / "validation.json"
     web.parent.mkdir(parents=True, exist_ok=True)

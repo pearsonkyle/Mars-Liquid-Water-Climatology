@@ -126,6 +126,7 @@ const COMPONENT_CHECKS: [string, string, string][] = [
   ["Vapour pressure", "611.65 Pa at the triple point", "independent"],
   ["Equilibrium ice table", "published margins, swing, mantle reach, Phoenix depth (table above)", "independent; 4 of 6 pass"],
   ["Freeze–thaw counter", "crossings of a constructed series", "internal"],
+  ["Surface melting", "surface above 273 K at 40°N in Richardson & Mischna's (2005) four runs; ice stays below 258 K (VALIDATION.md)", "independent (signs only; maps not digitized)"],
   ["Sky and orbit view", "IAU pole and orbit give today's tilt (25.19°) and perihelion at Ls 251.00° (Mars24); Sun on the equator at the equinoxes", "independent"],
   ["Obliquity history", "La2004 parsing, perihelion blend limits, totals over a constant orbit", "internal"],
   ["Elevation and water maps", "pressure scale height, pore-ice water, lower ground keeps more ice", "internal"],
@@ -216,6 +217,8 @@ function ReferencesTab() {
     ["Smith et al. (2009)", "Phoenix ice depth; validation", "10.1126/science.1172339"],
     ["Dundas et al. (2014)", "ice exposed by new impacts to 39°N; validation", "10.1002/2013JE004482"],
     ["Posiolova et al. (2022)", "ice exposed by an impact at 35°N; validation", "10.1126/science.abq7704"],
+    ["Richardson & Mischna (2005)", "surface melting criterion; validation", "10.1029/2004JE002367"],
+    ["Haberle et al. (2001)", "liquid water potential today; validation", "10.1029/2000JE001360"],
     ["Archinal et al. (2011)", "Mars's pole (IAU WGCCRE 2009); the sky frame", "10.1007/s10569-010-9320-4"],
     ["Allison & McEwen (2000)", "Mars seasons and perihelion at Ls 251°; sky-frame check", "10.1016/S0032-0633(99)00092-6"],
     ["Anderson & Francis (2012)", "XHIP star positions, magnitudes and colours", "10.1134/S1063773712050015"],
@@ -241,7 +244,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.3.2},
+  version = {0.3.3},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>
