@@ -20,6 +20,9 @@ fails if the three ice-margin rows drift out of range.
 * **Ice-table depth at the Phoenix site** is too deep by about 8x. The model uses one global water
   column, but northern summer air at 68 N holds much more vapour. Latitude- and season-dependent humidity
   (from the Mars Climate Database) is the next fix; it moves the absolute depths, not the margin's shape.
+* **Present-day ice edge.** For the same reason, today's model keeps ice within 1 m only poleward of about
+  56°N, while new impact craters have exposed ice at 39°N (Dundas et al. 2014) and 35°N (Posiolova et al.
+  2022). Either that ice is out of equilibrium or the air is wetter than the model assumes.
 
 ## Every component and its check
 
