@@ -90,7 +90,7 @@ function MethodsTab() {
         check={<>today's tilt, the equinoxes and the perihelion season from the pole and orbit alone (<Code path="tests/test_frames.py" />, <Code path="web/src/sky.test.ts" />)</>}>
         <p>The scene's +y is the orbit's north and +x the Sun's direction at northern summer solstice (L<sub>s</sub> 90°), so the spin axis leans toward +x by the tilt. Stars to V = 6 (XHIP, via d3-celestial) are rotated into that frame with Mars's IAU pole (α 317.68°, δ 52.89°) and the orbit's node (49.56°) and inclination (1.85°). That pole and orbit give a tilt of 25.19° and put perihelion at L<sub>s</sub> 251.00°, the values Mars24 uses, which is the check that the sky is placed right. The sky is today's: when you change the tilt the stars do not move.</p>
         <div className="eq">Sun from Mars = (sin L<sub>s</sub>, 0, cos L<sub>s</sub>), &nbsp; Mars from Sun = −r(L<sub>s</sub>) · (sin L<sub>s</sub>, 0, cos L<sub>s</sub>)</div>
-        <p>The Orbit view moves Mars by Kepler's equation (the same <Code path="web/src/model/orbit.ts" /> the Analyze model uses), one Mars year in 24 s, with the tilt, eccentricity and perihelion of the climate shown. Distances are to scale; the Sun and Mars are not. On the globe the Sun has its true size seen from Mars (0.35° across). Shading, the Sun's limb darkening and the star sizes are adapted from the <a href="https://github.com/pearsonkyle/exoplanet-science-lab">Exoplanet Science Lab</a>'s renderer.</p>
+        <p>The Orbit view moves Mars by Kepler's equation (the same <Code path="web/src/model/orbit.ts" /> the Analyze model uses), one Mars year in 24 s, with the tilt, eccentricity and perihelion of the climate shown. Distances are to scale; the Sun and Mars are not. On the globe the Sun has its true size seen from Mars (0.35° across). Relief comes from a normal map of the HRSC–MOLA elevation model at about 0.05° (<Code path="scripts/make_normal_map.py" />, tested on ramps whose slopes are known), with slopes multiplied by 6 so they show on a whole planet; it shades the picture only and no model value uses it. Shadows are not cast. Shading, the Sun's limb darkening and the star sizes are adapted from the <a href="https://github.com/pearsonkyle/exoplanet-science-lab">Exoplanet Science Lab</a>'s renderer.</p>
       </Method>
     </>
   );
@@ -105,6 +105,7 @@ function DataTab() {
         <tbody>
           <tr><td>Orbital history (La2004)</td><td>Laskar et al. 2004, IMCCE</td><td>free for research, cite the paper</td><td>downloaded on first use, not redistributed; used in <code>history.json</code></td></tr>
           <tr><td>Elevation</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>data/results/mola_elevation_0p5deg.npz</code></td></tr>
+          <tr><td>Globe relief</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>textures/mars_normal.jpg</code> (<code>scripts/make_normal_map.py</code>; slopes × 6)</td></tr>
           <tr><td>Globe colour</td><td>Viking MDIM 2.1 colour mosaic, USGS Astrogeology</td><td>public domain</td><td><code>textures/mars_color.jpg</code> (<code>scripts/fetch_viking_color.py</code>)</td></tr>
           <tr><td>Model grids</td><td>this repository</td><td>MIT</td><td><code>data/results/*.npz</code> → <code>ice.json</code>, <code>history.json</code>, <code>maps.json</code></td></tr>
           <tr><td>Brain terrain detections</td><td><a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>, HiRISE (NASA/JPL/University of Arizona)</td><td>HiRISE images are public; detections MIT</td><td><code>detections.json</code></td></tr>
@@ -240,7 +241,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.3.1},
+  version = {0.3.2},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>

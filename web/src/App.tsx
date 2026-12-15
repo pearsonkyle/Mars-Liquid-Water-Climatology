@@ -36,6 +36,7 @@ const LAYER_LABELS: { key: keyof Layers; label: string }[] = [
   { key: "bands", label: "Brain terrain bands" },
   { key: "confirmed", label: "Confirmed detections" },
   { key: "candidates", label: "Candidate detections" },
+  { key: "relief", label: "Relief shading from elevation" },
   { key: "sky", label: "Stars and constellations" },
 ];
 
@@ -55,7 +56,7 @@ export function App() {
   const [perihelion, setPerihelion] = useState(251);
   const [spinning, setSpinning] = useState(true);
   const [flatLight, setFlatLight] = useState(false);
-  const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true, sky: true });
+  const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true, sky: true, relief: true });
   const [view, setView] = useState<View>("globe");
   const [sky, setSky] = useState<Sky | null>(null);
   const [history, setHistory] = useState<History | null>(null);

@@ -18,6 +18,7 @@ export interface Layers {
   confirmed: boolean;
   candidates: boolean;
   sky: boolean;
+  relief: boolean;
 }
 
 /** Where the Sun is, as seen from the planet: a unit vector in world space, and whether figures want even light. */
@@ -64,11 +65,16 @@ export interface GlobeProps {
 // The colour mosaic is used as it is: no tint.
 const TINT = new THREE.Color(1, 1, 1);
 
-function Surface({ light }: { light: Light }) {
-  const tex = useLoader(THREE.TextureLoader, "textures/mars_color.jpg");
+function Surface({ light, relief }: { light: Light; relief: boolean }) {
+  const [tex, normal] = useLoader(THREE.TextureLoader, ["textures/mars_color.jpg", "textures/mars_normal.jpg"]);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const material = useLitMaterial(marsFrag, light, { uMap: { value: tex }, uTint: { value: TINT }, uHaze: { value: HAZE } });
+  normal.colorSpace = THREE.NoColorSpace; // directions, not colours: no sRGB decoding
+  normal.anisotropy = 4;
+  const material = useLitMaterial(marsFrag, light, {
+    uMap: { value: tex }, uNormal: { value: normal }, uTint: { value: TINT }, uHaze: { value: HAZE },
+    uRelief: { value: relief ? 1 : 0 },
+  });
   return (
     <mesh material={material}>
       <sphereGeometry args={[1, 128, 64]} />
@@ -221,7 +227,7 @@ export function Planet({ obliquity, codes, lat, points, bands, layers, spinning,
       <SpinAxis />
       <Haze light={light} />
       <group ref={spin}>
-        <Surface light={light} />
+        <Surface light={light} relief={layers.relief} />
         {map ? <MapTexture {...map} light={light} /> : <StateLayer codes={codes} lat={lat} layers={layers} light={light} />}
         {layers.candidates && <Points points={weak} size={0.0035} color={COLORS.candidateWeak} />}
         {layers.candidates && <Points points={candidates} size={0.0055} color={COLORS.candidate} />}

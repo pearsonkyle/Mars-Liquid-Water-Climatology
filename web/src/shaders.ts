@@ -7,10 +7,17 @@ const OUTPUT = /* glsl */ `
   #include <tonemapping_fragment>
   #include <colorspace_fragment>`;
 
+// vEast and vNorth are the sphere's local east and north in world space (east = +u of three.js's sphere),
+// the frame the normal map is written in.
 export const litVert = /* glsl */ `
-varying vec3 vNw; varying vec3 vWorld; varying vec2 vUv;
+varying vec3 vNw; varying vec3 vWorld; varying vec2 vUv; varying vec3 vEast; varying vec3 vNorth;
 void main(){
   vUv = uv;
+  vec3 n0 = normalize(position);
+  vec3 e = cross(vec3(0.0, 1.0, 0.0), n0);
+  e = length(e) < 1e-4 ? vec3(1.0, 0.0, 0.0) : normalize(e);
+  vEast = normalize(mat3(modelMatrix) * e);
+  vNorth = normalize(mat3(modelMatrix) * cross(n0, e));
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNw = normalize(mat3(modelMatrix) * normal);
@@ -20,17 +27,28 @@ void main(){
 // Mars's surface: the colour mosaic lit by the Sun with a soft terminator (ESL planetFrag), a dim night side so
 // the globe still reads in the dark, and a butterscotch haze on the lit limb. uFlat gives even light for figures.
 export const marsFrag = /* glsl */ `
-uniform sampler2D uMap; uniform vec3 uTint; uniform vec3 uSun; uniform vec3 uHaze; uniform float uFlat;
-varying vec3 vNw; varying vec3 vWorld; varying vec2 vUv;
+uniform sampler2D uMap; uniform sampler2D uNormal; uniform vec3 uTint; uniform vec3 uSun; uniform vec3 uHaze;
+uniform float uFlat; uniform float uRelief;
+varying vec3 vNw; varying vec3 vWorld; varying vec2 vUv; varying vec3 vEast; varying vec3 vNorth;
 void main(){
   vec3 N = normalize(vNw);
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 base = texture2D(uMap, vUv).rgb * uTint;
+  // Relief: the normal map (scripts/make_normal_map.py) is east, north, up on the sphere.
+  vec3 t = texture2D(uNormal, vUv).xyz * 2.0 - 1.0;
+  vec3 Nd = normalize(normalize(vEast) * t.x + normalize(vNorth) * t.y + N * t.z);
   float ndl = dot(N, uSun);
   float diff = smoothstep(-0.08, 0.55, ndl);
+  // Slopes facing the Sun brighten and slopes facing away darken, most strongly at low Sun near the terminator.
+  float relief = clamp(dot(Nd, uSun) / max(ndl, 0.12), 0.0, 2.2);
   float rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
-  vec3 lit = base * (0.12 + diff * 1.1) + uHaze * rim * (0.04 + 0.85 * smoothstep(-0.35, 0.3, ndl));
-  vec3 flat_ = base * 1.05 + uHaze * rim * 0.2;
+  vec3 lit = base * (0.12 + diff * 1.1 * mix(1.0, relief, uRelief)) + uHaze * rim * (0.04 + 0.85 * smoothstep(-0.35, 0.3, ndl));
+  // Even light for figures: a hillshade lit from the upper left of the view.
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  vec3 Lv = normalize(up * 0.7 - right * 0.5 + V * 0.6);
+  float hill = 1.0 + uRelief * 1.6 * (dot(Nd, Lv) - dot(N, Lv));
+  vec3 flat_ = base * 1.05 * clamp(hill, 0.4, 1.6) + uHaze * rim * 0.2;
   gl_FragColor = vec4(mix(lit, flat_, uFlat), 1.0);
   ${OUTPUT}
 }`;
