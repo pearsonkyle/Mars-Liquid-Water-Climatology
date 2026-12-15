@@ -104,7 +104,8 @@ function DataTab() {
         <thead><tr><th>Data</th><th>Source</th><th>Terms</th><th>Here</th></tr></thead>
         <tbody>
           <tr><td>Orbital history (La2004)</td><td>Laskar et al. 2004, IMCCE</td><td>free for research, cite the paper</td><td>downloaded on first use, not redistributed; used in <code>history.json</code></td></tr>
-          <tr><td>Elevation</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>data/results/mola_elevation_0p5deg.npz</code>; basemap <code>textures/mola.jpg</code></td></tr>
+          <tr><td>Elevation</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>data/results/mola_elevation_0p5deg.npz</code></td></tr>
+          <tr><td>Globe colour</td><td>Viking MDIM 2.1 colour mosaic, USGS Astrogeology</td><td>public domain</td><td><code>textures/mars_color.jpg</code> (<code>scripts/fetch_viking_color.py</code>)</td></tr>
           <tr><td>Model grids</td><td>this repository</td><td>MIT</td><td><code>data/results/*.npz</code> → <code>ice.json</code>, <code>history.json</code>, <code>maps.json</code></td></tr>
           <tr><td>Brain terrain detections</td><td><a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>, HiRISE (NASA/JPL/University of Arizona)</td><td>HiRISE images are public; detections MIT</td><td><code>detections.json</code></td></tr>
           <tr><td>Rock statistics</td><td><a href={ROCK_REPO}>Mars-Rock-Detector</a></td><td>MIT</td><td><code>rocks.json</code></td></tr>
@@ -239,7 +240,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.3.0},
+  version = {0.3.1},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>

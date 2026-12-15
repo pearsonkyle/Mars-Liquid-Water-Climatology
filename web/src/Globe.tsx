@@ -61,10 +61,11 @@ export interface GlobeProps {
   map?: { layer: MapLayer; ramp: Ramp; cols: number; rows: number } | null;
 }
 
-const TINT = new THREE.Color(COLORS.marsTint);
+// The colour mosaic is used as it is: no tint.
+const TINT = new THREE.Color(1, 1, 1);
 
 function Surface({ light }: { light: Light }) {
-  const tex = useLoader(THREE.TextureLoader, "textures/mola.jpg");
+  const tex = useLoader(THREE.TextureLoader, "textures/mars_color.jpg");
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const material = useLitMaterial(marsFrag, light, { uMap: { value: tex }, uTint: { value: TINT }, uHaze: { value: HAZE } });
@@ -240,13 +241,46 @@ const SUN_DIR = new THREE.Vector3(1, 0, 0);
 const SUN_DISTANCE = 60;
 const SUN_RADIUS = SUN_DISTANCE * Math.tan(((0.2667 / 1.524) * Math.PI) / 180);
 
-export function Globe(props: GlobeProps & { sky: Sky | null }) {
-  const { sky, ...planet } = props;
+/**
+ * Keeps the "Sun" label on the Sun: beside it when it is in view, otherwise at the edge of the view with an
+ * arrow pointing to it. Writes straight to the label's style each frame, so nothing re-renders.
+ */
+function SunTracker({ label }: { label: React.RefObject<HTMLElement | null> }) {
+  const p = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    const el = label.current;
+    if (!el) return;
+    p.set(SUN_DISTANCE, 0, 0).project(camera);
+    const behind = p.z > 1;
+    let x = p.x, y = p.y;
+    if (behind) { x = -x; y = -y; }
+    const inView = !behind && Math.abs(x) < 0.92 && Math.abs(y) < 0.9;
+    const arrow = el.firstElementChild as HTMLElement | null;
+    if (inView) {
+      el.style.transform = `translate(${((x + 1) / 2) * size.width + 14}px, ${((1 - y) / 2) * size.height - 8}px)`;
+      if (arrow) arrow.style.display = "none";
+      return;
+    }
+    // push the direction out to the edge of the view, keeping a margin for the text
+    const k = 0.88 / Math.max(Math.abs(x), Math.abs(y) / 0.92, 1e-6);
+    const ex = ((x * k + 1) / 2) * size.width, ey = ((1 - y * k) / 2) * size.height;
+    el.style.transform = `translate(${Math.min(size.width - 70, Math.max(8, ex - 30))}px, ${ey - 8}px)`;
+    if (arrow) {
+      arrow.style.display = "inline-block";
+      arrow.style.transform = `rotate(${Math.atan2(-y, x)}rad)`;
+    }
+  });
+  return null;
+}
+
+export function Globe(props: GlobeProps & { sky: Sky | null; sunLabel?: React.RefObject<HTMLElement | null> }) {
+  const { sky, sunLabel, ...planet } = props;
   return (
     <Canvas camera={{ position: [2.4, 0.3, 2.3], fov: 40, far: 2000 }} dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }}>
       <color attach="background" args={[COLORS.space]} />
       {props.layers.sky && !props.flatLight && <StarSky sky={sky} />}
       {!props.flatLight && <Sun position={[SUN_DISTANCE, 0, 0]} radius={SUN_RADIUS} glow={40} />}
+      {sunLabel && <SunTracker label={sunLabel} />}
       <Planet {...planet} sun={SUN_DIR} />
       <OrbitControls enablePan={false} minDistance={1.6} maxDistance={6} />
     </Canvas>

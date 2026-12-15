@@ -17,8 +17,8 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-// Mars's surface: the basemap lit by the Sun with a soft terminator (ESL planetFrag), a faint night side so the
-// globe still reads in the dark, and a butterscotch haze on the lit limb. uFlat gives even light for figures.
+// Mars's surface: the colour mosaic lit by the Sun with a soft terminator (ESL planetFrag), a dim night side so
+// the globe still reads in the dark, and a butterscotch haze on the lit limb. uFlat gives even light for figures.
 export const marsFrag = /* glsl */ `
 uniform sampler2D uMap; uniform vec3 uTint; uniform vec3 uSun; uniform vec3 uHaze; uniform float uFlat;
 varying vec3 vNw; varying vec3 vWorld; varying vec2 vUv;
@@ -29,8 +29,8 @@ void main(){
   float ndl = dot(N, uSun);
   float diff = smoothstep(-0.08, 0.55, ndl);
   float rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
-  vec3 lit = base * (0.05 + diff * 1.25) + uHaze * rim * (0.04 + 0.85 * smoothstep(-0.35, 0.3, ndl));
-  vec3 flat_ = base * 1.15 + uHaze * rim * 0.2;
+  vec3 lit = base * (0.12 + diff * 1.1) + uHaze * rim * (0.04 + 0.85 * smoothstep(-0.35, 0.3, ndl));
+  vec3 flat_ = base * 1.05 + uHaze * rim * 0.2;
   gl_FragColor = vec4(mix(lit, flat_, uFlat), 1.0);
   ${OUTPUT}
 }`;
