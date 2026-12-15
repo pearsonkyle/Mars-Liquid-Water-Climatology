@@ -3,6 +3,8 @@
 State as of 2026-12-15 (version 0.2.0).
 
 ## What exists
+- The website in `web/` (Explore, Analyze, Methods), deployed to GitHub Pages by `.github/workflows/pages.yml` from `main`.
+  Analyze runs a TypeScript port of the model, tested against the Python model.
 - The model (`src/marsclimate/`), ported from Mars-Brain-Coral-Network's `climate/` with a new dust module.
 - Committed grids: pole-to-pole ice table and ice-at-2-cm runs (13 obliquities, two perihelion seasons),
   ice table by elevation, 0.5° elevation grid, and four dust scenarios at 2° and obliquity 25–40°
@@ -18,8 +20,12 @@ State as of 2026-12-15 (version 0.2.0).
   and puts ice about half as deep (docs/VALIDATION.md); compare both with TES/THEMIS surface temperatures.
 - Site thermal inertia: runs use TI 250 and albedo 0.25 everywhere. TES albedo is on USGS; numeric TES and
   THEMIS thermal inertia need `ms-mars.mars.asu.edu` (ASU's map server).
+- THEMIS thermal inertia and albedo at brain terrain sites (another analysis is deriving them): add them as
+  Analyze surface presets and to Methods "Data sources".
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
 - Re-running the model at every history step to check the grid blend.
-- A browser version (the plan is a Vite site with the 3D explorer from Mars-Brain-Coral-Network's `web/`).
+- Move the explorer's three model exporters (`ice.json`, `history.json`, `maps.json`) from Mars-Brain-Coral-Network
+  into `scripts/` here, reading the band edges as arguments.
+- Dust scenarios in the explorer.

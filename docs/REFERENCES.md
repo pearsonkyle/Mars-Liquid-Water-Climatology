@@ -14,6 +14,7 @@ Each entry says what the code takes from it. BibTeX is below the list.
 | Wolff et al. (2009) | dust single-scattering albedo and asymmetry | `dust.py` |
 | Laskar et al. (2004) | obliquity, eccentricity and perihelion for the last 20 Myr | `history.py` |
 | Smith et al. (2001); Fergason, Hare & Laura (2018) | MOLA and the HRSC–MOLA blended elevation model | `scripts/fetch_mola.py` |
+| Dundas et al. (2014); Posiolova et al. (2022) | ice exposed by new impacts at 39°N and 35°N (a present-day check the model misses) | `web/src/pages/Methods.tsx`, Explore page |
 | Vos et al. (2023); Schorghofer (2007); Schorghofer & Forget (2012); Head et al. (2003); Smith et al. (2009) | validation benchmarks | `validation.py`, [VALIDATION.md](VALIDATION.md) |
 
 ```bibtex
@@ -83,6 +84,14 @@ Each entry says what the code takes from it. BibTeX is below the list.
 @article{Smith2009,
   author = {Smith, P. H. and others}, year = {2009}, title = {{H2O} at the {Phoenix} landing site},
   journal = {Science}, volume = {325}, pages = {58--61}, doi = {10.1126/science.1172339}}
+@article{Dundas2014,
+  author = {Dundas, C. M. and others}, year = {2014},
+  title = {{HiRISE} observations of new impact craters exposing {Martian} ground ice},
+  journal = {J. Geophys. Res. Planets}, volume = {119}, pages = {109--127}, doi = {10.1002/2013JE004482}}
+@article{Posiolova2022,
+  author = {Posiolova, L. V. and others}, year = {2022},
+  title = {Largest recent impact craters on {Mars}: Orbital imaging and surface seismic co-investigation},
+  journal = {Science}, volume = {378}, pages = {412--417}, doi = {10.1126/science.abq7704}}
 ```
 
 The DOIs were written from the literature survey for this project; check them against the publisher before

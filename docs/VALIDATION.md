@@ -23,6 +23,26 @@ fails if the three ice-margin rows drift out of range.
   attenuation in the nominal (dust-free) runs; MSIM's standard atmosphere (Kieffer-style, 6% of sunlight
   lost per airmass) gives 17 cm with the same humidity. Latitude- and season-dependent humidity (from the
   Mars Climate Database) is the next fix; it moves the absolute depths more than the margin's shape.
+* **Present-day ice edge.** For the same reason, today's model keeps ice within 1 m only poleward of about
+  56°N, while new impact craters have exposed ice at 39°N (Dundas et al. 2014) and 35°N (Posiolova et al.
+  2022). Either that ice is out of equilibrium or the air is wetter than the model assumes.
+
+## Every component and its check
+
+| Component | Check | Against | Kind |
+| --- | --- | --- | --- |
+| Orbit (`orbit.py`) | declination at solstice = obliquity; perihelion and aphelion distances; Ls rises monotonically over a year | analytic values | independent |
+| Thermal model (`thermal.py`) | surface, 12 m and ice-table depth against Schorghofer's MSIM run to equilibrium (table below); tridiagonal solver equals a dense solve; polar night holds the CO2 frost point | another code; linear algebra; CO2 frost point | independent |
+| Dust (`dust.py`) | clear sky, Beer-Lambert, conservative scattering, energy budget (table below) | exact limits | independent |
+| Vapour pressure (`ice.py`) | 611.65 Pa at 273.16 K | the triple point | independent |
+| Equilibrium ice table (`ice.py`) | margin at 15° and 35° tilt, swing, mantle reach, Phoenix depth (table above) | published results | independent; 4 of 6 pass |
+| Freeze-thaw counter (`ice.py`) | counts crossings of a known series | constructed series | internal |
+| Obliquity history (`history.py`) | reads La2004 format; perihelion blend limits; totals over a constant orbit | constructed cases | internal |
+| Elevation (`elevation.py`, `spots.py`) | pressure scale height; pore-ice water; lower ground keeps more ice | analytic values | internal |
+| Browser model (`web/src/model/`) | equals the Python model to 1e-6 K in four cases, including ice depth and crossing counts | the Python model | port check |
+| Brain terrain detections (Mars-Brain-Coral-Network) | 448 images vetted by eye: 78% of stronger candidates and 24-39% of weaker ones real | human vetting | independent |
+
+"Internal" checks only show the code does what this document says; they do not show the physics is right.
 
 ## Thermal solver against another code (tests/test_thermal.py)
 
