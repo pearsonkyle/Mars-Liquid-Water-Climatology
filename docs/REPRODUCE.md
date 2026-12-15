@@ -22,6 +22,7 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 | Dust scenarios | see block 2 | `data/results/dust/*.npz` | 70 min |
 | Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
 | Stars for the site | `python scripts/build_sky.py` (downloads two ESL files) | `web/public/data/sky.json` | seconds |
+| Globe relief (normal map) | `pip install -e ".[dem]" Pillow && python scripts/make_normal_map.py` | `web/public/textures/mars_normal.jpg` | 20 s |
 | Globe colour | `pip install -e ".[dem]" Pillow && python scripts/fetch_viking_color.py` (reads ~640 MB) | `web/public/textures/mars_color.jpg` | 1 min |
 
 **Block 1: the pole-to-pole grid**
