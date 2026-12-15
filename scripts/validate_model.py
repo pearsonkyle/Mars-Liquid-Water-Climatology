@@ -1,6 +1,7 @@
 """Write docs/VALIDATION.md: model ice-table results vs published values."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -60,6 +61,11 @@ def main() -> None:
     with np.load(root / "data" / "results" / "freeze_thaw_grid.npz") as d:
         rows = run_benchmarks({k: d[k] for k in d.files})
     (root / "docs" / "VALIDATION.md").write_text(INTRO + to_markdown(rows) + OUTRO)
+    # the same rows for the website's Methods page
+    web = root / "web" / "public" / "data" / "validation.json"
+    web.parent.mkdir(parents=True, exist_ok=True)
+    web.write_text(json.dumps([{"source": r.source, "quantity": r.quantity, "published": r.published,
+                                "model": round(r.model, 1), "passes": r.passes} for r in rows], indent=1))
     print(to_markdown(rows))
 
 

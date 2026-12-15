@@ -1,4 +1,4 @@
-# 3D explorer (web)
+# Website: Explore, Analyze, Methods (web)
 
 A Vite + React + three.js site that puts the model on a 3D Mars globe, with the brain terrain detections
 from [Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-Network).
@@ -11,6 +11,16 @@ from [Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-
   pore ice in the top metre, and where pressure exceeds the triple point.
 - Dashed rings: the brain terrain bands. Green: confirmed detections; yellow: candidates (smaller and paler
   under 0.5% of the image segmented).
+
+## Pages
+
+* `#/` Explore: the globe (`src/App.tsx`, `Globe.tsx`, `Timeline.tsx`, `Profile.tsx`).
+* `#/analyze`: the model in the browser (`src/pages/Analyze.tsx`), run in a Web Worker. `src/model/` is a
+  line-by-line port of `src/marsclimate/` (orbit, dust, thermal, ice); `src/model/model.test.ts` checks it against
+  `src/model/reference.json`, written by `python scripts/make_web_reference.py`. Re-run that script after changing
+  either model.
+* `#/methods/<tab>`: Methods, Data sources, Validation (reads `public/data/validation.json`, written by
+  `python scripts/validate_model.py`), Reproduce, References, How to cite (`src/pages/Methods.tsx`).
 
 ## Run
 

@@ -13,4 +13,4 @@ epochs      Obliquity epochs and arcsine weighting.
 validation  Benchmarks against published ice-table results.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

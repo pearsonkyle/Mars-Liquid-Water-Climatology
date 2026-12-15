@@ -22,6 +22,20 @@ detections on top. It runs in the browser; the source is in [`web/`](web/README.
 Green dots are confirmed brain terrain detections, yellow dots candidates, and dashed rings the brain
 terrain bands ([Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-Network)).
 
+The site has three tabs:
+
+* **Explore**: the globe and the 20 Myr timeline.
+* **Analyze**: runs the thermal and ice model in your browser for any latitude, elevation, tilt, perihelion,
+  surface and dust load. It shows temperature with depth and through the year, the ice-table depth and the
+  freeze–thaw crossings, with a CSV download and the matching Python command. The browser model is a port of
+  the Python package and matches it to 10⁻⁶ K (`web/src/model/model.test.ts`).
+* **Methods**: how every number, layer and map is calculated (equation, code, check), plus data sources,
+  validation, reproduction steps, references and how to cite.
+
+| Analyze | Methods |
+| --- | --- |
+| ![Analyze page](docs/figures/analyze.jpg) | ![Methods page](docs/figures/methods.jpg) |
+
 ![Freeze-thaw over the last 20 and 5 Myr by latitude](docs/figures/history.png)
 
 *Share of time with ice within 1 m that passes 250 K at 2 cm depth (top), and the number of such

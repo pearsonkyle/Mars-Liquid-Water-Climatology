@@ -32,7 +32,7 @@ async function open(viewport) {
 async function globes(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const { browser, page } = await open({ width: 900, height: 900 });
-  await page.addStyleTag({ content: ".panel,.legend,.timeline,.sun{display:none!important}.app{grid-template-columns:1fr!important}" });
+  await page.addStyleTag({ content: ".topnav,.panel,.legend,.timeline,.sun{display:none!important}.app{grid-template-columns:1fr!important}" });
   await page.setViewportSize({ width: 900, height: 900 });
   await page.evaluate(() => window.__explorer.flatLight(true));
   for (const lp of [251, 71]) {
