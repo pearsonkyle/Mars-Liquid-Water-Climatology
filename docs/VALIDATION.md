@@ -67,3 +67,37 @@ The two-stream solver is checked against limits with exact answers, not against 
   than re-running the model at every step. The blend has not been compared with a full re-run.
 * **Freeze-thaw at 250 K** marks where thin films and brines could be mobile; it is a threshold, not a
   model of liquid water.
+
+## Surface melting against Richardson & Mischna (2005)
+
+Richardson & Mischna (2005, JGR 110, E03003) map transient liquid water potential from a GCM: the *surface*
+above 273 K while the pressure is above the triple point. Their o25, o25_pe, o45 and o45_pe runs match our
+tilt and perihelion cases. `scripts/compare_surface_melting.py` gives the same quantities here (nominal
+surface, no dust), with how warm ground ice gets beside them. Pressure is the MOLA zonal mean.
+
+| Run | Lat | Surface max (K) | Sols a year above 273 K | Pressure (Pa) | Ice table (m) | Ice-table max (K) | Ice 2 cm down, max (K) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| o25 | 30°N | 280.9 | 241 | 734 | - | - | 232.2 |
+| o25 | 40°N | 275.7 | 141 | 761 | - | - | 230.3 |
+| o25 | 50°N | 270.3 | 0 | 845 | - | - | 227.6 |
+| o25_pe | 30°N | 303.1 | 304 | 734 | - | - | 244.8 |
+| o25_pe | 40°N | 301.2 | 256 | 761 | - | - | 243.8 |
+| o25_pe | 50°N | 297.0 | 207 | 845 | 1.63 | 202.9 | 241.2 |
+| o45 | 30°N | 284.5 | 368 | 734 | 0.05 | 227.6 | 235.4 |
+| o45 | 40°N | 282.7 | 294 | 761 | 0.07 | 227.3 | 238.0 |
+| o45 | 50°N | 282.0 | 236 | 845 | 0.17 | 218.6 | 242.7 |
+| o45_pe | 30°N | 303.7 | 300 | 734 | 0.25 | 220.2 | 247.7 |
+| o45_pe | 40°N | 306.8 | 265 | 761 | 0.28 | 214.1 | 252.2 |
+| o45_pe | 50°N | 308.9 | 210 | 845 | 0.33 | 211.7 | 257.6 |
+
+**Reading it.** At 40°N the surface passes 273 K on 141 to 265 sols a year in all four runs, and the band's
+mean pressure (about 760 Pa) is above the triple point, so the paper's surface criterion is met there even
+today, as the paper and Haberle et al. (2001) find for much of the planet. Ice does not share that warmth:
+where the ice table is within 1 m it peaks at 212-228 K, and ice placed 2 cm down peaks at 228-258 K (30-50°N). So the
+paper's "transient melting" is warm dry ground, not melting ground ice, and it does not contradict the ice
+result here.
+
+**Not validated.** The paper's TLWP maps and zonal means were not digitized: its full text and figures
+could not be read from this environment. The comparison above uses the run definitions and the criterion
+from the paper's text, and the signs it reports (today's surface passes 273 K widely; perihelion in northern
+summer moves the region north), which `tests/test_compare_surface_melting.py` checks.
