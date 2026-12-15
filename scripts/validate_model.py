@@ -23,9 +23,46 @@ OUTRO = """
 
 * **Margin shift between 25 and 30 deg obliquity** is about half of Chamberlain & Boynton (2007).
   Most of our shift happens between 30 and 35 deg, so the total swing still matches.
-* **Ice-table depth at the Phoenix site** is too deep by about 8x. The model uses one global water
-  column, but northern summer air at 68 N holds much more vapour. Latitude- and season-dependent humidity
-  (from the Mars Climate Database) is the next fix; it moves the absolute depths, not the margin's shape.
+* **Ice-table depth at the Phoenix site** is too deep. It is not the solver: MSIM with the same physics and
+  humidity puts it at 33 cm (table below). Two physics choices move it: the model uses one global water
+  column, while northern summer air at 68 N holds much more vapour, and sunlight reaches the ground with no
+  attenuation in the nominal (dust-free) runs; MSIM's standard atmosphere (Kieffer-style, 6% of sunlight
+  lost per airmass) gives 17 cm with the same humidity. Latitude- and season-dependent humidity (from the
+  Mars Climate Database) is the next fix; it moves the absolute depths more than the margin's shape.
+
+## Thermal solver against another code (tests/test_thermal.py)
+
+Schorghofer's MSIM (github.com/nschorgh/MSIM: `conductionQ`, `conductionT`, `generalorbit`, Crank-Nicolson,
+80 nodes, 48 steps a sol), driven with this model's physics (no attenuation, IR 4% of noon sunlight,
+emissivity 0.95, CO2 frost at 147 K and albedo 0.6, rho c 1.2e6, 12 m column) and run until the bottom
+temperature changed by less than 1e-4 K a year (121 to 184 Mars years). Present orbit, thermal inertia 250,
+albedo 0.25, vapour 0.141 Pa. Our run: 4 years, 40 nodes, 48 steps a sol.
+
+| Latitude | Mean surface T, MSIM / ours (K) | 12 m T, MSIM / ours (K) | Ice table, MSIM / ours (m) |
+| --- | --- | --- | --- |
+| 55 N | 193.67 / 193.57 | 193.68 / 193.57 | 0.975 / 0.978 |
+| 60 N | 186.12 / 185.95 | 186.13 / 185.96 | 0.575 / 0.596 |
+| 68 N | 176.07 / 175.79 | 176.07 / 175.85 | 0.333 / 0.374 |
+| 60 S | 180.10 / 179.82 | 180.08 / 179.81 | 0.564 / 0.615 |
+
+Before version 0.2.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
+which ignores CO2 frost): after the 4-year runs the 12 m temperature was 199.4 K at 55 N and 188.7 K at 68 N,
+5.7 and 12.6 K too warm, and the ice table 19% and 23% too deep. `run_model` now shifts each node to the
+surface's annual mean at the end of every spin-up year (`equilibrate=True`), and the grids were rebuilt.
+The ice-table depth is the most resolution-sensitive number: 80 nodes and 96 steps a sol bring ours within
+1-5% of MSIM.
+
+| Same comparison, MSIM's standard atmosphere | Mean surface T (K) | Ice table (m) |
+| --- | --- | --- |
+| 55 N | 188.18 | 0.562 |
+| 60 N | 180.86 | 0.340 |
+| 68 N | 171.12 | 0.171 |
+| 60 S | 175.59 | 0.405 |
+
+MSIM's standard flux (`flux_mars77`: sunlight times 0.94^(1/mu), 1% diffuse, an IR floor of 4% of
+sigma 150^4 in polar night) is 5 K colder and puts the ice table at about half the depth. Our nominal runs
+use no attenuation; the dust runs (docs/DUST.md) use a two-stream dust layer with a thermal glow that warms
+the mean instead. Which is closer to Mars is not settled here (see Not validated).
 
 ## Dust radiative transfer (tests/test_dust.py)
 
@@ -41,6 +78,13 @@ The two-stream solver is checked against limits with exact answers, not against 
 | Forward scattering, g = 0.68, tau = 1 | more than twice the direct beam reaches the ground | `test_forward_scattering_keeps_most_light_at_moderate_dust` |
 
 ## Not validated
+
+* **The nominal atmosphere.** With no attenuation of sunlight the nominal runs are warmer than MSIM's
+  standard (Kieffer-style) atmosphere by 5 K in the annual mean and put ice about twice as deep. Neither has
+  been compared with measured surface temperatures (TES, THEMIS, the landers).
+* **The frost-point cap on surface humidity.** MSIM caps the vapour density above the ground at saturation
+  over the surface (`min(psv(Ts), p_frost)/Ts`), which deepens its ice table (68 N: 0.63 m with our
+  physics); this model does not cap it.
 
 * **The dust's thermal glow** (half the absorbed sunlight and the absorbed surface emission, re-emitted
   down at once, no heat capacity) is a one-layer grey approximation. Its strength depends on

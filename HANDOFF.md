@@ -1,16 +1,23 @@
 # Handoff
 
-State as of 2026-12-15 (version 0.1.0).
+State as of 2026-12-15 (version 0.2.0).
 
 ## What exists
 - The model (`src/marsclimate/`), ported from Mars-Brain-Coral-Network's `climate/` with a new dust module.
 - Committed grids: pole-to-pole ice table and ice-at-2-cm runs (13 obliquities, two perihelion seasons),
   ice table by elevation, 0.5° elevation grid, and four dust scenarios at 2° and obliquity 25–40°
   (`daily_max_ice` stripped to keep them small).
-- `scripts/follow_history.py` reproduces the brain coral repo's band totals exactly (45 M and 43 M crossings
-  in 20 Myr for the north and south bands, using all detections).
+- `scripts/follow_history.py` gives 39 M and 43 M crossings in 20 Myr for the north and south bands (all
+  detections). Version 0.1.0 (and Mars-Brain-Coral-Network's `climate/` port) gave 45 M and 43 M: its deep
+  ground was not spun up, which left high latitudes up to 13 K too warm at 12 m and the ice table up to 23%
+  too deep. 0.2.0 shifts the column to the surface's annual mean after each spin-up year and is checked
+  against Schorghofer's MSIM (docs/VALIDATION.md); the grids were rebuilt.
 
 ## Not done yet
+- Nominal atmosphere: no attenuation of sunlight. MSIM's standard (Kieffer-style) atmosphere is 5 K colder
+  and puts ice about half as deep (docs/VALIDATION.md); compare both with TES/THEMIS surface temperatures.
+- Site thermal inertia: runs use TI 250 and albedo 0.25 everywhere. TES albedo is on USGS; numeric TES and
+  THEMIS thermal inertia need `ms-mars.mars.asu.edu` (ASU's map server).
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
