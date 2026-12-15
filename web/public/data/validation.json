@@ -1,0 +1,44 @@
+[
+ {
+  "source": "Vos et al. 2023, JGR Planets",
+  "quantity": "ice margin at 35 deg obliquity, abs. latitude",
+  "published": "equatorward of ~35 deg",
+  "model": 36.0,
+  "passes": true
+ },
+ {
+  "source": "Vos et al. 2023, JGR Planets",
+  "quantity": "ice margin at 15 deg obliquity, abs. latitude",
+  "published": "about 60 deg",
+  "model": 64.5,
+  "passes": true
+ },
+ {
+  "source": "Schorghofer 2007; Schorghofer & Forget 2012",
+  "quantity": "swing of the margin, 15 vs 35 deg obliquity (deg)",
+  "published": "~35 deg (between ~30 and ~65)",
+  "model": 28.0,
+  "passes": true
+ },
+ {
+  "source": "Chamberlain & Boynton 2007, JGR",
+  "quantity": "northern limit shift for 25 -> 30 deg obliquity",
+  "published": "~15 deg per 5 deg of obliquity",
+  "model": 6.0,
+  "passes": false
+ },
+ {
+  "source": "Head et al. 2003, Nature",
+  "quantity": "ice-rich mantle reach at 30-35 deg obliquity",
+  "published": "down to ~30 deg latitude",
+  "model": 37.0,
+  "passes": true
+ },
+ {
+  "source": "Phoenix lander (Smith et al. 2009)",
+  "quantity": "ice-table depth at 68 N today (cm)",
+  "published": "~5 cm",
+  "model": 40.8,
+  "passes": false
+ }
+]
