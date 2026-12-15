@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marsclimate"
+version = "0.1.0"
+description = "Mars ground ice, surface temperature and freeze-thaw climatology over obliquity cycles"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7"]
+dem = ["rasterio>=1.3"]
+dev = ["pytest>=7", "ruff>=0.5", "matplotlib>=3.7"]
+
+[project.urls]
+Source = "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+include = ["src/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Markdown tables written verbatim into docs/VALIDATION.md
+"scripts/validate_model.py" = ["E501"]

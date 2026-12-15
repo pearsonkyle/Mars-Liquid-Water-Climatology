@@ -1,0 +1,57 @@
+# Reproduce every result
+
+All commands run from the repository root after
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest tests/ -v        # about 2 minutes
+ruff check .
+```
+
+Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists its options.
+
+| Step | Command | Writes | Time |
+| --- | --- | --- | --- |
+| Surface temperatures, any latitude and dust | `python scripts/surface_temperature.py --lat 0 40 --dust none typical storm` | a table (and `--csv`) | 1 min |
+| Ice table and freeze–thaw, pole to pole | see block 1 | `data/results/freeze_thaw_grid.npz`, `freeze_thaw_buried_0p02m.npz` | 2 × 40 min |
+| Validation table | `python scripts/validate_model.py` | `docs/VALIDATION.md` | seconds |
+| Last 20 Myr | `python scripts/follow_history.py` (downloads La2004 once) | `freeze_thaw_history.csv`, `freeze_thaw_bands.json` | seconds |
+| Elevation grid | `pip install -e ".[dem]" && python scripts/fetch_mola.py` | `mola_elevation_0p5deg.npz` | 1 min |
+| Ice table by elevation | `python scripts/run_ice_elevation.py --workers 4` | `ice_table_elevation.npz` | 30 min |
+| Dust scenarios | see block 2 | `data/results/dust/*.npz` | 70 min |
+| Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
+
+**Block 1: the pole-to-pole grid**
+
+```bash
+OBL="15 17.5 20 22.5 25.19 27.5 30 32.5 35 37.5 40 42.5 45"
+python scripts/run_freeze_thaw.py --out data/results/freeze_thaw_grid.npz \
+    --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
+python scripts/run_freeze_thaw.py --out data/results/freeze_thaw_buried_0p02m.npz --buried-depth 0.02 \
+    --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
+```
+
+The committed files drop the `daily_max_ice` array to stay small; a re-run has it.
+
+**Block 2: dust scenarios** (2° latitude, obliquity 25 to 40°, both perihelion seasons)
+
+```bash
+for d in clear typical dusty storm; do
+  python scripts/run_freeze_thaw.py --out data/results/dust/ice_$d.npz --dust $d \
+      --lat-step 2 --lat-min -88 --lat-max 88 --obliquities 25 30 35 40 --years 3 --workers 4
+  python scripts/run_freeze_thaw.py --out data/results/dust/buried_0p02m_$d.npz --buried-depth 0.02 --dust $d \
+      --lat-step 2 --lat-min -88 --lat-max 88 --obliquities 25 30 35 40 --years 3 --workers 4
+done
+```
+
+Your own scenario: replace `--dust $d` by `--tau 2.0` (any optical depth from 0 to 10). Surface type:
+`--surfaces nominal dusty rocky` runs the three thermal-inertia/albedo pairs side by side.
+
+## Data sources
+
+| Data | Source | Licence / terms | In the repo |
+| --- | --- | --- | --- |
+| La2004 Mars orbital solution | IMCCE, `INSOLN.LA2004.MARS.ASC` (`marsclimate.history.LASKAR_URL`) | free for research, cite Laskar et al. 2004 | no, downloaded on first use into `data/laskar/` |
+| HRSC–MOLA blended DEM | USGS Astrogeology (`scripts/fetch_mola.py`) | public domain (US government) | yes, binned to 0.5° |
+| Model grids | this repository | MIT, with the code | yes |

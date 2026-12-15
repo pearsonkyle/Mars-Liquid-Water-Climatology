@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the papers in docs/REFERENCES.md that the parts you use rely on."
+title: "Mars Liquid Water Climatology"
+abstract: "Open 1D thermal and ground-ice model of Mars for any latitude, obliquity, elevation and dust load, followed through the last 20 Myr of orbital history to map where shallow ice passes freeze-thaw thresholds."
+authors:
+  - family-names: Pearson
+    given-names: Kyle
+type: software
+license: MIT
+version: 0.1.0
+date-released: "2026-12-15"
+repository-code: "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology"
+keywords: [Mars, ground ice, obliquity, freeze-thaw, thermal model, dust, brain terrain]
