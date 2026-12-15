@@ -34,6 +34,7 @@ fails if the three ice-margin rows drift out of range.
 | Vapour pressure (`ice.py`) | 611.65 Pa at 273.16 K | the triple point | independent |
 | Equilibrium ice table (`ice.py`) | margin at 15° and 35° tilt, swing, mantle reach, Phoenix depth (table above) | published results | independent; 4 of 6 pass |
 | Freeze-thaw counter (`ice.py`) | counts crossings of a known series | constructed series | internal |
+| Sky and orbit view (`frames.py`, `web/src/sky.ts`) | the IAU pole and the orbit's node give today's tilt (25.19 deg) and perihelion at Ls 251.00 deg; Sun on the equator at the equinoxes | Allison & McEwen 2000 / Mars24; JPL orbital elements | independent |
 | Obliquity history (`history.py`) | reads La2004 format; perihelion blend limits; totals over a constant orbit | constructed cases | internal |
 | Elevation (`elevation.py`, `spots.py`) | pressure scale height; pore-ice water; lower ground keeps more ice | analytic values | internal |
 | Browser model (`web/src/model/`) | equals the Python model to 1e-6 K in four cases, including ice depth and crossing counts | the Python model | port check |

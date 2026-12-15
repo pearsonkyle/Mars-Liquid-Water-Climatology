@@ -11,6 +11,7 @@ elevation   Surface pressure from elevation; MOLA grids.
 spots       Elevation-aware freeze-thaw and ground-ice water totals and maps.
 epochs      Obliquity epochs and arcsine weighting.
 validation  Benchmarks against published ice-table results.
+frames      The star sky in the explorer's frame (orbit north +y, Sun at Ls 90 on +x).
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

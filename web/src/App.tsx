@@ -18,6 +18,8 @@ import {
   type IceData,
 } from "./data";
 import { Globe, type Layers } from "./Globe";
+import { OrbitView } from "./OrbitView";
+import { loadSky, type Sky } from "./sky";
 import { RAMPS } from "./colors";
 import { Legend, type Shading } from "./Legend";
 import { Profile, type Cumulative } from "./Profile";
@@ -34,7 +36,11 @@ const LAYER_LABELS: { key: keyof Layers; label: string }[] = [
   { key: "bands", label: "Brain terrain bands" },
   { key: "confirmed", label: "Confirmed detections" },
   { key: "candidates", label: "Candidate detections" },
+  { key: "sky", label: "Stars and constellations" },
 ];
+
+type View = "globe" | "orbit";
+const TODAY_ECCENTRICITY = 0.0934;
 
 const bandName = (b: Band) => (b.name === "north" ? "N band" : "S band");
 const bandSpan = (b: Band) => {
@@ -49,7 +55,9 @@ export function App() {
   const [perihelion, setPerihelion] = useState(251);
   const [spinning, setSpinning] = useState(true);
   const [flatLight, setFlatLight] = useState(false);
-  const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true });
+  const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true, sky: true });
+  const [view, setView] = useState<View>("globe");
+  const [sky, setSky] = useState<Sky | null>(null);
   const [history, setHistory] = useState<History | null>(null);
   const [maps, setMaps] = useState<Maps | null>(null);
   const [threshold, setThreshold] = useState<Threshold>(250);
@@ -65,6 +73,8 @@ export function App() {
     // The globe works without the history, so a failure here only hides the timeline.
     loadHistory().then(setHistory).catch(() => setHistory(null));
     loadMaps().then(setMaps).catch(() => setMaps(null));
+    // The stars are decoration: without them the scene is drawn on black.
+    loadSky().then(setSky).catch(() => setSky(null));
   }, []);
 
   useEffect(() => {
@@ -96,6 +106,7 @@ export function App() {
       climate: (o: number, lp: number) => { setPlaying(false); setPosition(null); setObliquity(o); setPerihelion(lp); },
       spin: (on: boolean) => setSpinning(on),
       flatLight: (on: boolean) => setFlatLight(on),
+      view: (v: View) => setView(v),
     };
   }, []);
 
@@ -162,16 +173,27 @@ export function App() {
     setPosition(null);
   };
   const obliquityIndex = data.ice.obliquities.indexOf(obliquity);
+  const planet = { obliquity: tilt, codes, lat, points: data.detections.points, bands, layers, spinning, flatLight, map: mapProp };
+  const orbit = { obliquity: tilt, eccentricity: frame ? frame.e : TODAY_ECCENTRICITY, lsPerihelion: frame ? frame.lsp : perihelion };
 
   return (
     <div className="app">
-      <section className="viewer" aria-label="3D globe">
+      <section className="viewer" aria-label={view === "globe" ? "3D globe" : "Mars's orbit around the Sun"}>
         <Suspense fallback={null}>
-          <Globe obliquity={tilt} codes={codes} lat={lat} points={data.detections.points} bands={bands} layers={layers} spinning={spinning} flatLight={flatLight} map={mapProp} />
+          {view === "globe"
+            ? <Globe {...planet} sky={sky} />
+            : <OrbitView orbit={orbit} planet={planet} sky={sky} playing={spinning} />}
         </Suspense>
-        <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} shading={mapProp ? shading : "climate"}
-          threshold={threshold} maps={maps} />
-        <p className="sun">Sun →</p>
+        <div className="segmented view-toggle" role="radiogroup" aria-label="View">
+          {([["globe", "Globe"], ["orbit", "Orbit"]] as [View, string][]).map(([v, label]) => (
+            <button key={v} role="radio" aria-checked={v === view} className={v === view ? "on" : ""} onClick={() => setView(v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {view === "globe" && <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} shading={mapProp ? shading : "climate"}
+          threshold={threshold} maps={maps} />}
+        {view === "globe" && <p className="sun">Sun →</p>}
         {history && (
           <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} position={position}
             playing={playing} speed={speed} onSeek={(p) => { setPlaying(false); setPosition(p); }}
@@ -286,7 +308,7 @@ export function App() {
           ))}
           <label>
             <input type="checkbox" checked={spinning} onChange={() => setSpinning(!spinning)} />
-            Rotate the planet
+            {view === "globe" ? "Rotate the planet" : "Move Mars along its orbit"}
           </label>
         </fieldset>
 
@@ -297,7 +319,7 @@ export function App() {
           Laskar et al. 2004 (IMCCE); each step blends the model runs by tilt and perihelion season rather than re-running
           the model. Detections: every confirmed one (green) and every candidate (yellow; paler and smaller when under 0.5% of
           the image is segmented, of which only a quarter to a third proved real when vetted). Bands: 5–95% of confirmed
-          detections and the stronger candidates between 25° and 60° latitude ({bandCounts}). Basemap: HRSC–MOLA blended DEM (USGS). Drag to orbit, scroll to zoom.
+          detections and the stronger candidates between 25° and 60° latitude ({bandCounts}). Basemap: HRSC–MOLA blended DEM (USGS). Stars: XHIP via d3-celestial, placed with Mars's own pole and orbit. Drag to turn, scroll to zoom.
         </footer>
       </aside>
     </div>

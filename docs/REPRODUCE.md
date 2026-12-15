@@ -21,6 +21,7 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 | Ice table by elevation | `python scripts/run_ice_elevation.py --workers 4` | `ice_table_elevation.npz` | 30 min |
 | Dust scenarios | see block 2 | `data/results/dust/*.npz` | 70 min |
 | Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
+| Stars for the site | `python scripts/build_sky.py` (downloads two ESL files) | `web/public/data/sky.json` | seconds |
 
 **Block 1: the pole-to-pole grid**
 
@@ -55,3 +56,4 @@ Your own scenario: replace `--dust $d` by `--tau 2.0` (any optical depth from 0 
 | La2004 Mars orbital solution | IMCCE, `INSOLN.LA2004.MARS.ASC` (`marsclimate.history.LASKAR_URL`) | free for research, cite Laskar et al. 2004 | no, downloaded on first use into `data/laskar/` |
 | HRSC–MOLA blended DEM | USGS Astrogeology (`scripts/fetch_mola.py`) | public domain (US government) | yes, binned to 0.5° |
 | Model grids | this repository | MIT, with the code | yes |
+| Stars and constellation figures | XHIP (Anderson & Francis 2012) via d3-celestial (O. Frohn), as packaged in the Exoplanet Science Lab's `public/sky/` | BSD 3-Clause, (c) 2015 Olaf Frohn | yes, stars to V = 6 in `web/public/data/sky.json` |
