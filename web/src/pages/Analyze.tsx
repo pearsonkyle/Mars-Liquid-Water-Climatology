@@ -24,7 +24,7 @@ interface Form {
 }
 
 const DEFAULT: Form = {
-  latitude: 40, obliquity: 35, lsPerihelion: 71, eccentricity: 0.0934, surface: "nominal",
+  latitude: 40, obliquity: 25.19, lsPerihelion: 251, eccentricity: 0.0934, surface: "nominal",
   thermalInertia: 250, albedo: 0.25, elevation: -3000, dust: "none", tau: 0.5, years: 3, stepsPerSol: 48,
 };
 
@@ -173,7 +173,8 @@ export default function Analyze() {
           <button className="run" type="submit" disabled={busy}>{busy ? "Running…" : "Run model"}</button>
           {error && <p className="err" role="alert">{error}</p>}
           <p className="hint">
-            Tilt today is 25.19°, perihelion at Ls 251°. Thermal inertia from THEMIS for brain terrain sites is being
+            Starts at today's orbit (tilt 25.19°, perihelion Ls 251°) at 40°N in the northern lowlands. Try tilt 35°
+            and perihelion 71° for a high-tilt past. Thermal inertia from THEMIS for brain terrain sites is being
             added; meanwhile choose Custom and enter a value. Brain terrain itself:{" "}
             <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.
           </p>
@@ -206,7 +207,7 @@ function Results({ p, r, ms }: { p: CaseParams; r: CaseResult; ms: number }) {
         <div className="tile"><div className="k">Surface, annual min / mean / max</div><div className="v">{r.dry.surfaceMin.toFixed(0)} / {r.dry.surfaceMean.toFixed(0)} / {r.dry.surfaceMax.toFixed(0)} <small>K</small></div></div>
         <div className="tile"><div className="k">Equilibrium ice table</div><div className="v">{fmtDepth(r.zIce)}</div></div>
         <div className="tile"><div className="k">Warmest at the ice table</div><div className="v">{fmtK(iceMax)}</div></div>
-        <div className="tile"><div className="k">Ice at 2 cm: crossings a year</div><div className="v">{cyc.cycles[1]} <small>of 250 K</small> · {cyc.cycles[0]} <small>of 273 K</small></div></div>
+        <div className="tile"><div className="k">Ice 2 cm down passes 250 K</div><div className="v">{cyc.cycles[1]} <small>times a year (273 K: {cyc.cycles[0]})</small></div></div>
         <div className="tile"><div className="k">Surface pressure</div><div className="v">{r.pressure.toFixed(0)} <small>Pa</small></div></div>
       </div>
       <LineChart

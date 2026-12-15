@@ -21,7 +21,9 @@ export function Shell() {
         {tab("analyze", "Analyze")}
         {tab("methods", "Methods")}
         <span className="spacer" />
-        <a href={BRAIN_CORAL_SITE} target="_blank" rel="noreferrer">Brain coral study and classifier ↗</a>
+        <a href={BRAIN_CORAL_SITE} target="_blank" rel="noreferrer">
+          <span className="long">Brain coral study and classifier ↗</span><span className="short">Brain coral ↗</span>
+        </a>
         <a href={REPO} target="_blank" rel="noreferrer">Code ↗</a>
       </nav>
       {route.page === "explore" ? (

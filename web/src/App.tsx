@@ -39,7 +39,7 @@ const LAYER_LABELS: { key: keyof Layers; label: string }[] = [
 const bandName = (b: Band) => (b.name === "north" ? "N band" : "S band");
 const bandSpan = (b: Band) => {
   const [lo, hi] = b.range.map(Math.abs).sort((p, q) => p - q);
-  return `${lo.toFixed(0)}–${hi.toFixed(0)}°${b.name === "north" ? "N" : "S"}`;
+  return `${lo.toFixed(1)}–${hi.toFixed(1)}°${b.name === "north" ? "N" : "S"}`;
 };
 
 export function App() {
@@ -248,7 +248,7 @@ export function App() {
 
         <dl className="stats">
           <div>
-            <dt>Shallow ice reaches</dt>
+            <dt>Model: shallow ice reaches</dt>
             <dd>{edge === undefined ? "No N ice" : edge <= 0 ? "Equator" : `${edge.toFixed(0)}°N`}</dd>
           </div>
           {bands.map((b) => {
@@ -264,6 +264,10 @@ export function App() {
             );
           })}
         </dl>
+        <p className="stat-note">
+          The ice edge is the model's. Impacts have exposed ice as far south as 39°N and 35°N today, so the
+          model keeps ice too far poleward (<a href="#/methods/validation">why</a>).
+        </p>
 
         <Profile rate={data.detections.rate} lat={lat} bands={bands} codes={codes} cumulative={cumulative} />
 

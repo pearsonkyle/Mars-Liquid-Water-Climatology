@@ -109,6 +109,19 @@ function DataTab() {
   );
 }
 
+const COMPONENT_CHECKS: [string, string, string][] = [
+  ["Orbit", "declination at solstice, distance extremes, monotonic Ls", "independent (analytic)"],
+  ["Thermal model", "tridiagonal solver vs dense solve; CO₂ frost point in polar night; equatorial temperatures in the observed range", "partly independent"],
+  ["Dust", "clear sky, Beer–Lambert, conservative scattering, energy budget", "independent (exact limits)"],
+  ["Vapour pressure", "611.65 Pa at the triple point", "independent"],
+  ["Equilibrium ice table", "published margins, swing, mantle reach, Phoenix depth (table above)", "independent; 4 of 6 pass"],
+  ["Freeze–thaw counter", "crossings of a constructed series", "internal"],
+  ["Obliquity history", "La2004 parsing, perihelion blend limits, totals over a constant orbit", "internal"],
+  ["Elevation and water maps", "pressure scale height, pore-ice water, lower ground keeps more ice", "internal"],
+  ["Browser model (Analyze)", "equals the Python model to 10⁻⁶ K in four cases", "port check"],
+  ["Brain terrain detections", "448 images vetted by eye", "independent (human)"],
+];
+
 interface Row { source: string; quantity: string; published: string; model: number; passes: boolean }
 
 function ValidationTab() {
@@ -128,10 +141,17 @@ function ValidationTab() {
           ))}</tbody>
         </table>
       )}
+      <h3>Every component and its check</h3>
+      <table>
+        <thead><tr><th>Component</th><th>Check</th><th>Kind</th></tr></thead>
+        <tbody>{COMPONENT_CHECKS.map(([c, k, kind]) => <tr key={c}><td>{c}</td><td>{k}</td><td>{kind}</td></tr>)}</tbody>
+      </table>
+      <p className="hint">“Internal” checks show the code does what Methods says; they do not show the physics is right.</p>
       <h3>Reading the misses</h3>
       <ul>
         <li>The ice margin moves about half as far as Chamberlain &amp; Boynton (2007) between 25° and 30° tilt; most of our shift comes between 30° and 35°, so the full swing still matches.</li>
         <li>The ice table at the Phoenix site is about 8× too deep, because the model uses one global water column. Humidity that varies with latitude and season is the next fix.</li>
+        <li>For the same reason the model keeps shallow ice poleward of about 56°N today, while new impact craters have exposed ice at 39°N (Dundas et al. 2014) and 35°N (Posiolova et al. 2022). Present-day ice is out of equilibrium or the air is wetter than assumed; the Explore page's “shallow ice reaches” is the model's value, not an observation.</li>
       </ul>
       <h3>Browser model</h3>
       <p>The Analyze page's model reproduces the Python model for four cases (equator today; 40°N at 35° tilt; the same with dust; 60°S rocky) to 10⁻⁶ K, including the ice-table depth and the freeze–thaw counts (<Code path="web/src/model/model.test.ts" />, reference written by <Code path="scripts/make_web_reference.py" />).</p>
@@ -183,6 +203,8 @@ function ReferencesTab() {
     ["Schorghofer & Forget (2012)", "validation", "10.1016/j.icarus.2012.07.003"],
     ["Head et al. (2003)", "validation", "10.1038/nature02114"],
     ["Smith et al. (2009)", "Phoenix ice depth; validation", "10.1126/science.1172339"],
+    ["Dundas et al. (2014)", "ice exposed by new impacts to 39°N; validation", "10.1002/2013JE004482"],
+    ["Posiolova et al. (2022)", "ice exposed by an impact at 35°N; validation", "10.1126/science.abq7704"],
   ];
   return (
     <>
