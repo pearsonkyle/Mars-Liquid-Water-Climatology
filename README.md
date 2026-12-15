@@ -9,6 +9,19 @@ It was built to test why the brain terrain of Mars sits at 35–44° latitude
 ([Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-Network)), but nothing here
 depends on that project: give it any latitude band.
 
+**[Open the 3D explorer](https://pearsonkyle.github.io/Mars-Liquid-Water-Climatology/)**: a Mars globe that
+replays the last 20 Myr of axial tilt and shows where shallow ice freezes and thaws, with the brain terrain
+detections on top. It runs in the browser; the source is in [`web/`](web/README.md).
+
+![The explorer 5.6 Myr ago, at 46.9° tilt: shallow ice warming past 250 K reaches from the pole to the brain terrain bands](docs/figures/explorer_history.jpg)
+
+| Freeze–thaw cycles over 20 Myr, with elevation | Water held as pore ice in the top metre |
+| --- | --- |
+| ![Freeze-thaw cycles over 20 Myr](docs/figures/explorer_cycles.jpg) | ![Pore-ice water in the top metre](docs/figures/explorer_water.jpg) |
+
+Green dots are confirmed brain terrain detections, yellow dots candidates, and dashed rings the brain
+terrain bands ([Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-Network)).
+
 ![Freeze-thaw over the last 20 and 5 Myr by latitude](docs/figures/history.png)
 
 *Share of time with ice within 1 m that passes 250 K at 2 cm depth (top), and the number of such
@@ -86,6 +99,7 @@ print(run.surface_min, run.surface_mean, run.surface_max)
 | [docs/DUST.md](docs/DUST.md) | ice margin and freeze–thaw for clear, typical, dusty and storm skies |
 | [docs/REFERENCES.md](docs/REFERENCES.md) | what each paper is used for, with BibTeX |
 | [docs/REPRODUCE.md](docs/REPRODUCE.md) | commands, run times and data sources |
+| [web/README.md](web/README.md) | the 3D explorer: run it, where its data come from, screenshots and video |
 
 ## Package layout
 
