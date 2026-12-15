@@ -19,7 +19,10 @@ detections on top. It runs in the browser; the source is in [`web/`](web/README.
 | --- | --- |
 | ![Freeze-thaw cycles over 20 Myr](docs/figures/explorer_cycles.jpg) | ![Pore-ice water in the top metre](docs/figures/explorer_water.jpg) |
 
-Green dots are confirmed brain terrain detections, yellow dots candidates, and dashed rings the brain
+![The Orbit view 5.6 Myr ago: Mars's orbit with perihelion in northern summer, the seasons, Earth's orbit for scale and the real stars behind](docs/figures/explorer_orbit.jpg)
+
+The Orbit view shows Mars moving around the Sun by Kepler's law for the climate shown, against the real stars
+(placed with Mars's own pole; checked in `tests/test_frames.py`). Green dots are confirmed brain terrain detections, yellow dots candidates, and dashed rings the brain
 terrain bands ([Mars-Brain-Coral-Network](https://github.com/pearsonkyle/Mars-Brain-Coral-Network)).
 
 The site has three tabs:

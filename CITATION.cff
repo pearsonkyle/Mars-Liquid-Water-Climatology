@@ -7,7 +7,7 @@ authors:
     given-names: Kyle
 type: software
 license: MIT
-version: 0.2.0
+version: 0.3.0
 date-released: "2026-12-15"
 repository-code: "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology"
 keywords: [Mars, ground ice, obliquity, freeze-thaw, thermal model, dust, brain terrain]
