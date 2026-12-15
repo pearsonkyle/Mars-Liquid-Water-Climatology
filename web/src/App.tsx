@@ -66,6 +66,7 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(SPEEDS[1].kyrPerSecond);
   const posRef = useRef<number | null>(null);
+  const sunLabel = useRef<HTMLParagraphElement>(null);
   posRef.current = position;
 
   useEffect(() => {
@@ -181,7 +182,7 @@ export function App() {
       <section className="viewer" aria-label={view === "globe" ? "3D globe" : "Mars's orbit around the Sun"}>
         <Suspense fallback={null}>
           {view === "globe"
-            ? <Globe {...planet} sky={sky} />
+            ? <Globe {...planet} sky={sky} sunLabel={sunLabel} />
             : <OrbitView orbit={orbit} planet={planet} sky={sky} playing={spinning} />}
         </Suspense>
         <div className="segmented view-toggle" role="radiogroup" aria-label="View">
@@ -193,7 +194,7 @@ export function App() {
         </div>
         {view === "globe" && <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} shading={mapProp ? shading : "climate"}
           threshold={threshold} maps={maps} />}
-        {view === "globe" && <p className="sun">Sun →</p>}
+        {view === "globe" && !flatLight && <p className="sun" ref={sunLabel}><span className="sun-arrow">→</span> Sun</p>}
         {history && (
           <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} position={position}
             playing={playing} speed={speed} onSeek={(p) => { setPlaying(false); setPosition(p); }}
@@ -319,7 +320,7 @@ export function App() {
           Laskar et al. 2004 (IMCCE); each step blends the model runs by tilt and perihelion season rather than re-running
           the model. Detections: every confirmed one (green) and every candidate (yellow; paler and smaller when under 0.5% of
           the image is segmented, of which only a quarter to a third proved real when vetted). Bands: 5–95% of confirmed
-          detections and the stronger candidates between 25° and 60° latitude ({bandCounts}). Basemap: HRSC–MOLA blended DEM (USGS). Stars: XHIP via d3-celestial, placed with Mars's own pole and orbit. Drag to turn, scroll to zoom.
+          detections and the stronger candidates between 25° and 60° latitude ({bandCounts}). Basemap: Viking MDIM 2.1 colour mosaic (USGS). Stars: XHIP via d3-celestial, placed with Mars's own pole and orbit. Drag to turn, scroll to zoom.
         </footer>
       </aside>
     </div>

@@ -6,7 +6,6 @@ export const COLORS = {
   candidate: "#ffd23f",
   candidateWeak: "#bfa45a",
   unmodelled: "#5b616b",
-  marsTint: "#d9946a",
   axis: "#e8e6e1",
   surface: "#0e1117",
   space: "#05070b",
