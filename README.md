@@ -25,7 +25,9 @@ crossings (bottom), by latitude. `python scripts/follow_history.py && python scr
   range where thin films and brines can be mobile.
 * Elevation moves the ice table by tens of centimetres (40°N, 35° obliquity: 0.45 m at −8 km, 0.72 m at
   0 km, 1.0 m at +6 km) and so the water held in the top metre, but not where freeze–thaw happens.
-* Dust: see [docs/DUST.md](docs/DUST.md).
+* Dust (τ 0.1 to 3) warms the mean surface and pushes the ice margin poleward (at 35° obliquity from
+  about 37° to 48°), and where shallow ice remains it crosses 250 K more often. Nothing reaches 273 K.
+  Details: [docs/DUST.md](docs/DUST.md).
 
 Every number has its check in [docs/VALIDATION.md](docs/VALIDATION.md): four of six published ice-table
 benchmarks are matched, and the two misses are explained there.
