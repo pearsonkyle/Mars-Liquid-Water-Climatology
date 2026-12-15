@@ -9,7 +9,7 @@ at every 1 kyr step, and writes
 
 Usage:
   python scripts/follow_history.py
-  python scripts/follow_history.py --threshold 273 --band north 34.7 44.4 --band south -42.4 -35.7
+  python scripts/follow_history.py --threshold 273 --band north 33.7 45.4 --band south -49.1 -29.8
   python scripts/follow_history.py --grid data/results/dust/ice_storm.npz \
       --buried data/results/dust/buried_0p02m_storm.npz --tag storm
 """
@@ -35,7 +35,8 @@ from marsclimate.history import (  # noqa: E402
 )
 
 NO_ICE_DEPTH_M = 50.0
-DEFAULT_BANDS = {"north": (34.7, 44.4), "south": (-42.4, -35.7)}
+# 5-95% of confirmed detections and stronger candidates at 25-60° latitude (Mars-Brain-Coral-Network)
+DEFAULT_BANDS = {"north": (33.7, 45.4), "south": (-49.1, -29.8)}
 
 
 def fetch_laskar(dest: Path) -> Path:

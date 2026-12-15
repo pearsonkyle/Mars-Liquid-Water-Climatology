@@ -17,9 +17,10 @@ crossings (bottom), by latitude. `python scripts/follow_history.py && python scr
 ## What it finds (nominal surface: thermal inertia 250, albedo 0.25, clear sky)
 
 * Over the last 20 Myr, shallow ice that passes 250 K begins at 35–36° latitude in both hemispheres
-  and never occurs equatorward of 34°. Brain terrain begins at the same latitudes.
-* Averaged over 34.7–44.4°N that is about 46 million crossings in 20 Myr, but only 0.5 million in the
-  last 5 Myr: since about 4 Myr ago the obliquity has stayed too low.
+  and never occurs equatorward of 34°. Most brain terrain detections begin at the same latitudes.
+* Averaged over the northern brain terrain band (33.7–45.4°N) that is about 45 million crossings in
+  20 Myr, but only 0.5 million in the last 5 Myr: since about 4 Myr ago the obliquity has stayed too low.
+  The southern band (29.8–49.1°S) gets about 43 million and 0.4 million.
 * Ice never reaches 273 K at 2 cm on this surface at any obliquity from 15° to 45°. 250 K stands for the
   range where thin films and brines can be mobile.
 * Elevation moves the ice table by tens of centimetres (40°N, 35° obliquity: 0.45 m at −8 km, 0.72 m at
