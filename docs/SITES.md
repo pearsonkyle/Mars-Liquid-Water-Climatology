@@ -63,6 +63,32 @@ On the confirmed images, brain terrain reads 9 units (4.5%) lower than the rest 
 
 Ice within 1-2 cm would raise the apparent inertia by +54 to +216. Ice about two diurnal skin depths down (5 cm) lowers it (-24), because the heat it returns arrives out of phase with the night; at 10 cm the change is -10, and from 20 cm down it is within 6. The measured contrast (-9) therefore rules out ice within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper than about 20 cm. Telling them apart needs temperatures of one place at several seasons (the ice changes the seasonal curve, a finer surface does not), SHARAD radar, or neutron data at a finer footprint.
 
+## Composition: CRISM on brain terrain against the rest of its own image
+
+`scripts/terrain_crism.py` does the same with CRISM. PDS ODE lists the map-projected targeted CRISM observations (MTRDR: TER-corrected I/F at 18 m, or 36 m for HRL, with the Viviano-Beck et al. 2014 summary parameters) that cover at least a tenth of each vetted HiRISE image: 11 confirmed, 3 maybe and 14 rejected images out of 287 (`data/results/crism_coverage.csv`). The script reads the refined summary parameters (SR) band by band, averages each over every classifier tile (about 50 CRISM pixels in a 128 m tile at 18 m), and compares brain-terrain tiles with the image's other tiles and with the mask moved elsewhere in the image (200 moves). Images of the same ground under the same CRISM observation count once (places). The 1.9 µm band is also computed here from the I/F cube (BD1900_2, our own); `BD1900R2_resid` removes the band's linear trend with brightness (R770) across the image's tiles, because dust carries adsorbed water.
+
+| Parameter | confirmed: brain - rest, median (places) | above / below the moved mask | p (Holm) | moved-mask half range | rejected: brain - rest (places) | above / below |
+| --- | --- | --- | --- | --- | --- | --- |
+| BD1900R2, 1.9 µm bound H2O (hydrated minerals) | -1.9e-04 (9) | 0 / 1 | 0.02 (0.29) | 8.4e-04 | -2.8e-04 (5) | 0 / 1 |
+| BD1900_2, 1.9 µm H2O, our own from the I/F cube | -7.4e-04 (9) | 0 / 1 | 0.074 (0.82) | 1.1e-03 | -1.6e-04 (5) | 0 / 0 |
+| BD1900R2 with its albedo trend removed | -1.5e-04 (9) | 0 / 1 | 0.027 (0.38) | 5.9e-04 | -1.4e-05 (5) | 0 / 1 |
+| BD1900_2, 1.9 µm H2O | -2.0e-04 (9) | 0 / 0 | 0.25 (1) | 1.4e-03 | -3.7e-04 (5) | 0 / 0 |
+| BD1500_2, 1.5 µm H2O ice | +6.1e-04 (9) | 1 / 0 | 0.36 (1) | 1.5e-03 | +1.9e-03 (5) | 0 / 0 |
+| BD1435, CO2 ice | +1.9e-04 (9) | 0 / 0 | 0.43 (1) | 7.9e-04 | +1.2e-04 (5) | 1 / 0 |
+| D2300, Fe/Mg-OH (phyllosilicates) | -1.6e-05 (9) | 1 / 0 | 0.91 (1) | 4.7e-04 | -3.0e-04 (5) | 0 / 0 |
+| BD2290, Fe/Mg-OH | -1.0e-04 (9) | 0 / 0 | 0.055 (0.71) | 3.8e-04 | -9.9e-05 (5) | 0 / 0 |
+| BD2210_2, Al-OH | +2.7e-05 (9) | 0 / 0 | 0.43 (1) | 3.4e-04 | -6.8e-05 (5) | 0 / 0 |
+| SINDEX2, sulfates | +4.7e-05 (9) | 0 / 1 | 0.65 (1) | 6.4e-04 | +1.9e-04 (5) | 0 / 0 |
+| BD2100_2, monohydrated sulfate | +2.4e-04 (9) | 1 / 0 | 0.098 (0.98) | 7.2e-04 | +8.0e-05 (5) | 0 / 0 |
+| OLINDEX3, olivine | -2.4e-03 (9) | 0 / 0 | 0.098 (0.98) | 6.1e-03 | -1.5e-03 (5) | 0 / 1 |
+| LCPINDEX2, low-Ca pyroxene | +7.3e-05 (9) | 1 / 0 | 0.25 (1) | 8.2e-04 | -4.2e-04 (5) | 0 / 0 |
+| HCPINDEX2, high-Ca pyroxene | +3.1e-04 (9) | 1 / 0 | 0.055 (0.71) | 1.3e-03 | +1.9e-04 (5) | 0 / 0 |
+| R770, reflectance at 0.77 µm | -2.2e-03 (9) | 1 / 0 | 0.57 (1) | 2.3e-02 | -5.8e-04 (5) | 0 / 0 |
+
+Band depths are fractions (0.001 = 0.1%). "Above / below": places where the brain terrain falls outside the 2.5-97.5% range of the moved masks (about 1 in 20 by chance in each direction). p: Wilcoxon signed rank over the confirmed places, Holm-corrected over the parameters in the table.
+
+Brain terrain is not more hydrated than the ground around it. The 1.9 µm bound-water band reads -1.9e-04 under brain terrain relative to the rest of the image (0 of 9 places above the moved mask's range, 1 below), and our own 1.9 µm band from the I/F cube -7.4e-04 (0 above, 1 below): if anything slightly less, and nothing survives the correction for the number of parameters. The moved-mask ranges are about ±8e-04 in band depth, so a brain-terrain excess of 0.001-0.002 in band depth would have shown at most places. No phyllosilicate, Al-OH, sulfate or mafic parameter separates brain terrain from its surroundings either; the rejected images, whose flagged tiles are the classifier's mistakes, look the same. At 18-36 m CRISM sees the brain terrain's surface as the same dusty, spectrally bland mantle as the ground beside it. Near-infrared reflectance samples about the top millimetre, so this says the surface skin of the ridges is the same material as the ground around them (most likely the same dust and lag); it cannot test buried ice or ice-cemented material beneath it.
+
 ## Water and ice proxies of the region around each image
 
 `scripts/regional_water.py` samples published maps at each image and compares the confirmed images between 30° and 50°N with the rejected images, with every searched image where the network found nothing (weighted to the confirmed images' latitudes in 1° bins), and with those of them whose HiRISE title names a glacial host landform (LVF, LDA, CCF). Differences are confirmed minus control; the 68% interval resamples 5° cells, because neighbouring images share map cells. These maps are 3 km (SWIM) to several hundred km (neutrons) across: they describe the region, not the brain terrain.
@@ -86,6 +112,7 @@ Brain terrain regions hold a little more hydrogen than other searched ground at 
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.
 * Site temperatures have not been compared with THEMIS or TES brightness temperatures at the time of observation (the maps used here are derived products).
 * The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's tiles, which include its errors (78% of stronger candidates were real on vetting).
+* CRISM: only targeted observations already processed as MTRDRs are used (11 confirmed images); the other targeted (TRDR) observations and the 200 m multispectral map tiles (MRDR) are not read. BD1900_2 recomputed from the I/F cube follows the team's SU value across 128 m blocks with slope 0.80-1.01, correlation 0.72-0.86 and an offset of +0.004 to +0.0055 (SU higher) in three scenes (FRT00016C8D, FRT000177A5, HRL0000B29B; `terrain_crism.py check`); the cause is not found, so both are reported, and both agree on the inside-minus-rest sign. Scenes from northern autumn and winter (Ls 214-337) may carry thin frost; the ice parameters are listed but no frost mask is applied. The near-infrared samples the top millimetres only.
 * The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons and local times; the calibration uses 4 AM over the whole year.
 
 ## References
@@ -99,4 +126,6 @@ Brain terrain regions hold a little more hydrogen than other searched ground at 
 * Morgan, G. A., et al. (2021), Availability of subsurface water-ice resources in the northern mid-latitudes of Mars, Nature Astronomy, 5, 230-236 (SWIM; maps at swim.psi.edu, version 2.0 via JMARS).
 * Ruff, S. W., & Christensen, P. R. (2002), Bright and dark regions on Mars: particle size and mineralogical characteristics based on Thermal Emission Spectrometer data, J. Geophys. Res., 107, 5127.
 * Bandfield, J. L. (2007), High-resolution subsurface water-ice distributions on Mars, Nature, 447, 64-67.
+* Viviano-Beck, C. E., et al. (2014), Revised CRISM spectral parameters and summary products based on the currently detected mineral diversity on Mars, J. Geophys. Res. Planets, 119, 1403-1431.
+* Seelos, F. P., et al., CRISM TER and MTRDR products: MRO CRISM Map-projected Targeted Reduced Data Record archive (PDS Geosciences Node, MROCR_4001, document seelos_2014.pdf and crism_dpsis.pdf).
 * THEMIS quantitative thermal inertia 100 m global mosaic, Arizona State University (JMARS layer `thm_ti_100m_32bit`).
