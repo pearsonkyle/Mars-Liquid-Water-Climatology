@@ -10,10 +10,14 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 from scipy import stats
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from audit_section import audit_lines  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BAND = (30.0, 50.0)  # absolute latitude of the comparison
@@ -500,6 +504,7 @@ def main() -> None:
                 f"too few images to tell the templates apart (confirmed: {ny['fine']['chi2']:.0f} against "
                 f"{min(c['chi2'] for n, c in ny.items() if n != 'fine'):.0f} or more).",
             ]
+    out += audit_lines(ROOT, labels, min_px=20)
     out += [
         "",
         "## Not validated",
@@ -507,16 +512,26 @@ def main() -> None:
         "* Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented "
         "ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's "
         "single layer.",
-        "* Site temperatures have not been compared with THEMIS or TES brightness temperatures at the time of "
-        "observation (the maps used here are derived products).",
+        "* The model's night temperatures are about 10 K warmer than THEMIS's with the mosaic's inertia (audit "
+        "above). The cause (the model's atmosphere, layering or emissivity against KRC's) has not been found, so "
+        "neither the mosaic inertia nor the night-fit inertia is known to be right for this model, and the ice "
+        "and freeze-thaw shares depend on which is used.",
+        "* The day and night templates come from one surroundings inertia and albedo (the confirmed sites' "
+        "medians) and this model, which is warm at night; the emissivity bound scales with the night templates. "
+        "Emissivity was tested in THEMIS band 9 only; other bands and TES spectra were not fitted.",
+        "* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); "
+        "it is not a matched control.",
         "* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's "
         "tiles, which include its errors (78% of stronger candidates were real on vetting).",
         "* CRISM: only targeted observations already processed as MTRDRs are used (11 confirmed images); the "
         "other targeted (TRDR) observations and the 200 m multispectral map tiles (MRDR) are not read. "
         "BD1900_2 recomputed from the I/F cube follows the team's SU value across 128 m blocks with slope "
         "0.80-1.01, correlation 0.72-0.86 and an offset of +0.004 to +0.0055 (SU higher) in three scenes "
-        "(FRT00016C8D, FRT000177A5, HRL0000B29B; `terrain_crism.py check`); the cause is not found, so both are "
-        "reported, and both agree on the inside-minus-rest sign. Scenes from northern autumn and winter "
+        "(FRT00016C8D, FRT000177A5, HRL0000B29B; `terrain_crism.py check`). The cause is the formula: the "
+        "archive's BD1900_2 band is the 1930 nm term alone, which our 1930 nm band depth equals to 9e-6 on all "
+        "14 scenes (Mars-Brain-Coral-Network, `brainterrain.crism.bd1930`, pull 7); the script here still "
+        "computes the published two-term formula, whose 1985 nm term lowers it. Both are reported and agree on "
+        "the inside-minus-rest sign. Scenes from northern autumn and winter "
         "(Ls 214-337) may carry thin frost; the ice parameters are listed but no frost mask is applied. "
         "The near-infrared samples the top millimetres only.",
         "* The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and "

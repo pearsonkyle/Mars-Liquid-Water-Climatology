@@ -30,12 +30,13 @@ import numpy as np
 
 TILE_PX = 512  # full-resolution RDR pixels per classifier tile (128-pixel tiles at rlevel 2)
 THEMIS_PPD = 593
-MARGIN_DEG = 0.02
+MARGIN_DEG = 0.12  # THEMIS window beyond the image: room for the 2-6 km ring
+FAR_RING_M = (2000.0, 6000.0)
 PDS = "https://hirise-pds.lpl.arizona.edu/download/PDS"
 LABEL_KEYS = ("CENTER_LATITUDE", "CENTER_LONGITUDE", "MAP_RESOLUTION", "MAP_SCALE", "LINE_PROJECTION_OFFSET",
               "SAMPLE_PROJECTION_OFFSET", "LINES", "LINE_SAMPLES", "MAXIMUM_LATITUDE", "MINIMUM_LATITUDE",
               "EASTERNMOST_LONGITUDE", "WESTERNMOST_LONGITUDE")
-VETTING = ("yes", "maybe", "no")
+VETTING = ("yes", "maybe", "no", "candidate")
 
 
 def parse_label(text: str) -> dict[str, float]:
@@ -108,6 +109,23 @@ def tile_means(lab: dict[str, float], shape: tuple[int, int], grid: np.ndarray, 
     s = np.bincount(flat, weights=grid[ok], minlength=shape[0] * shape[1])
     with np.errstate(invalid="ignore", divide="ignore"):
         return np.where(n > 0, s / np.maximum(n, 1), np.nan).reshape(shape)
+
+
+def outside_distance_m(lab: dict[str, float], line: np.ndarray, sample: np.ndarray) -> np.ndarray:
+    """Distance (m) from RDR pixel coordinates to the image's rectangle; 0 inside it."""
+    dl = np.maximum(0.0, np.maximum(-np.asarray(line, float), np.asarray(line, float) - lab["LINES"]))
+    ds = np.maximum(0.0, np.maximum(-np.asarray(sample, float), np.asarray(sample, float) - lab["LINE_SAMPLES"]))
+    return np.hypot(dl, ds) * lab["MAP_SCALE"]
+
+
+def far_ring(lab: dict[str, float], grid: np.ndarray, north: float, west: float, ppd: float,
+             ring_m: tuple[float, float] = FAR_RING_M) -> tuple[float, int]:
+    """Median of a map's valid pixels lying ring_m[0] to ring_m[1] outside the HiRISE image, and their count."""
+    r, c = np.mgrid[0:grid.shape[0], 0:grid.shape[1]]
+    line, sample = latlon_pixel(lab, north - (r + 0.5) / ppd, west + (c + 0.5) / ppd)
+    d = outside_distance_m(lab, line, sample)
+    v = grid[(d >= ring_m[0]) & (d <= ring_m[1]) & np.isfinite(grid)]
+    return (float(np.median(v)) if v.size else float("nan")), int(v.size)
 
 
 def inside_outside(ti: np.ndarray, brain: np.ndarray, valid: np.ndarray, min_tiles: int = 3) -> dict | None:
@@ -222,7 +240,7 @@ def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
     if east < west:
         east += 360.0
     w, h = int(round((east - west) * THEMIS_PPD)), int(round((north - south) * THEMIS_PPD))
-    gfile = cache / f"{name}_themis_ti.npy"
+    gfile = cache / f"{name}_themis_ti_m{MARGIN_DEG:g}.npy"
     if gfile.exists():
         grid = np.load(gfile).astype(float)
     else:
@@ -234,16 +252,18 @@ def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
     if r is None:
         return None
     rnd = shifted_control(ti, brain, valid)
+    far, n_far = far_ring(lab, grid, north, west, w / (east - west))
     return {"name": name, "lat": row["lat"], "lon": row["lon"], "vetting": row["vetting"],
             "scale_m": lab["MAP_SCALE"], "tiles_valid": int(valid.sum()), "brain_tiles": r["n_in"],
             "other_tiles": r["n_out"], "ti_brain": round(r["ti_in"], 1), "ti_other": round(r["ti_out"], 1),
-            "ti_random": round(rnd[0], 1), "ti_random_lo": round(rnd[1], 1), "ti_random_hi": round(rnd[2], 1),
+            "ti_far_2_6km": round(far, 1), "far_px": n_far, "ti_random": round(rnd[0], 1),
+            "ti_random_lo": round(rnd[1], 1), "ti_random_hi": round(rnd[2], 1),
             "difference": round(r["ti_in"] - r["ti_out"], 1)}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("sites", type=Path, help="CSV with name, lat, lon, vetting (yes, maybe, no)")
+    ap.add_argument("sites", type=Path, help="CSV with name, lat, lon, vetting (yes, maybe, no, candidate)")
     ap.add_argument("--masks", type=Path, required=True, help="Mars-Brain-Coral-Network output/ folder")
     ap.add_argument("--cache", type=Path, default=Path("data/thermal_maps/hirise"))
     ap.add_argument("--out", type=Path, default=Path("data/results/terrain_ti_inside_outside.csv"))

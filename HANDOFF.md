@@ -21,12 +21,19 @@ State as of 2026-12-16 (version 0.4.0).
 - Site properties are in `data/sites/brain_terrain_sites.csv` (TES albedo, TES and THEMIS thermal inertia at
   287 vetted images; `scripts/fetch_site_thermal.py`) and the model at those sites in docs/SITES.md
   (`scripts/run_sites.py`). Still to do: add them as Analyze surface presets and to Methods "Data sources";
-  compare site temperatures with THEMIS brightness temperatures at observation time. The masks are now used
+  the masks are now used
   for thermal inertia (brain terrain 4.5% below the rest of its image; `scripts/terrain_thermal.py`), and
   `scripts/ice_signature.py` shows one inertia map cannot tell ice 5-10 cm down from a finer surface;
   THEMIS night temperatures through the year (`scripts/themis_seasons.py`, `season_signature.py`, 544 images)
   fit a finer surface (chi2 6 / 4) and reject ice 2-10 cm down under brain terrain alone (chi2 99-164). A
   finer surface over ice 15 cm or deeper is not excluded; fitting combinations is the next step.
+- THEMIS audit (docs/SITES.md, "Audit of the THEMIS comparison"): the model is about 10 K warmer than THEMIS at
+  night with the mosaic's inertia (`scripts/themis_calibration.py`); the night-fit inertia is 0.63 of the mosaic's
+  and makes ice within 1 m far more common. Find the cause first (the nominal atmosphere above is a candidate:
+  MSIM's is 5 K colder). Day + night contrasts (`surface_contrast_fit.py`) fit lower inertia alone and bound a
+  12.6 um emissivity difference to under 0.24% (2 sigma). The far ring (2-6 km) does not enlarge the contrast;
+  the cold is tied to the patches at the 1-2 km scale (`themis_registration.py`). Per-site overlays for the
+  story popup: `scripts/site_overlays.py`.
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
