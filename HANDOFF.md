@@ -23,8 +23,10 @@ State as of 2026-12-16 (version 0.4.0).
   (`scripts/run_sites.py`). Still to do: add them as Analyze surface presets and to Methods "Data sources";
   compare site temperatures with THEMIS brightness temperatures at observation time. The masks are now used
   for thermal inertia (brain terrain 4.5% below the rest of its image; `scripts/terrain_thermal.py`), and
-  `scripts/ice_signature.py` shows one inertia map cannot tell ice 5-10 cm down from a finer surface: the next
-  test is THEMIS night temperatures of the same images at several seasons (PDS BTR images, a host to allow).
+  `scripts/ice_signature.py` shows one inertia map cannot tell ice 5-10 cm down from a finer surface;
+  THEMIS night temperatures through the year (`scripts/themis_seasons.py`, `season_signature.py`, 544 images)
+  fit a finer surface (chi2 6 / 4) and reject ice 2-10 cm down under brain terrain alone (chi2 99-164). A
+  finer surface over ice 15 cm or deeper is not excluded; fitting combinations is the next step.
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
