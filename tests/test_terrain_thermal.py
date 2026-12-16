@@ -124,3 +124,27 @@ def test_far_ring_reads_only_the_ring() -> None:
     grid[(dist >= 2000) & (dist <= 6000)] = 300.0
     med, count = tt.far_ring(lab, grid, north, west, ppd)
     assert med == 300.0 and count > 100
+
+
+@pytest.mark.parametrize("err", [ValueError("not a VICAR image"), ConnectionRefusedError(111, "refused")])
+def test_themis_window_skips_a_bad_answer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, err: Exception) -> None:
+    """A map server answer that is not an image skips the site (None) instead of ending the run."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import fetch_site_thermal
+
+    def bad(*args: object) -> np.ndarray:
+        raise err
+
+    monkeypatch.setattr(fetch_site_thermal, "get_map", bad)
+    assert tt.themis_window(tmp_path / "x.npy", 0.0, 0.0, 1.0, 1.0, 10, 10) is None
+    assert not (tmp_path / "x.npy").exists()
+
+
+def test_partial_rows_resume(tmp_path: Path) -> None:
+    """Rows written as they are measured are read back, so a stopped run starts where it left off."""
+    part = tmp_path / "out.partial.csv"
+    tt.append_row(part, {"name": "A", "difference": -3.0})
+    tt.append_row(part, {"name": "B", "difference": 1.5})
+    done = tt.read_partial(part)
+    assert [r["name"] for r in done] == ["A", "B"] and done[0]["difference"] == -3.0
+    assert tt.read_partial(tmp_path / "missing.csv") == []

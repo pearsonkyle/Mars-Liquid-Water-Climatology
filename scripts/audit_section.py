@@ -246,6 +246,8 @@ def candidate_lines(cand: list[dict[str, str]], vetted: list[dict[str, str]]) ->
     north = rel([r for r in cand if float(r["lat"]) > 0 and r.get("strength") == "strong"])
     south = rel([r for r in cand if float(r["lat"]) < 0 and r.get("strength") == "strong"])
     p = float(stats.mannwhitneyu(north, south).pvalue) if north.size >= 5 and south.size >= 5 else float("nan")
+    other_n = _num([r for r in cand if float(r["lat"]) > 0], "ti_other")
+    other_s = _num([r for r in cand if float(r["lat"]) < 0], "ti_other")
     lat_n = _num([r for r in cand if float(r["lat"]) > 0], "lat")
     lat_s = -_num([r for r in cand if float(r["lat"]) < 0], "lat")
     return [
@@ -260,7 +262,12 @@ def candidate_lines(cand: list[dict[str, str]], vetted: list[dict[str, str]]) ->
         "",
         *lines,
         "",
-        f"Strong candidates north against south (relative contrast): Mann-Whitney p = {p:.2g}. Candidates are "
+        f"Strong candidates north against south (relative contrast): Mann-Whitney p = {p:.2g}. The classified "
+        "patches are less thermally inert than the rest of their image in both hemispheres and at every strength, "
+        "by a few percent, as at confirmed sites; the southern ground around them is more inert overall (median "
+        f"TI {np.median(other_s):.0f} against {np.median(other_n):.0f} in the north at the same latitude). "
+        "The moved-mask test is passed less often by candidates than by confirmed images, as expected of "
+        "unvetted detections. Candidates are "
         "not vetted (78% of strong ones were real when vetted in the north); in the south none has been vetted, "
         "so a southern contrast is a contrast of what the classifier picks there, brain terrain or not.",
         "",
@@ -282,5 +289,7 @@ def audit_lines(root: Path, labels: dict[str, str], min_px: int) -> list[str]:
     if (res / "surface_contrast_fit.json").exists():
         out += contrast_fit_lines(res / "surface_contrast_fit.json")
     if (res / "terrain_ti_candidates.csv").exists():
-        out += candidate_lines(_read(res / "terrain_ti_candidates.csv"), _read(res / "terrain_ti_inside_outside.csv"))
+        strength = {r["name"]: r["strength"] for r in _read(root / "data" / "sites" / "candidate_sites.csv")}
+        cand = [{**r, "strength": strength.get(r["name"], "")} for r in _read(res / "terrain_ti_candidates.csv")]
+        out += candidate_lines(cand, _read(res / "terrain_ti_inside_outside.csv"))
     return out[:-1] if out[-1] == "" else out

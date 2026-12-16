@@ -212,11 +212,24 @@ def cached(url: str, path: Path, byte_range: int | None = None) -> bytes:
     return path.read_bytes()
 
 
+def themis_window(path: Path, west: float, south: float, east: float, north: float, w: int,
+                  h: int) -> np.ndarray | None:
+    """The THEMIS inertia window, cached at path; None when the map server fails or its answer is not an image."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fetch_site_thermal
+
+    if path.exists():
+        return np.load(path).astype(float)
+    try:
+        grid = fetch_site_thermal.get_map("thm_ti_100m_32bit", west, south, east, north, w, h)
+    except (ValueError, OSError):
+        return None
+    np.save(path, grid.astype(np.float32))
+    return np.asarray(grid, float)
+
+
 def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
     from PIL import Image
-
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from fetch_site_thermal import get_map
 
     name = row["name"]
     mfile = masks / f"{name}_RED" / f"{name}_RED_classifier_mask.png"
@@ -240,12 +253,10 @@ def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
     if east < west:
         east += 360.0
     w, h = int(round((east - west) * THEMIS_PPD)), int(round((north - south) * THEMIS_PPD))
-    gfile = cache / f"{name}_themis_ti_m{MARGIN_DEG:g}.npy"
-    if gfile.exists():
-        grid = np.load(gfile).astype(float)
-    else:
-        grid = get_map("thm_ti_100m_32bit", west, south, east, north, w, h)
-        np.save(gfile, grid.astype(np.float32))
+    grid = themis_window(cache / f"{name}_themis_ti_m{MARGIN_DEG:g}.npy", west, south, east, north, w, h)
+    if grid is None:
+        print(f"{name}: the map server did not return a THEMIS window; skipped", file=sys.stderr)
+        return None
     grid[grid <= 0] = np.nan
     ti = tile_means(lab, brain.shape, grid, north, west, w / (east - west))
     r = inside_outside(ti, brain, valid)
@@ -261,6 +272,26 @@ def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
             "difference": round(r["ti_in"] - r["ti_out"], 1)}
 
 
+def append_row(path: Path, row: dict) -> None:
+    """Append one measured row to a partial CSV (header written with the first row)."""
+    new = not path.exists()
+    with open(path, "a", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def read_partial(path: Path) -> list[dict]:
+    """Rows of a partial CSV, numbers as floats (names and labels as text); [] if there is none."""
+    if not path.exists():
+        return []
+    text_keys = {"name", "vetting", "lat", "lon"}
+    with open(path, newline="") as fh:
+        return [{k: (v if k in text_keys else int(v) if v.lstrip("-").isdigit() else float(v)) for k, v in r.items()}
+                for r in csv.DictReader(fh)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sites", type=Path, help="CSV with name, lat, lon, vetting (yes, maybe, no, candidate)")
@@ -270,19 +301,29 @@ def main() -> None:
     args = ap.parse_args()
     if not args.masks.is_dir():
         raise SystemExit(f"{args.masks} is not a folder")
-    out = []
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    partial = args.out.with_suffix(".partial.csv")
+    done_file = args.out.with_suffix(".done.txt")
+    out = read_partial(partial)
+    tried = set(done_file.read_text().split()) if done_file.exists() else set()
     rows = read_sites(args.sites)
     for k, row in enumerate(rows):
+        if row["name"] in tried:
+            continue
         r = measure(row, args.masks, args.cache)
         if r:
             out.append(r)
+            append_row(partial, r)
+        with open(done_file, "a") as fh:
+            fh.write(row["name"] + "\n")
         if k % 20 == 0:
             print(f"{k}/{len(rows)}: {len(out)} measured", flush=True)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()
         w.writerows(out)
+    partial.unlink(missing_ok=True)
+    done_file.unlink(missing_ok=True)
     for v in VETTING:
         d = np.array([r["difference"] for r in out if r["vetting"] == v])
         if d.size >= 5:
