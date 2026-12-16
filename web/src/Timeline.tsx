@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { COLORS, CYCLE_RAMP_MAX } from "./colors";
-import { bandCycles, cycleColor, type Band, type HistoryFrame } from "./data";
+import { ageLabel, agesInWindow, bandCycles, cycleColor, type AgeEntry, type Band, type HistoryFrame } from "./data";
 
 const VB_W = 1000;
 const VB_H = 60;
@@ -18,6 +18,8 @@ interface TimelineProps {
   states: Uint8Array[];
   lat: number[];
   bands: Band[];
+  /** Dated surfaces (crater retention ages); empty when none were loaded. */
+  ages?: AgeEntry[];
   /** Fractional frame position, or null when a single climate is shown. */
   position: number | null;
   playing: boolean;
@@ -45,8 +47,35 @@ function BandStrip({ states, lat, band }: { states: Uint8Array[]; lat: number[];
   return <canvas ref={ref} width={states.length} height={1} className="strip" aria-hidden="true" />;
 }
 
+const POPULATION_COLOR: Record<string, string> = {
+  fresh: "#ffd23f",
+  "fresh+partial": "#e8a774",
+  all: "#9aa3ad",
+};
+
+/** Each age as a tick with its 1-sigma bar on the same time axis as the strips. */
+function AgesRow({ ages, t0, t1 }: { ages: AgeEntry[]; t0: number; t1: number }) {
+  const { inside } = agesInWindow(ages, t0, t1);
+  const pct = (tKyr: number) => `${(Math.min(1, Math.max(0, (tKyr - t0) / (t1 - t0))) * 100).toFixed(2)}%`;
+  return (
+    <div className="ages-row" aria-hidden="true">
+      {inside.map((e, k) => {
+        const t = -e.age_ma * 1000;
+        const color = POPULATION_COLOR[e.population] ?? COLORS.muted;
+        return (
+          <span key={`${e.source}-${e.region}-${e.landform}-${e.population}-${e.fit}`}
+            className="age" style={{ top: `${(k % 3) * 4 + 1}px` }}>
+            <span className="age-err" title={ageLabel(e)} style={{ left: pct(t - e.err_ma * 1000), right: `calc(100% - ${pct(t + e.err_ma * 1000)})`, background: color }} />
+            <span className="age-mid" title={ageLabel(e)} style={{ left: pct(t), background: color }} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Timeline(props: TimelineProps) {
-  const { frames, states, lat, bands, position, playing, speed, onSeek, onTogglePlay, onSpeed } = props;
+  const { frames, states, lat, bands, ages = [], position, playing, speed, onSeek, onTogglePlay, onSpeed } = props;
   const plot = useRef<HTMLDivElement>(null);
   const t0 = frames[0].t;
   const t1 = frames[frames.length - 1].t;
@@ -100,6 +129,7 @@ export function Timeline(props: TimelineProps) {
           {bands.map((b) => (
             <span key={b.name} className="gstrip">{b.name === "north" ? "N band" : "S band"}</span>
           ))}
+          {ages.length > 0 && <span className="gstrip gages">Ages</span>}
         </div>
         <div
           className="plot"
@@ -131,6 +161,7 @@ export function Timeline(props: TimelineProps) {
           {bands.map((b) => (
             <BandStrip key={b.name} states={states} lat={lat} band={b} />
           ))}
+          {ages.length > 0 && <AgesRow ages={ages} t0={t0} t1={t1} />}
           {idx !== null && <div className="playhead" style={{ left: pct(position ?? idx) }} />}
         </div>
       </div>
@@ -145,6 +176,18 @@ export function Timeline(props: TimelineProps) {
         White line: axial tilt. The two strips under it colour each moment by the freeze–thaw cycles per year in the northern and
         southern brain terrain bands (grey: none). Obliquity from Laskar et al. 2004.
       </p>
+      {ages.length > 0 && <AgesNote ages={ages} t0={t0} t1={t1} />}
     </div>
+  );
+}
+
+function AgesNote({ ages, t0, t1 }: { ages: AgeEntry[]; t0: number; t1: number }) {
+  const { inside, older } = agesInWindow(ages, t0, t1);
+  const sources = [...new Set(ages.map((e) => e.source.replace(/, Table \d+$/, "")))].join("; ");
+  return (
+    <p className="timeline-note">
+      Ages: crater retention ages of the mapped units, ±1σ (yellow fresh craters, orange fresh and partly degraded, grey
+      all; hover for each). {inside.length} here, {older} older. {sources}. They date the surface, not the brain terrain.
+    </p>
   );
 }

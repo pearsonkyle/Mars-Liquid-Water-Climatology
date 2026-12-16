@@ -48,6 +48,7 @@ OUTRO = """
 | Obliquity history (`history.py`) | reads La2004 format; perihelion blend limits; totals over a constant orbit | constructed cases | internal |
 | Elevation (`elevation.py`, `spots.py`) | pressure scale height; pore-ice water; lower ground keeps more ice | analytic values | internal |
 | Browser model (`web/src/model/`) | equals the Python model to 1e-6 K in four cases, including ice depth and crossing counts | the Python model | port check |
+| Crater ages on the timeline (`scripts/export_ages.py`) | the 22 ages of Morgan et al. (2025) Table 1 copied as published (`tests/test_export_ages.py`); Mars-Crater-Classifier recomputes all 22 from the paper's counts, diameter ranges and areas to within 3.7% | published values; another code | independent |
 | Brain terrain detections (Mars-Brain-Coral-Network) | 448 images vetted by eye: 78% of stronger candidates and 24-39% of weaker ones real | human vetting | independent |
 
 "Internal" checks only show the code does what this document says; they do not show the physics is right.
@@ -116,6 +117,10 @@ The two-stream solver is checked against limits with exact answers, not against 
   and planet.
 * **The obliquity history** blends a model grid (obliquity interpolation, two perihelion seasons) rather
   than re-running the model at every step. The blend has not been compared with a full re-run.
+* **Crater ages from our own detector.** The timeline shows Morgan et al. (2025)'s published ages only.
+  `export_ages.py --extra` takes a table of new ages in the same columns, but the classifier's counts are
+  not yet reliable for dating (Mars-Crater-Classifier, docs/VALIDATION.md). A crater age dates the unit's
+  surface, not when its brain terrain formed.
 * **Freeze-thaw at 250 K** marks where thin films and brines could be mobile; it is a threshold, not a
   model of liquid water.
 """

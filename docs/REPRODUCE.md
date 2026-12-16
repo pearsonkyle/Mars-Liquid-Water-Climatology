@@ -23,6 +23,7 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 | Surface melting vs Richardson & Mischna (2005) | `python scripts/compare_surface_melting.py` | `data/results/surface_melting_rm2005.json` → `docs/VALIDATION.md` | 2 min |
 | Brain terrain sites: albedo and thermal inertia | `pip install -e ".[dem]" && python scripts/fetch_site_thermal.py data/sites/brain_terrain_images.csv --out data/sites/brain_terrain_sites.csv` (TES maps and THEMIS windows from ASU's map server) | `data/sites/brain_terrain_sites.csv` | 10 min |
 | The model at those sites | `python scripts/run_sites.py data/sites/brain_terrain_sites.csv --out data/results/sites_brain_terrain.csv`, and the same on `brain_terrain_sites_uniform.csv` (albedo 0.25, TI 250) into `sites_brain_terrain_uniform.csv`, then `python scripts/summarize_sites.py` | `data/results/sites_brain_terrain*.csv` → `docs/SITES.md` | 2 × 10 min |
+| Crater ages for the timeline | `python scripts/export_ages.py` (`--extra table.csv` adds ages in the same columns plus a `source` column) | `data/reference/morgan2025_table1.csv` → `web/public/data/ages.json` | seconds |
 | Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
 | Stars for the site | `python scripts/build_sky.py` (downloads two ESL files) | `web/public/data/sky.json` | seconds |
 | Globe relief (normal map) | `pip install -e ".[dem]" Pillow && python scripts/make_normal_map.py` | `web/public/textures/mars_normal.jpg` | 20 s |
