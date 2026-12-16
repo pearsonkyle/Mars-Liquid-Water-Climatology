@@ -61,7 +61,7 @@ On the confirmed images, brain terrain reads 9 units (4.5%) lower than the rest 
 | 0.5 | 196 | 195-200 | 198 |
 | 1 | 198 | 197-199 | 198 |
 
-Ice within 1-2 cm would raise the apparent inertia by +54 to +216. Ice about two diurnal skin depths down (5 cm) lowers it (-24), because the heat it returns arrives out of phase with the night; at 10 cm the change is -10, and from 20 cm down it is within 6. The measured contrast (-9) therefore rules out ice within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper than about 20 cm. Telling them apart needs temperatures of one place at several seasons (the ice changes the seasonal curve, a finer surface does not), SHARAD radar, or neutron data at a finer footprint.
+Ice within 1-2 cm would raise the apparent inertia by +54 to +216. Ice about two diurnal skin depths down (5 cm) lowers it (-24), because the heat it returns arrives out of phase with the night; at 10 cm the change is -10, and from 20 cm down it is within 6. The measured contrast (-9) therefore rules out ice within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper than about 20 cm. Ice and a finer surface change the night differently through the year; the next section tests that with THEMIS night temperatures.
 
 ## Water and ice proxies of the region around each image
 
@@ -81,11 +81,28 @@ Ice within 1-2 cm would raise the apparent inertia by +54 to +216. Ice about two
 
 Brain terrain regions hold a little more hydrogen than other searched ground at the same latitude (neutron water-equivalent hydrogen 6.3 against 5.9 wt%), and SWIM's neutron and top-metre ice consistency lean the same way. Against searched images of the same glacial host landforms the differences shrink to within their intervals: the extra hydrogen belongs to the debris-covered glaciers that carry brain terrain, not to the brain terrain. GRS H2O (5° cells) shows nothing. The TES dust cover index (about 4 km) is slightly lower, meaning dustier, at brain terrain, against glacial hosts without it too; it is the only map here at a scale near the images where a difference holds against the host landform. SWIM's geomorphology map counts periglacial landforms, which include brain terrain, so its difference (and part of the combined index's) is circular.
 
+## Night temperatures through the year
+
+`scripts/themis_seasons.py` finds every THEMIS projected brightness temperature image (band 9, 100 m) over each site with the sun at least 5° below the horizon (PDS Geosciences ODE search; files from ASU's PDS archive), and averages the temperature over brain-terrain tiles and the rest of the HiRISE image, as above. `scripts/season_signature.py` runs the thermal model for the surroundings (uniform ground, TI 213) and for brain terrain either 4.5% less thermally inert (the inertia map's contrast) or the same surface over ice-cemented ground at a set depth, at each image's latitude, Ls and local time. Group medians, northern sites, confirmed images (544 images at 127 sites, at least 20 THEMIS pixels on brain terrain), brain terrain minus the rest of the image in K:
+
+| Night | Ls | images | measured (68%) | finer surface | ice 2 cm | ice 5 cm | ice 7.5 cm | ice 10 cm | ice 30 cm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before dawn | 0-90 | 60 | -0.96 (-1.22 to -0.82) | -0.97 | +5.70 | -2.64 | -1.25 | -0.84 | +0.01 |
+| before dawn | 270-360 | 42 | -0.68 (-0.79 to -0.59) | -0.90 | +5.90 | -1.37 | -0.02 | +0.27 | +0.55 |
+| after dusk | 90-180 | 183 | -0.61 (-0.67 to -0.49) | -0.95 | -6.11 | -1.29 | -0.57 | -0.66 | -0.40 |
+| after dusk | 180-270 | 239 | -0.49 (-0.57 to -0.42) | -0.90 | -2.86 | +0.56 | +0.74 | +0.41 | -0.17 |
+| after dusk | 270-360 | 18 | -0.34 (-0.63 to -0.20) | -0.71 | -7.92 | -0.08 | +0.40 | +0.39 | +0.45 |
+
+Each template is allowed one scale factor (the size of the contrast is not known; its pattern through the night and the year is what is tested): finer surface χ² 6; ice 2 cm χ² 159; ice 5 cm χ² 99; ice 7.5 cm χ² 164; ice 10 cm χ² 163; ice 30 cm χ² 164, for 4 degrees of freedom.
+
+Brain terrain is colder than the rest of its image at night in every group (-0.59 K overall). A slightly less thermally inert surface fits all of them with one factor (0.64 of the inertia map's contrast). Ice 5-10 cm down under brain terrain alone does not: it would make brain terrain warmer than its surroundings in the evenings of northern autumn (+0.4 to +0.7 K), where 239 images show it colder. Ice within 2 cm would change the temperature by several kelvin and is ruled out. Ice 15 cm or more down changes the night by less than the scatter, so a finer surface over a deeper ice table is not excluded; the model's equilibrium ice table at these latitudes today is metres down. Rejected images show the same pattern at about half the size (-0.31 K), as the inertia map does.
+
 ## Not validated
 
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.
 * Site temperatures have not been compared with THEMIS or TES brightness temperatures at the time of observation (the maps used here are derived products).
 * The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's tiles, which include its errors (78% of stronger candidates were real on vetting).
+* The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and atmosphere, one albedo, and ice of TI 2000; most images are after dusk or before dawn in northern spring and summer, and Ls 270-360 has few. Combinations (a finer surface over ice) were not fitted.
 * The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons and local times; the calibration uses 4 AM over the whole year.
 
 ## References

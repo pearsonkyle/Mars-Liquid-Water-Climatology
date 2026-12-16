@@ -244,9 +244,8 @@ def main() -> None:
             "within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm "
             "down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface "
             "gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper "
-            "than about 20 cm. Telling them apart needs temperatures of one place at several seasons (the ice "
-            "changes the seasonal curve, a finer surface does not), SHARAD radar, or neutron data at a finer "
-            "footprint.",
+            "than about 20 cm. Ice and a finer surface change the night differently through the year; the next "
+            "section tests that with THEMIS night temperatures.",
         ]
     regional = ROOT / "data/results/regional_water_summary.json"
     if regional.exists():
@@ -293,6 +292,58 @@ def main() -> None:
             "SWIM's geomorphology map counts periglacial landforms, "
             "which include brain terrain, so its difference (and part of the combined index's) is circular.",
         ]
+    seasons = ROOT / "data/results/season_signature.json"
+    if seasons.exists():
+        sig = json.loads(seasons.read_text())
+        north = sig["hemispheres"]["north"]
+        y = north["yes"]
+        names = [n for n in y["templates"] if n in ("fine", "ice_0.02", "ice_0.05", "ice_0.075", "ice_0.1", "ice_0.3")]
+        head = " | ".join("finer surface" if n == "fine" else f"ice {float(n[4:]) * 100:g} cm" for n in names)
+        out += [
+            "",
+            "## Night temperatures through the year",
+            "",
+            "`scripts/themis_seasons.py` finds every THEMIS projected brightness temperature image (band 9, 100 m) "
+            "over each site with the sun at least 5° below the horizon (PDS Geosciences ODE search; files from "
+            "ASU's PDS archive), and averages the temperature over brain-terrain tiles and the rest of the HiRISE "
+            "image, as above. `scripts/season_signature.py` runs the thermal model for the surroundings (uniform "
+            f"ground, TI {sig['base_ti']:.0f}) and for brain terrain either {sig['fine_fraction'] * 100:.1f}% less "
+            "thermally inert (the inertia map's contrast) or the same surface over ice-cemented ground at a set "
+            "depth, at each image's latitude, Ls and local time. Group medians, northern sites, confirmed "
+            f"images ({y['n_images']} images at {y['n_sites']} sites, at least 20 THEMIS pixels on brain terrain), "
+            "brain terrain minus the rest of the image in K:",
+            "",
+            f"| Night | Ls | images | measured (68%) | {head} |",
+            "| --- | --- | --- | --- | " + " | ".join("---" for _ in names) + " |",
+        ]
+        for g in y["groups"]:
+            lo, hi = g["interval_68"]
+            t = " | ".join(f"{g['templates'][n]:+.2f}" for n in names)
+            out.append(f"| {'before dawn' if g['time'] == 'dawn' else 'after dusk'} | {g['ls'][0]}-{g['ls'][1]} | "
+                       f"{g['n']} | {g['median']:+.2f} ({lo:+.2f} to {hi:+.2f}) | {t} |")
+        chi = y["group_chi2"]
+        no = north.get("no", {})
+        out += [
+            "",
+            "Each template is allowed one scale factor (the size of the contrast is not known; its pattern through "
+            "the night and the year is what is tested): "
+            + "; ".join(f"{'finer surface' if n == 'fine' else 'ice ' + format(float(n[4:]) * 100, 'g') + ' cm'} "
+                        f"χ² {chi[n]['chi2']:.0f}" for n in names)
+            + f", for {chi['fine']['dof']} degrees of freedom.",
+            "",
+            "Brain terrain is colder than the rest of its image at night in every group "
+            f"({y['median_difference']:+.2f} K overall). A slightly less thermally inert surface fits all of them "
+            "with one factor "
+            f"({chi['fine']['scale']:.2f} of the inertia map's contrast). Ice 5-10 cm down under brain terrain alone "
+            "does not: it would make brain terrain warmer than its surroundings in the evenings of northern autumn "
+            f"(+0.4 to +0.7 K), where {next(g['n'] for g in y['groups'] if g['time'] == 'dusk' and g['ls'][0] == 180)} "
+            "images show it colder. Ice within 2 cm would change the temperature by several kelvin and is ruled out. "
+            "Ice 15 cm or more down changes the night by less than the scatter, so a finer surface over a deeper ice "
+            "table is not excluded; the model's equilibrium ice table at these latitudes today is metres down. "
+            "Rejected images show the same pattern at about half the size "
+            f"({no.get('median_difference', float('nan')):+.2f} K), "
+            "as the inertia map does.",
+        ]
     out += [
         "",
         "## Not validated",
@@ -304,6 +355,9 @@ def main() -> None:
         "observation (the maps used here are derived products).",
         "* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's "
         "tiles, which include its errors (78% of stronger candidates were real on vetting).",
+        "* The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and "
+        "atmosphere, one albedo, and ice of TI 2000; most images are after dusk or before dawn in northern "
+        "spring and summer, and Ls 270-360 has few. Combinations (a finer surface over ice) were not fitted.",
         "* The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's "
         "orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons "
         "and local times; the calibration uses 4 AM over the whole year.",

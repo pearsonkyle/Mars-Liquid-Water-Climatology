@@ -176,13 +176,21 @@ def rdr_dir(name: str) -> str:
     return f"{phase}/ORB_{lo:06d}_{lo + 99:06d}/{name}"
 
 
-def cached(url: str, path: Path) -> bytes:
+def cached(url: str, path: Path, byte_range: int | None = None) -> bytes:
+    """A file kept in the cache after its first download; byte_range fetches only its first bytes."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from fetch_site_thermal import _get
 
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(_get(url))
+        if byte_range is None:
+            path.write_bytes(_get(url))
+        else:
+            import urllib.request
+
+            req = urllib.request.Request(url, headers={"Range": f"bytes=0-{byte_range}"})
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                path.write_bytes(resp.read())
     return path.read_bytes()
 
 

@@ -11,6 +11,9 @@ Mars-Brain-Coral-Network hub reads (columns name, lat, lon, vetting, factor, ins
                          200 moves; random_lo and random_hi are their 2.5 and 97.5 percentiles)
   swim_ci_0_1m,  inside: the SWIM 2.0 pixel (about 3 km) holding the image centre
   swim_ci_1_5m   around: median of SWIM pixels 10 to 30 km from it; random: empty (the map is too coarse)
+  themis_night_dt  inside: median over a site's THEMIS night images (sun 5 degrees or more below the
+                 horizon) of brain-terrain minus rest-of-image brightness temperature, K; around: 0 by
+                 construction; random: empty (scripts/themis_seasons.py)
   weh_mons       inside: Odyssey neutron water-equivalent hydrogen at the image; around and random empty
                  (several hundred km footprint)
 
@@ -32,7 +35,25 @@ def _clean(v: str | None) -> str:
     return "" if v in (None, "", "nan") else v
 
 
-def contrast_rows(terrain: list[dict[str, str]], regional: list[dict[str, str]]) -> list[dict[str, str]]:
+def night_rows(seasons: list[dict[str, str]], min_px: int = 20) -> list[dict[str, str]]:
+    """One row per site: the median night temperature difference over its THEMIS images."""
+    by: dict[str, list[dict[str, str]]] = {}
+    for r in seasons:
+        if int(r["px_brain"]) >= min_px:
+            by.setdefault(r["name"], []).append(r)
+    out = []
+    for name, rs in by.items():
+        d = sorted(float(r["difference"]) for r in rs)
+        med = d[len(d) // 2] if len(d) % 2 else 0.5 * (d[len(d) // 2 - 1] + d[len(d) // 2])
+        r0 = rs[0]
+        out.append({"name": name, "lat": r0["lat"], "lon": r0["lon"], "vetting": r0["vetting"],
+                    "factor": "themis_night_dt", "inside": f"{med:.3f}", "around": "0", "random": "",
+                    "random_lo": "", "random_hi": ""})
+    return out
+
+
+def contrast_rows(terrain: list[dict[str, str]], regional: list[dict[str, str]],
+                  seasons: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
     out = []
     for r in terrain:
         out.append({"name": r["name"], "lat": r["lat"], "lon": r["lon"], "vetting": r["vetting"],
@@ -47,13 +68,14 @@ def contrast_rows(terrain: list[dict[str, str]], regional: list[dict[str, str]])
                         "factor": col, "inside": _clean(r[col]),
                         "around": _clean(r.get(f"{col}_ring")) if has_ring else "", "random": "",
                         "random_lo": "", "random_hi": ""})
-    return out
+    return out + night_rows(seasons or [])
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--terrain", type=Path, default=Path("data/results/terrain_ti_inside_outside.csv"))
     ap.add_argument("--regional", type=Path, default=Path("data/results/regional_water_sites.csv"))
+    ap.add_argument("--seasons", type=Path, default=Path("data/results/themis_seasons.csv"))
     ap.add_argument("--out", type=Path, default=Path("data/results/site_contrast.csv"))
     args = ap.parse_args()
     for f in (args.terrain, args.regional):
@@ -63,7 +85,11 @@ def main() -> None:
         terrain = list(csv.DictReader(fh))
     with open(args.regional, newline="") as fh:
         regional = list(csv.DictReader(fh))
-    rows = contrast_rows(terrain, regional)
+    seasons = []
+    if args.seasons.exists():
+        with open(args.seasons, newline="") as fh:
+            seasons = list(csv.DictReader(fh))
+    rows = contrast_rows(terrain, regional, seasons)
     with open(args.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLUMNS)
         w.writeheader()
