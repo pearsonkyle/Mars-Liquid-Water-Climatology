@@ -1,6 +1,6 @@
 # Handoff
 
-State as of 2026-12-15 (version 0.2.0).
+State as of 2026-12-16 (version 0.4.0).
 
 ## What exists
 - The website in `web/` (Explore, Analyze, Methods), deployed to GitHub Pages by `.github/workflows/pages.yml` from `main`.
@@ -10,9 +10,9 @@ State as of 2026-12-15 (version 0.2.0).
   ice table by elevation, 0.5° elevation grid, and four dust scenarios at 2° and obliquity 25–40°
   (`daily_max_ice` stripped to keep them small).
 - `scripts/follow_history.py` gives 39 M and 43 M crossings in 20 Myr for the north and south bands (all
-  detections). Version 0.1.0 (and Mars-Brain-Coral-Network's `climate/` port) gave 45 M and 43 M: its deep
+  detections). Versions up to 0.3.3 (and Mars-Brain-Coral-Network's `climate/` port) gave 45 M and 43 M: its deep
   ground was not spun up, which left high latitudes up to 13 K too warm at 12 m and the ice table up to 23%
-  too deep. 0.2.0 shifts the column to the surface's annual mean after each spin-up year and is checked
+  too deep. 0.4.0 shifts the column to the surface's annual mean after each spin-up year and is checked
   against Schorghofer's MSIM (docs/VALIDATION.md); the grids were rebuilt.
 
 ## Not done yet

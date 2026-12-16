@@ -60,7 +60,7 @@ albedo 0.25, vapour 0.141 Pa. Our run: 4 years, 40 nodes, 48 steps a sol.
 | 68 N | 176.07 / 175.79 | 176.07 / 175.85 | 0.333 / 0.374 |
 | 60 S | 180.10 / 179.82 | 180.08 / 179.81 | 0.564 / 0.615 |
 
-Before version 0.2.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
+Before version 0.4.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
 which ignores CO2 frost): after the 4-year runs the 12 m temperature was 199.4 K at 55 N and 188.7 K at 68 N,
 5.7 and 12.6 K too warm, and the ice table 19% and 23% too deep. `run_model` now shifts each node to the
 surface's annual mean at the end of every spin-up year (`equilibrate=True`), and the grids were rebuilt.
@@ -124,20 +124,20 @@ surface, no dust), with how warm ground ice gets beside them. Pressure is the MO
 | o25 | 30°N | 280.9 | 241 | 734 | - | - | 232.2 |
 | o25 | 40°N | 275.7 | 141 | 761 | - | - | 230.3 |
 | o25 | 50°N | 270.3 | 0 | 845 | - | - | 227.6 |
-| o25_pe | 30°N | 303.1 | 304 | 734 | - | - | 244.8 |
-| o25_pe | 40°N | 301.2 | 256 | 761 | - | - | 243.8 |
-| o25_pe | 50°N | 297.0 | 207 | 845 | 1.63 | 202.9 | 241.2 |
-| o45 | 30°N | 284.5 | 368 | 734 | 0.05 | 227.6 | 235.4 |
-| o45 | 40°N | 282.7 | 294 | 761 | 0.07 | 227.3 | 238.0 |
-| o45 | 50°N | 282.0 | 236 | 845 | 0.17 | 218.6 | 242.7 |
-| o45_pe | 30°N | 303.7 | 300 | 734 | 0.25 | 220.2 | 247.7 |
-| o45_pe | 40°N | 306.8 | 265 | 761 | 0.28 | 214.1 | 252.2 |
-| o45_pe | 50°N | 308.9 | 210 | 845 | 0.33 | 211.7 | 257.6 |
+| o25_pe | 30°N | 303.0 | 304 | 734 | - | - | 244.8 |
+| o25_pe | 40°N | 301.2 | 256 | 761 | - | - | 243.7 |
+| o25_pe | 50°N | 296.9 | 206 | 845 | 1.18 | 196.2 | 241.1 |
+| o45 | 30°N | 284.5 | 368 | 734 | 0.05 | 227.5 | 235.4 |
+| o45 | 40°N | 282.6 | 294 | 761 | 0.07 | 227.0 | 237.9 |
+| o45 | 50°N | 282.0 | 235 | 845 | 0.15 | 216.6 | 242.5 |
+| o45_pe | 30°N | 303.7 | 300 | 734 | 0.23 | 218.3 | 247.6 |
+| o45_pe | 40°N | 306.8 | 264 | 761 | 0.26 | 212.1 | 251.9 |
+| o45_pe | 50°N | 308.8 | 208 | 845 | 0.30 | 205.2 | 257.1 |
 
-**Reading it.** At 40°N the surface passes 273 K on 141 to 265 sols a year in all four runs, and the band's
+**Reading it.** At 40°N the surface passes 273 K on 141 to 294 sols a year in all four runs, and the band's
 mean pressure (about 760 Pa) is above the triple point, so the paper's surface criterion is met there even
 today, as the paper and Haberle et al. (2001) find for much of the planet. Ice does not share that warmth:
-where the ice table is within 1 m it peaks at 212-228 K, and ice placed 2 cm down peaks at 228-258 K (30-50°N). So the
+where the ice table is within 1 m it peaks at 205-228 K, and ice placed 2 cm down peaks at 228-257 K (30-50°N). So the
 paper's "transient melting" is warm dry ground, not melting ground ice, and it does not contradict the ice
 result here.
 

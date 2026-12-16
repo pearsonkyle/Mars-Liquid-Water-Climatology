@@ -18,7 +18,7 @@
    "pressure_Pa": 734.0,
    "ice_table_m": null,
    "ice_table_max_K": null,
-   "ice_2cm_max_K": 232.18
+   "ice_2cm_max_K": 232.21
   },
   {
    "case": "o25",
@@ -44,20 +44,20 @@
    "pressure_Pa": 845.0,
    "ice_table_m": null,
    "ice_table_max_K": null,
-   "ice_2cm_max_K": 227.64
+   "ice_2cm_max_K": 227.6
   },
   {
    "case": "o25_pe",
    "obliquity": 25.19,
    "ls_perihelion": 71.0,
    "lat": 30.0,
-   "surface_max_K": 303.1,
+   "surface_max_K": 303.0,
    "sols_above_273": 304,
-   "hours_above_273": 1858.0,
+   "hours_above_273": 1856.0,
    "pressure_Pa": 734.0,
    "ice_table_m": null,
    "ice_table_max_K": null,
-   "ice_2cm_max_K": 244.81
+   "ice_2cm_max_K": 244.76
   },
   {
    "case": "o25_pe",
@@ -70,20 +70,20 @@
    "pressure_Pa": 761.0,
    "ice_table_m": null,
    "ice_table_max_K": null,
-   "ice_2cm_max_K": 243.79
+   "ice_2cm_max_K": 243.7
   },
   {
    "case": "o25_pe",
    "obliquity": 25.19,
    "ls_perihelion": 71.0,
    "lat": 50.0,
-   "surface_max_K": 297.0,
-   "sols_above_273": 207,
-   "hours_above_273": 1292.0,
+   "surface_max_K": 296.9,
+   "sols_above_273": 206,
+   "hours_above_273": 1289.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 1.63,
-   "ice_table_max_K": 202.9,
-   "ice_2cm_max_K": 241.23
+   "ice_table_m": 1.18,
+   "ice_table_max_K": 196.16,
+   "ice_2cm_max_K": 241.08
   },
   {
    "case": "o45",
@@ -92,24 +92,24 @@
    "lat": 30.0,
    "surface_max_K": 284.5,
    "sols_above_273": 368,
-   "hours_above_273": 1069.0,
+   "hours_above_273": 1068.0,
    "pressure_Pa": 734.0,
    "ice_table_m": 0.05,
-   "ice_table_max_K": 227.63,
-   "ice_2cm_max_K": 235.4
+   "ice_table_max_K": 227.5,
+   "ice_2cm_max_K": 235.36
   },
   {
    "case": "o45",
    "obliquity": 45.0,
    "ls_perihelion": 251.0,
    "lat": 40.0,
-   "surface_max_K": 282.7,
+   "surface_max_K": 282.6,
    "sols_above_273": 294,
-   "hours_above_273": 1175.0,
+   "hours_above_273": 1172.0,
    "pressure_Pa": 761.0,
    "ice_table_m": 0.07,
-   "ice_table_max_K": 227.34,
-   "ice_2cm_max_K": 237.97
+   "ice_table_max_K": 226.98,
+   "ice_2cm_max_K": 237.86
   },
   {
    "case": "o45",
@@ -117,12 +117,12 @@
    "ls_perihelion": 251.0,
    "lat": 50.0,
    "surface_max_K": 282.0,
-   "sols_above_273": 236,
-   "hours_above_273": 1133.0,
+   "sols_above_273": 235,
+   "hours_above_273": 1124.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 0.17,
-   "ice_table_max_K": 218.58,
-   "ice_2cm_max_K": 242.72
+   "ice_table_m": 0.15,
+   "ice_table_max_K": 216.55,
+   "ice_2cm_max_K": 242.51
   },
   {
    "case": "o45_pe",
@@ -131,11 +131,11 @@
    "lat": 30.0,
    "surface_max_K": 303.7,
    "sols_above_273": 300,
-   "hours_above_273": 2085.0,
+   "hours_above_273": 2081.0,
    "pressure_Pa": 734.0,
-   "ice_table_m": 0.25,
-   "ice_table_max_K": 220.2,
-   "ice_2cm_max_K": 247.71
+   "ice_table_m": 0.23,
+   "ice_table_max_K": 218.34,
+   "ice_2cm_max_K": 247.56
   },
   {
    "case": "o45_pe",
@@ -143,25 +143,25 @@
    "ls_perihelion": 71.0,
    "lat": 40.0,
    "surface_max_K": 306.8,
-   "sols_above_273": 265,
-   "hours_above_273": 2097.0,
+   "sols_above_273": 264,
+   "hours_above_273": 2096.0,
    "pressure_Pa": 761.0,
-   "ice_table_m": 0.28,
-   "ice_table_max_K": 214.12,
-   "ice_2cm_max_K": 252.16
+   "ice_table_m": 0.26,
+   "ice_table_max_K": 212.11,
+   "ice_2cm_max_K": 251.91
   },
   {
    "case": "o45_pe",
    "obliquity": 45.0,
    "ls_perihelion": 71.0,
    "lat": 50.0,
-   "surface_max_K": 308.9,
-   "sols_above_273": 210,
-   "hours_above_273": 1989.0,
+   "surface_max_K": 308.8,
+   "sols_above_273": 208,
+   "hours_above_273": 1974.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 0.33,
-   "ice_table_max_K": 211.72,
-   "ice_2cm_max_K": 257.58
+   "ice_table_m": 0.3,
+   "ice_table_max_K": 205.23,
+   "ice_2cm_max_K": 257.1
   }
  ]
 }

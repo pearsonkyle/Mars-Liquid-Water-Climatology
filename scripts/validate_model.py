@@ -67,7 +67,7 @@ albedo 0.25, vapour 0.141 Pa. Our run: 4 years, 40 nodes, 48 steps a sol.
 | 68 N | 176.07 / 175.79 | 176.07 / 175.85 | 0.333 / 0.374 |
 | 60 S | 180.10 / 179.82 | 180.08 / 179.81 | 0.564 / 0.615 |
 
-Before version 0.2.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
+Before version 0.4.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
 which ignores CO2 frost): after the 4-year runs the 12 m temperature was 199.4 K at 55 N and 188.7 K at 68 N,
 5.7 and 12.6 K too warm, and the ice table 19% and 23% too deep. `run_model` now shifts each node to the
 surface's annual mean at the end of every spin-up year (`equilibrate=True`), and the grids were rebuilt.
@@ -143,12 +143,18 @@ def surface_melting_section(path: Path) -> str:
         lines.append(f"| {r['case']} | {r['lat']:.0f}°N | {r['surface_max_K']:.1f} | {r['sols_above_273']} | "
                      f"{fmt(r['pressure_Pa'], '.0f')} | {fmt(r['ice_table_m'], '.2f')} | "
                      f"{fmt(r['ice_table_max_K'], '.1f')} | {fmt(r['ice_2cm_max_K'], '.1f')} |")
+    rows = data["rows"]
+    sols40 = [r["sols_above_273"] for r in rows if r["lat"] == 40]
+    near = [r["ice_table_max_K"] for r in rows if r["ice_table_m"] is not None and r["ice_table_m"] <= 1.0]
+    at2cm = [r["ice_2cm_max_K"] for r in rows if r["ice_2cm_max_K"] is not None]
     lines += [
         "",
-        "**Reading it.** At 40°N the surface passes 273 K on 141 to 265 sols a year in all four runs, and the band's",
+        f"**Reading it.** At 40°N the surface passes 273 K on {min(sols40)} to {max(sols40)} sols a year in all four "
+        "runs, and the band's",
         "mean pressure (about 760 Pa) is above the triple point, so the paper's surface criterion is met there even",
         "today, as the paper and Haberle et al. (2001) find for much of the planet. Ice does not share that warmth:",
-        "where the ice table is within 1 m it peaks at 212-228 K, and ice placed 2 cm down peaks at 228-258 K (30-50°N). So the",
+        f"where the ice table is within 1 m it peaks at {min(near):.0f}-{max(near):.0f} K, and ice placed 2 cm down peaks at "
+        f"{min(at2cm):.0f}-{max(at2cm):.0f} K (30-50°N). So the",
         "paper's \"transient melting\" is warm dry ground, not melting ground ice, and it does not contradict the ice",
         "result here.",
         "",
