@@ -106,3 +106,21 @@ def test_read_sites_rejects_bad_rows(tmp_path: Path) -> None:
     f.write_text("name,lat,lon,vetting\nESP_1,40,10,perhaps\n")
     with pytest.raises(SystemExit, match="vetting"):
         tt.read_sites(f)
+
+
+def test_far_ring_reads_only_the_ring() -> None:
+    lab = {"LINES": 4000.0, "LINE_SAMPLES": 2000.0, "MAP_SCALE": 0.5, "MAP_RESOLUTION": 118259.6,
+           "LINE_PROJECTION_OFFSET": 40.0 * 118259.6, "SAMPLE_PROJECTION_OFFSET": 0.0, "CENTER_LATITUDE": 0.0,
+           "CENTER_LONGITUDE": 100.0}
+    d = tt.outside_distance_m(lab, np.array([100.0, -2000.0, 100.0]), np.array([100.0, 100.0, 2000.0 + 8000.0]))
+    np.testing.assert_allclose(d, [0.0, 1000.0, 4000.0])
+    ppd = 593.0
+    north, west = 40.0 + 0.12, 100.0 - 0.12
+    n = int(0.24 * ppd) + 40
+    grid = np.full((n, n), 100.0)
+    r, c = np.mgrid[0:n, 0:n]
+    line, sample = tt.latlon_pixel(lab, north - (r + 0.5) / ppd, west + (c + 0.5) / ppd)
+    dist = tt.outside_distance_m(lab, line, sample)
+    grid[(dist >= 2000) & (dist <= 6000)] = 300.0
+    med, count = tt.far_ring(lab, grid, north, west, ppd)
+    assert med == 300.0 and count > 100

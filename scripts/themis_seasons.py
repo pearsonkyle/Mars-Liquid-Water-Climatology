@@ -32,11 +32,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from terrain_thermal import (  # noqa: E402
+    FAR_RING_M,
     PDS,
     TILE_PX,
     cached,
     latlon_pixel,
     mask_shape,
+    outside_distance_m,
     parse_label,
     rdr_dir,
     valid_tiles,
@@ -44,7 +46,8 @@ from terrain_thermal import (  # noqa: E402
 
 ODE = ("https://oderest.rsl.wustl.edu/live2/?query=product&results=m&output=JSON&target=mars&ihid=ODY"
        "&iid=THEMIS&pt=IRPBT2")
-MIN_INCIDENCE = 95.0  # sun at least 5 degrees below the horizon: ground cooling, not heated
+MIN_INCIDENCE = 95.0  # night: sun at least 5 degrees below the horizon, ground cooling, not heated
+MAX_DAY_INCIDENCE = 75.0  # day (--day): sun at least 15 degrees up
 MARGIN_DEG = 0.01
 _KEYS = ("RECORD_BYTES", "LINES", "LINE_SAMPLES", "CENTER_LONGITUDE", "MAP_RESOLUTION", "LINE_PROJECTION_OFFSET",
          "SAMPLE_PROJECTION_OFFSET", "LOCAL_TIME", "SOLAR_LONGITUDE")
@@ -149,8 +152,9 @@ def _fetch(url: str, headers: dict | None = None, tries: int = 4) -> bytes:
     raise RuntimeError("unreachable")
 
 
-def night_images(lat: float, lon: float, cache: Path) -> list[dict]:
-    """THEMIS IRPBT images over a point with the sun at least 5 degrees below the horizon (ODE search, cached)."""
+def night_images(lat: float, lon: float, cache: Path, day: bool = False) -> list[dict]:
+    """THEMIS IRPBT images over a point with the sun at least 5 degrees below the horizon, or with day=True at
+    least 15 degrees above it (ODE search, cached)."""
     f = cache / f"ode_{lat:.4f}_{lon:.4f}.json"
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -164,15 +168,20 @@ def night_images(lat: float, lon: float, cache: Path) -> list[dict]:
     ps = ps if isinstance(ps, list) else [ps]
     out = []
     for p in ps:
-        if float(p.get("Incidence_angle") or 0) >= MIN_INCIDENCE:
+        inc = float(p.get("Incidence_angle") or 0)
+        if (inc <= MAX_DAY_INCIDENCE) if day else (inc >= MIN_INCIDENCE):
             out.append({"id": p["LabelURL"].rsplit("/", 1)[-1].split(".")[0].upper(), "url": p["LabelURL"],
                         "ls": float(p["Solar_longitude"]), "local_time": float(p["Solar_time"]),
                         "incidence": float(p["Incidence_angle"])})
     return out
 
 
-def measure_image(img: dict, hlab: dict[str, float], brain: np.ndarray, valid: np.ndarray, cache: Path) -> dict | None:
-    """Brain terrain against the rest of the HiRISE image in one THEMIS image."""
+def measure_image(img: dict, hlab: dict[str, float], brain: np.ndarray, valid: np.ndarray, cache: Path,
+                  shift: tuple[float, float] = (0.0, 0.0), controls: bool = True) -> dict | None:
+    """Brain terrain against the rest of the HiRISE image in one THEMIS image.
+
+    ``shift`` moves the THEMIS pixels by (lines, samples) before they are matched to HiRISE tiles: the
+    registration test of scripts/themis_registration.py."""
     lab = parse_themis_label(cached(img["url"], cache / f"{img['id']}.lbl", byte_range=16383).decode("latin1"))
     span = lines_for(lab, hlab["MINIMUM_LATITUDE"] - MARGIN_DEG, hlab["MAXIMUM_LATITUDE"] + MARGIN_DEG)
     if span is None:
@@ -190,13 +199,18 @@ def measure_image(img: dict, hlab: dict[str, float], brain: np.ndarray, valid: n
     bt = bt.astype(float)
     bt[bt <= 0] = np.nan
     ll, ss = np.mgrid[l0:l1 + 1, 0:bt.shape[1]]
-    lat, lon = themis_latlon(lab, ll + 0.5, ss + 0.5)
+    lat, lon = themis_latlon(lab, ll + 0.5 + shift[0], ss + 0.5 + shift[1])
     hl, hs = latlon_pixel(hlab, lat, lon)
     ti, tj = np.floor(hl / TILE_PX).astype(int), np.floor(hs / TILE_PX).astype(int)
     inside = (ti >= 0) & (ti < brain.shape[0]) & (tj >= 0) & (tj < brain.shape[1])
     tile = np.where(inside, ti * brain.shape[1] + tj, -1)
     c = contrast(bt, tile, brain.ravel(), valid.ravel())
     if c is not None:
+        dist = outside_distance_m(hlab, hl, hs)
+        far = (dist >= FAR_RING_M[0]) & (dist <= FAR_RING_M[1]) & (hl >= 0) & (hl <= hlab["LINES"]) & np.isfinite(bt)
+        c["t_far"] = float(bt[far].mean()) if far.sum() >= 5 else float("nan")
+        c["px_far"] = int(far.sum())
+    if c is not None and controls:
         c["random"], c["random_lo"], c["random_hi"] = shifted_contrast(bt, tile, brain, valid.ravel())
     return c
 
@@ -209,8 +223,12 @@ def main() -> None:
     ap.add_argument("--masks", type=Path, required=True, help="Mars-Brain-Coral-Network output/ folder")
     ap.add_argument("--cache", type=Path, default=Path("data/thermal_maps/themis"))
     ap.add_argument("--hirise-cache", type=Path, default=Path("data/thermal_maps/hirise"))
-    ap.add_argument("--out", type=Path, default=Path("data/results/themis_seasons.csv"))
+    ap.add_argument("--out", type=Path, default=None, help="default data/results/themis_seasons.csv "
+                    "(themis_days.csv with --day)")
+    ap.add_argument("--day", action="store_true", help="day images (sun 15 degrees or more up) instead of night")
     args = ap.parse_args()
+    if args.out is None:
+        args.out = Path("data/results/themis_days.csv" if args.day else "data/results/themis_seasons.csv")
     if not args.masks.is_dir():
         raise SystemExit(f"{args.masks} is not a folder")
     rows = read_sites(args.sites)
@@ -232,7 +250,7 @@ def main() -> None:
         jpg = cached(f"{PDS}/EXTRAS/RDR/{d}/{name}_RED.thumb.jpg", args.hirise_cache / f"{name}_RED.thumb.jpg")
         thumb = np.array(Image.open(io.BytesIO(jpg)).convert("L"), float)
         valid = valid_tiles(thumb, brain.shape)
-        for img in night_images(float(r["lat"]), float(r["lon"]), args.cache):
+        for img in night_images(float(r["lat"]), float(r["lon"]), args.cache, day=args.day):
             try:
                 c = measure_image(img, hlab, brain, valid, args.cache)
             except (OSError, ValueError) as err:
@@ -245,7 +263,8 @@ def main() -> None:
                             "t_brain": round(c["t_brain"], 3), "t_other": round(c["t_other"], 3),
                             "difference": round(c["t_brain"] - c["t_other"], 3),
                             "random": round(c["random"], 3), "random_lo": round(c["random_lo"], 3),
-                            "random_hi": round(c["random_hi"], 3), "px_brain": c["px_brain"],
+                            "random_hi": round(c["random_hi"], 3), "t_far_2_6km_ew": round(c["t_far"], 3),
+                            "px_far": c["px_far"], "px_brain": c["px_brain"],
                             "px_other": c["px_other"]})
         print(f"{k}/{len(rows)} {name}: {len(out)} rows", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)

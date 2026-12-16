@@ -1,0 +1,519 @@
+{
+ "base_ti": 213.0,
+ "base_albedo": 0.242,
+ "units": {
+  "inertia": "4.5% lower thermal inertia",
+  "emissivity": "1% lower emissivity at 12.57 um",
+  "albedo": "albedo 0.01 higher"
+ },
+ "fits": {
+  "yes": {
+   "groups": [
+    {
+     "time": "afternoon",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 163,
+     "median": -0.057,
+     "error": 0.0555,
+     "templates": {
+      "inertia": -0.08142720865629371,
+      "emissivity": -0.519405199015869,
+      "albedo": -0.7150255849890073
+     }
+    },
+    {
+     "time": "afternoon",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 44,
+     "median": -0.25,
+     "error": 0.20099999999999996,
+     "templates": {
+      "inertia": -0.25883700432660817,
+      "emissivity": -0.5052486585869236,
+      "albedo": -0.6587046839523367
+     }
+    },
+    {
+     "time": "evening",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 183,
+     "median": -0.613,
+     "error": 0.09100000000000003,
+     "templates": {
+      "inertia": -0.9456183628139172,
+      "emissivity": -0.3690280381077257,
+      "albedo": -0.36081847401362666
+     }
+    },
+    {
+     "time": "evening",
+     "ls": [
+      180,
+      270
+     ],
+     "n": 239,
+     "median": -0.488,
+     "error": 0.10249999999999998,
+     "templates": {
+      "inertia": -0.8996301786183096,
+      "emissivity": -0.3309508743280297,
+      "albedo": -0.3295591369999329
+     }
+    },
+    {
+     "time": "evening",
+     "ls": [
+      270,
+      360
+     ],
+     "n": 18,
+     "median": -0.344,
+     "error": 0.21649999999999997,
+     "templates": {
+      "inertia": -0.7121352599227464,
+      "emissivity": -0.3503837048810545,
+      "albedo": -0.40739690525876426
+     }
+    },
+    {
+     "time": "morning",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 146,
+     "median": -0.273,
+     "error": 0.09475000000000001,
+     "templates": {
+      "inertia": 0.00466608879587227,
+      "emissivity": -0.3799285966687513,
+      "albedo": -0.55551165541074
+     }
+    },
+    {
+     "time": "morning",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 368,
+     "median": 0.0945,
+     "error": 0.06094999999999996,
+     "templates": {
+      "inertia": 0.1625658479084251,
+      "emissivity": -0.4086905385631423,
+      "albedo": -0.6123071687239872
+     }
+    },
+    {
+     "time": "predawn",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 60,
+     "median": -0.9575,
+     "error": 0.20825,
+     "templates": {
+      "inertia": -0.9656845907241376,
+      "emissivity": -0.2808634349138737,
+      "albedo": -0.23288293889849854
+     }
+    },
+    {
+     "time": "predawn",
+     "ls": [
+      270,
+      360
+     ],
+     "n": 39,
+     "median": -0.734,
+     "error": 0.127,
+     "templates": {
+      "inertia": -0.9012582317632791,
+      "emissivity": -0.2644869841285578,
+      "albedo": -0.23096088837192497
+     }
+    }
+   ],
+   "amplitude": {
+    "inertia": 1.1796289173438965,
+    "emissivity": -4.549113374423531,
+    "albedo": 3.2673810105680614
+   },
+   "error": {
+    "inertia": 0.5371797581588293,
+    "emissivity": 4.579558355163567,
+    "albedo": 3.228716957240687
+   },
+   "chi2": 11.49922350198641,
+   "dof": 6,
+   "subsets": [
+    {
+     "templates": [
+      "inertia"
+     ],
+     "amplitude": {
+      "inertia": 0.6691761895823605
+     },
+     "error": {
+      "inertia": 0.05990865533926558
+     },
+     "chi2": 13.651623886736916,
+     "dof": 8
+    },
+    {
+     "templates": [
+      "emissivity"
+     ],
+     "amplitude": {
+      "emissivity": 0.4060755525055307
+     },
+     "error": {
+      "emissivity": 0.07243553677005798
+     },
+     "chi2": 106.99168699816651,
+     "dof": 8
+    },
+    {
+     "templates": [
+      "albedo"
+     ],
+     "amplitude": {
+      "albedo": 0.22902739079440607
+     },
+     "error": {
+      "albedo": 0.05374673038865174
+     },
+     "chi2": 120.26110770928068,
+     "dof": 8
+    },
+    {
+     "templates": [
+      "inertia",
+      "emissivity"
+     ],
+     "amplitude": {
+      "inertia": 0.6401174468895202,
+      "emissivity": 0.08458477185626889
+     },
+     "error": {
+      "inertia": 0.06585920037531127,
+      "emissivity": 0.07963033894546027
+     },
+     "chi2": 12.523317007775566,
+     "dof": 7
+    },
+    {
+     "templates": [
+      "inertia",
+      "albedo"
+     ],
+     "amplitude": {
+      "inertia": 0.6496534567157848,
+      "albedo": 0.06061351079306238
+     },
+     "error": {
+      "inertia": 0.06257811308471807,
+      "albedo": 0.05614162015735428
+     },
+     "chi2": 12.485971664574796,
+     "dof": 7
+    },
+    {
+     "templates": [
+      "emissivity",
+      "albedo"
+     ],
+     "amplitude": {
+      "emissivity": 5.4389738604181,
+      "albedo": -3.7692857229159618
+     },
+     "error": {
+      "emissivity": 0.5334901702360165,
+      "albedo": 0.39584648120566596
+     },
+     "chi2": 16.321493711538754,
+     "dof": 7
+    },
+    {
+     "templates": [
+      "inertia",
+      "emissivity",
+      "albedo"
+     ],
+     "amplitude": {
+      "inertia": 1.1796289173438965,
+      "emissivity": -4.549113374423531,
+      "albedo": 3.2673810105680614
+     },
+     "error": {
+      "inertia": 0.5371797581588293,
+      "emissivity": 4.579558355163567,
+      "albedo": 3.228716957240687
+     },
+     "chi2": 11.49922350198641,
+     "dof": 6
+    }
+   ],
+   "bound_with_inertia_2sigma": {
+    "emissivity": [
+     -0.07000000000000028,
+     0.2400000000000002
+    ],
+    "albedo": [
+     -0.049999999999998934,
+     0.16999999999999993
+    ]
+   }
+  },
+  "no": {
+   "groups": [
+    {
+     "time": "afternoon",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 24,
+     "median": 0.1095,
+     "error": 0.11125,
+     "templates": {
+      "inertia": -0.12031393121068845,
+      "emissivity": -0.5194127227613983,
+      "albedo": -0.7049423211179544
+     }
+    },
+    {
+     "time": "afternoon",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 10,
+     "median": -0.0375,
+     "error": 0.42100000000000004,
+     "templates": {
+      "inertia": -0.22980880927839564,
+      "emissivity": -0.5084794526723347,
+      "albedo": -0.669091019158131
+     }
+    },
+    {
+     "time": "evening",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 39,
+     "median": -0.623,
+     "error": 0.414,
+     "templates": {
+      "inertia": -0.9465635821973706,
+      "emissivity": -0.3710283113986245,
+      "albedo": -0.35730352026257606
+     }
+    },
+    {
+     "time": "evening",
+     "ls": [
+      180,
+      270
+     ],
+     "n": 41,
+     "median": -0.167,
+     "error": 0.11049999999999999,
+     "templates": {
+      "inertia": -0.9136968382840678,
+      "emissivity": -0.33841883118551874,
+      "albedo": -0.3302306640196946
+     }
+    },
+    {
+     "time": "morning",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 30,
+     "median": 0.1595,
+     "error": 0.13824999999999998,
+     "templates": {
+      "inertia": 0.016349863829717037,
+      "emissivity": -0.38225499642252647,
+      "albedo": -0.5594054826099182
+     }
+    },
+    {
+     "time": "morning",
+     "ls": [
+      90,
+      180
+     ],
+     "n": 67,
+     "median": -0.022,
+     "error": 0.08499999999999999,
+     "templates": {
+      "inertia": 0.1585441833391883,
+      "emissivity": -0.4076156678192326,
+      "albedo": -0.6063146186212975
+     }
+    },
+    {
+     "time": "predawn",
+     "ls": [
+      0,
+      90
+     ],
+     "n": 13,
+     "median": -0.855,
+     "error": 0.503,
+     "templates": {
+      "inertia": -0.975453030888275,
+      "emissivity": -0.2829250012441674,
+      "albedo": -0.2312884229027361
+     }
+    }
+   ],
+   "amplitude": {
+    "inertia": 0.008836326330508914,
+    "emissivity": 1.899027782098125,
+    "albedo": -1.4011467011983023
+   },
+   "error": {
+    "inertia": 1.0671564692263265,
+    "emissivity": 8.986077440910758,
+    "albedo": 6.34114969428929
+   },
+   "chi2": 5.460222174347327,
+   "dof": 4,
+   "subsets": [
+    {
+     "templates": [
+      "inertia"
+     ],
+     "amplitude": {
+      "inertia": 0.21709483085775105
+     },
+     "error": {
+      "inertia": 0.11021590528767902
+     },
+     "chi2": 5.932845597699273,
+     "dof": 6
+    },
+    {
+     "templates": [
+      "emissivity"
+     ],
+     "amplitude": {
+      "emissivity": 0.007712643804702942
+     },
+     "error": {
+      "emissivity": 0.12461319662294007
+     },
+     "chi2": 9.808824565364123,
+     "dof": 6
+    },
+    {
+     "templates": [
+      "albedo"
+     ],
+     "amplitude": {
+      "albedo": -0.019366328511571225
+     },
+     "error": {
+      "albedo": 0.09135584575034834
+     },
+     "chi2": 9.767716423539994,
+     "dof": 6
+    },
+    {
+     "templates": [
+      "inertia",
+      "emissivity"
+     ],
+     "amplitude": {
+      "inertia": 0.24320776244056072,
+      "emissivity": -0.08632855127060259
+     },
+     "error": {
+      "inertia": 0.1172882168140094,
+      "emissivity": 0.13260935057648215
+     },
+     "chi2": 5.509045932543782,
+     "dof": 5
+    },
+    {
+     "templates": [
+      "inertia",
+      "albedo"
+     ],
+     "amplitude": {
+      "inertia": 0.2330929459852803,
+      "albedo": -0.06121743590910017
+     },
+     "error": {
+      "inertia": 0.11289635657951146,
+      "albedo": 0.09357762031291089
+     },
+     "chi2": 5.504882544964566,
+     "dof": 5
+    },
+    {
+     "templates": [
+      "emissivity",
+      "albedo"
+     ],
+     "amplitude": {
+      "emissivity": 1.9730172340364167,
+      "albedo": -1.4533349383290057
+     },
+     "error": {
+      "emissivity": 0.9506529101169915,
+      "albedo": 0.6969382294361254
+     },
+     "chi2": 5.460290736949094,
+     "dof": 5
+    },
+    {
+     "templates": [
+      "inertia",
+      "emissivity",
+      "albedo"
+     ],
+     "amplitude": {
+      "inertia": 0.008836326330508914,
+      "emissivity": 1.899027782098125,
+      "albedo": -1.4011467011983023
+     },
+     "error": {
+      "inertia": 1.0671564692263265,
+      "emissivity": 8.986077440910758,
+      "albedo": 6.34114969428929
+     },
+     "chi2": 5.460222174347327,
+     "dof": 4
+    }
+   ],
+   "bound_with_inertia_2sigma": {
+    "emissivity": [
+     -0.34999999999999964,
+     0.1750000000000007
+    ],
+    "albedo": [
+     -0.24499999999999922,
+     0.125
+    ]
+   }
+  }
+ }
+}
