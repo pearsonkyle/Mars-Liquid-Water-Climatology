@@ -73,3 +73,14 @@ def test_read_sites_needs_vetting(tmp_path: Path) -> None:
     f.write_text("name,lat,lon\nESP_1,40,10\n")
     with pytest.raises(SystemExit):
         ts.read_sites(f)
+
+
+def test_shifted_contrast_reads_the_background() -> None:
+    brain = np.zeros((6, 6), bool)
+    brain[1:3, 1:3] = True
+    valid = np.ones(36, bool)
+    tile = np.repeat(np.arange(36), 4)  # four pixels a tile
+    bt = np.full(tile.size, 200.0)
+    bt[np.isin(tile, np.flatnonzero(brain.ravel()))] = 195.0  # brain terrain is 5 K colder
+    mid, lo, hi = ts.shifted_contrast(bt, tile, brain, valid, n=300, seed=2)
+    assert mid == pytest.approx(0.0) and lo == pytest.approx(0.0) and hi == pytest.approx(0.0)

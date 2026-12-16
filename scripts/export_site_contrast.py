@@ -13,7 +13,9 @@ Mars-Brain-Coral-Network hub reads (columns name, lat, lon, vetting, factor, ins
   swim_ci_1_5m   around: median of SWIM pixels 10 to 30 km from it; random: empty (the map is too coarse)
   themis_night_dt  inside: median over a site's THEMIS night images (sun 5 degrees or more below the
                  horizon) of brain-terrain minus rest-of-image brightness temperature, K; around: 0 by
-                 construction; random: empty (scripts/themis_seasons.py)
+                 construction; random, random_lo, random_hi: the same difference for the brain-terrain
+                 mask moved within the image (median and 2.5-97.5% of 200 moves), median over the images
+                 (scripts/themis_seasons.py)
   weh_mons       inside: Odyssey neutron water-equivalent hydrogen at the image; around and random empty
                  (several hundred km footprint)
 
@@ -35,6 +37,13 @@ def _clean(v: str | None) -> str:
     return "" if v in (None, "", "nan") else v
 
 
+def _median(rows: list[dict[str, str]], key: str) -> str:
+    v = sorted(float(r[key]) for r in rows if r.get(key) not in (None, "", "nan"))
+    if not v:
+        return ""
+    return f"{(v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])):.3f}"
+
+
 def night_rows(seasons: list[dict[str, str]], min_px: int = 20) -> list[dict[str, str]]:
     """One row per site: the median night temperature difference over its THEMIS images."""
     by: dict[str, list[dict[str, str]]] = {}
@@ -43,12 +52,11 @@ def night_rows(seasons: list[dict[str, str]], min_px: int = 20) -> list[dict[str
             by.setdefault(r["name"], []).append(r)
     out = []
     for name, rs in by.items():
-        d = sorted(float(r["difference"]) for r in rs)
-        med = d[len(d) // 2] if len(d) % 2 else 0.5 * (d[len(d) // 2 - 1] + d[len(d) // 2])
         r0 = rs[0]
         out.append({"name": name, "lat": r0["lat"], "lon": r0["lon"], "vetting": r0["vetting"],
-                    "factor": "themis_night_dt", "inside": f"{med:.3f}", "around": "0", "random": "",
-                    "random_lo": "", "random_hi": ""})
+                    "factor": "themis_night_dt", "inside": _median(rs, "difference"), "around": "0",
+                    "random": _median(rs, "random"), "random_lo": _median(rs, "random_lo"),
+                    "random_hi": _median(rs, "random_hi")})
     return out
 
 

@@ -101,6 +101,29 @@ def contrast(bt: np.ndarray, tile: np.ndarray, brain: np.ndarray, valid: np.ndar
             "px_brain": int(on.sum()), "px_other": int(off.sum())}
 
 
+def shifted_contrast(bt: np.ndarray, tile: np.ndarray, brain: np.ndarray, valid: np.ndarray, n: int = 200,
+                     seed: int = 0, min_px: int = 5) -> tuple[float, float, float]:
+    """The brain-terrain mask (2-D, tiles) moved circularly to random places in the HiRISE image: median and
+    2.5-97.5% range over the moves of (mean temperature under the moved mask, off brain terrain) minus (mean
+    over the other tiles). What the same patch shape reads anywhere else in the image."""
+    rng = np.random.default_rng(seed)
+    flat = brain.ravel()
+    ok = (tile >= 0) & np.isfinite(bt)
+    t = np.where(ok, tile, 0)
+    good = ok & valid[t] & ~flat[t]
+    base = bt[good].mean() if good.any() else np.nan
+    vals = []
+    for _ in range(n):
+        m = np.roll(brain, (int(rng.integers(brain.shape[0])), int(rng.integers(brain.shape[1]))), axis=(0, 1)).ravel()
+        on = good & m[t]
+        if on.sum() >= min_px:
+            vals.append(bt[on].mean() - base)
+    if not vals:
+        return float("nan"), float("nan"), float("nan")
+    lo, mid, hi = np.percentile(vals, [2.5, 50, 97.5])
+    return float(mid), float(lo), float(hi)
+
+
 def read_sites(path: Path) -> list[dict[str, str]]:
     with open(path, newline="") as fh:
         rows = list(csv.DictReader(fh))
@@ -172,7 +195,10 @@ def measure_image(img: dict, hlab: dict[str, float], brain: np.ndarray, valid: n
     ti, tj = np.floor(hl / TILE_PX).astype(int), np.floor(hs / TILE_PX).astype(int)
     inside = (ti >= 0) & (ti < brain.shape[0]) & (tj >= 0) & (tj < brain.shape[1])
     tile = np.where(inside, ti * brain.shape[1] + tj, -1)
-    return contrast(bt, tile, brain.ravel(), valid.ravel())
+    c = contrast(bt, tile, brain.ravel(), valid.ravel())
+    if c is not None:
+        c["random"], c["random_lo"], c["random_hi"] = shifted_contrast(bt, tile, brain, valid.ravel())
+    return c
 
 
 def main() -> None:
@@ -217,7 +243,9 @@ def main() -> None:
                             "themis": img["id"], "ls": round(img["ls"], 2), "local_time": round(img["local_time"], 3),
                             "incidence": img["incidence"],
                             "t_brain": round(c["t_brain"], 3), "t_other": round(c["t_other"], 3),
-                            "difference": round(c["t_brain"] - c["t_other"], 3), "px_brain": c["px_brain"],
+                            "difference": round(c["t_brain"] - c["t_other"], 3),
+                            "random": round(c["random"], 3), "random_lo": round(c["random_lo"], 3),
+                            "random_hi": round(c["random_hi"], 3), "px_brain": c["px_brain"],
                             "px_other": c["px_other"]})
         print(f"{k}/{len(rows)} {name}: {len(out)} rows", flush=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -344,6 +344,30 @@ def main() -> None:
             f"({no.get('median_difference', float('nan')):+.2f} K), "
             "as the inertia map does.",
         ]
+        rows = [r for r in read(ROOT / "data/results/themis_seasons.csv")
+                if int(r["px_brain"]) >= sig["min_px"] and r.get("random") not in (None, "", "nan")]
+        if rows:
+            share = {}
+            for v in ("yes", "no"):
+                x = [r for r in rows if r["vetting"] == v]
+                d, rnd, lo = num(x, "difference"), num(x, "random"), num(x, "random_lo")
+                share[v] = (len(x), float(np.median(rnd)), float((d < lo).mean() * 100))
+            ny, rno = north["yes"]["group_chi2"], north.get("no", {}).get("group_chi2", {})
+            out += [
+                "",
+                f"The same mask moved within each image reads {share['yes'][1]:+.2f} K (confirmed) and "
+                f"{share['no'][1]:+.2f} K (rejected): the cold belongs to the tiles the classifier picks, not to "
+                "the mask's size or shape. In a single image, brain terrain is colder than 97.5% of the moved masks in "
+                f"{share['yes'][2]:.0f}% of confirmed images and {share['no'][2]:.0f}% of rejected ones. Rejected "
+                "sites are colder too, so part of the signal belongs to the textured, low-inertia ground the "
+                "classifier responds to, brain terrain or not; matched in latitude, confirmed and rejected sites "
+                "do not differ in their median night contrast. Fitted alone, the rejected images (3 groups) give "
+                f"χ² {rno.get('fine', {}).get('chi2', float('nan')):.1f} for a finer surface and "
+                f"{min(c['chi2'] for n, c in rno.items() if n != 'fine'):.1f} to "
+                f"{max(c['chi2'] for n, c in rno.items() if n != 'fine'):.1f} for ice, for 2 degrees of freedom: "
+                f"too few images to tell the templates apart (confirmed: {ny['fine']['chi2']:.0f} against "
+                f"{min(c['chi2'] for n, c in ny.items() if n != 'fine'):.0f} or more).",
+            ]
     out += [
         "",
         "## Not validated",
