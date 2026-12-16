@@ -120,12 +120,13 @@ def inside_outside(ti: np.ndarray, brain: np.ndarray, valid: np.ndarray, min_til
 
 
 def shifted_control(ti: np.ndarray, brain: np.ndarray, valid: np.ndarray, n: int = 200, seed: int = 0,
-                    min_tiles: int = 3) -> float:
+                    min_tiles: int = 3) -> tuple[float, float, float]:
     """Median thermal inertia under the brain-terrain mask moved to random places in the same image.
 
     The mask is shifted circularly (rows and columns) so its size and clumping are kept; only tiles off the
     brain terrain and with data count. The median over the shifts is what a patch of the same shape reads
-    anywhere else in the image (NaN when no shift lands on enough tiles)."""
+    anywhere else in the image; also its 2.5 and 97.5 percentiles over the shifts (NaN when no shift lands on
+    enough tiles)."""
     rng = np.random.default_rng(seed)
     use = valid & np.isfinite(ti) & ~brain
     meds = []
@@ -134,7 +135,10 @@ def shifted_control(ti: np.ndarray, brain: np.ndarray, valid: np.ndarray, n: int
         v = ti[m & use]
         if v.size >= min_tiles:
             meds.append(np.median(v))
-    return float(np.median(meds)) if meds else float("nan")
+    if not meds:
+        return float("nan"), float("nan"), float("nan")
+    lo, mid, hi = np.percentile(meds, [2.5, 50, 97.5])
+    return float(mid), float(lo), float(hi)
 
 
 def signed_rank_p(d: np.ndarray) -> float:
@@ -221,10 +225,12 @@ def measure(row: dict[str, str], masks: Path, cache: Path) -> dict | None:
     r = inside_outside(ti, brain, valid)
     if r is None:
         return None
+    rnd = shifted_control(ti, brain, valid)
     return {"name": name, "lat": row["lat"], "lon": row["lon"], "vetting": row["vetting"],
             "scale_m": lab["MAP_SCALE"], "tiles_valid": int(valid.sum()), "brain_tiles": r["n_in"],
             "other_tiles": r["n_out"], "ti_brain": round(r["ti_in"], 1), "ti_other": round(r["ti_out"], 1),
-            "ti_random": round(shifted_control(ti, brain, valid), 1), "difference": round(r["ti_in"] - r["ti_out"], 1)}
+            "ti_random": round(rnd[0], 1), "ti_random_lo": round(rnd[1], 1), "ti_random_hi": round(rnd[2], 1),
+            "difference": round(r["ti_in"] - r["ti_out"], 1)}
 
 
 def main() -> None:

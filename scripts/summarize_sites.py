@@ -96,7 +96,8 @@ def inside_table(path: Path) -> tuple[list[str], dict]:
     """Brain-terrain tiles against the rest of their image (scripts/terrain_thermal.py)."""
     rows = read(path)
     lines = ["| Images | n | TI on brain terrain | rest of image | same patch moved | brain - rest (68%) | "
-             "images lower | p (signed rank) |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "images lower | below the moved mask's 95% range | p (signed rank) |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     facts: dict = {}
     names = {"yes": "confirmed", "maybe": "maybe", "no": "rejected (control)"}
     for v in ("yes", "maybe", "no"):
@@ -105,15 +106,17 @@ def inside_table(path: Path) -> tuple[list[str], dict]:
             continue
         a, b = num(r, "ti_brain"), num(r, "ti_other")
         c = num(r, "ti_random")
+        below = num(r, "ti_brain") < num(r, "ti_random_lo")
         d = a - b
         boot = np.median(d[np.random.default_rng(0).integers(0, d.size, (5000, d.size))], axis=1)
         lo, hi = np.percentile(boot, [16, 84])
         p = stats.wilcoxon(d).pvalue
         facts[v] = {"n": d.size, "d": float(np.median(d)), "rel": float(np.median(d / b) * 100),
                     "lower": float((d < 0).mean() * 100), "p": float(p), "rest": float(np.median(b)),
-                    "dr": float(np.nanmedian(a - c))}
+                    "dr": float(np.nanmedian(a - c)), "below": int(below.sum())}
         lines.append(f"| {names[v]} | {d.size} | {np.median(a):.0f} | {np.median(b):.0f} | {np.nanmedian(c):.0f} | "
-                     f"{np.median(d):+.1f} ({lo:+.1f} to {hi:+.1f}) | {(d < 0).mean() * 100:.0f}% | {p:.2g} |")
+                     f"{np.median(d):+.1f} ({lo:+.1f} to {hi:+.1f}) | {(d < 0).mean() * 100:.0f}% | "
+                     f"{below.sum()} of {d.size} | {p:.2g} |")
     yes = num([x for x in rows if x["vetting"] == "yes"], "ti_brain") - num(
         [x for x in rows if x["vetting"] == "yes"], "ti_other")
     no = num([x for x in rows if x["vetting"] == "no"], "ti_brain") - num(
@@ -210,8 +213,12 @@ def main() -> None:
             "",
             f"On the confirmed images, brain terrain reads {abs(y['d']):.0f} units ({abs(y['rel']):.1f}%) lower than "
             f"the rest of its image, and lower in {y['lower']:.0f}% of them. The moved mask gives the same answer "
-            f"({y['dr']:+.0f}). The rejected images show {no['d']:+.0f}, and the two groups differ "
-            f"(Mann-Whitney p = {f['p_yes_no']:.2g}). So brain terrain is slightly less thermally inert than the "
+            f"{y['dr']:+.0f} (the moved mask itself reads like the rest of the image), and image by image the brain terrain sits below the 2.5-97.5% range of 200 moved "
+            f"masks in {y['below']} of {y['n']} confirmed images (about 2-3 by chance) against {no['below']} of "
+            f"{no['n']} rejected ones. The rejected images show {no['d']:+.0f} overall, and the two groups differ "
+            f"(Mann-Whitney p = {f['p_yes_no']:.2g}; matched in 2.5° latitude bins the group difference weakens "
+            "to p of about 0.05, while the in-image test needs no matching). "
+            "So brain terrain is slightly less thermally inert than the "
             "ground next to it, beyond what the classifier's errors produce. That fits finer or less indurated "
             "material on the brain terrain surface, or rockier, steeper ground elsewhere in the image (crater rims, "
             "scarps, the margins of the host landform). It is a few percent, and THEMIS pixels still average "

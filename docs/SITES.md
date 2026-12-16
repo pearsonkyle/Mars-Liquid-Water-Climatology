@@ -38,13 +38,13 @@ The measured surfaces are mostly below the grid's thermal inertia of 250 (median
 
 `scripts/terrain_thermal.py` places each tile of the brain terrain classifier's mask (512 × 512 HiRISE pixels, 128-256 m) on the ground from the image's PDS label, keeps tiles with image data, and averages THEMIS 100 m thermal inertia over each. It compares the brain-terrain tiles with the rest of the same image, so latitude, host landform, season of the mosaic and processing are shared. The same mask moved to random places in the image (shape and clumping kept) is a second comparison. In the rejected images, the flagged tiles are the classifier's mistakes, so their difference shows what the texture alone does.
 
-| Images | n | TI on brain terrain | rest of image | same patch moved | brain - rest (68%) | images lower | p (signed rank) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| confirmed | 100 | 208 | 213 | 213 | -8.9 (-10.6 to -7.1) | 84% | 2.4e-10 |
-| maybe | 23 | 175 | 192 | 195 | -5.5 (-10.1 to -1.6) | 65% | 0.012 |
-| rejected (control) | 35 | 221 | 243 | 244 | -3.9 (-4.1 to -0.9) | 66% | 0.077 |
+| Images | n | TI on brain terrain | rest of image | same patch moved | brain - rest (68%) | images lower | below the moved mask's 95% range | p (signed rank) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| confirmed | 100 | 208 | 213 | 213 | -8.9 (-10.6 to -7.1) | 84% | 41 of 100 | 2.4e-10 |
+| maybe | 23 | 175 | 192 | 195 | -5.5 (-10.1 to -1.6) | 65% | 4 of 23 | 0.012 |
+| rejected (control) | 35 | 221 | 243 | 244 | -3.9 (-4.1 to -0.9) | 66% | 4 of 35 | 0.077 |
 
-On the confirmed images, brain terrain reads 9 units (4.5%) lower than the rest of its image, and lower in 84% of them. The moved mask gives the same answer (-8). The rejected images show -4, and the two groups differ (Mann-Whitney p = 0.0036). So brain terrain is slightly less thermally inert than the ground next to it, beyond what the classifier's errors produce. That fits finer or less indurated material on the brain terrain surface, or rockier, steeper ground elsewhere in the image (crater rims, scarps, the margins of the host landform). It is a few percent, and THEMIS pixels still average several ridges.
+On the confirmed images, brain terrain reads 9 units (4.5%) lower than the rest of its image, and lower in 84% of them. The moved mask gives the same answer (-8), and image by image the brain terrain sits below the 2.5-97.5% range of 200 moved masks in 41 of 100 confirmed images (about 2-3 by chance) against 4 of 35 rejected ones. The rejected images show -4 overall, and the two groups differ (Mann-Whitney p = 0.0036; matched in 2.5° latitude bins the group difference weakens to p of about 0.05, while the in-image test needs no matching). So brain terrain is slightly less thermally inert than the ground next to it, beyond what the classifier's errors produce. That fits finer or less indurated material on the brain terrain surface, or rockier, steeper ground elsewhere in the image (crater rims, scarps, the margins of the host landform). It is a few percent, and THEMIS pixels still average several ridges.
 
 ## What buried ice would do to that number
 

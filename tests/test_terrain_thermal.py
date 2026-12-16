@@ -83,9 +83,9 @@ def test_shifted_control_reads_the_background() -> None:
     brain[5:10, 2:6] = True
     ti[brain] = 150.0
     valid = np.ones_like(brain)
-    c = tt.shifted_control(ti, brain, valid, n=400, seed=1)
-    assert 200.0 <= c <= 260.0  # never the brain tiles' own value
-    assert np.isnan(tt.shifted_control(ti, brain, np.zeros_like(valid)))
+    c, lo, hi = tt.shifted_control(ti, brain, valid, n=400, seed=1)
+    assert 200.0 <= lo <= c <= hi <= 260.0  # never the brain tiles' own value
+    assert np.isnan(tt.shifted_control(ti, brain, np.zeros_like(valid))[0])
 
 
 def test_signed_rank_and_bootstrap() -> None:
