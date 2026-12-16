@@ -20,7 +20,11 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 | Elevation grid | `pip install -e ".[dem]" && python scripts/fetch_mola.py` | `mola_elevation_0p5deg.npz` | 1 min |
 | Ice table by elevation | `python scripts/run_ice_elevation.py --workers 4` | `ice_table_elevation.npz` | 30 min |
 | Dust scenarios | see block 2 | `data/results/dust/*.npz` | 70 min |
+| Surface melting vs Richardson & Mischna (2005) | `python scripts/compare_surface_melting.py` | `data/results/surface_melting_rm2005.json` → `docs/VALIDATION.md` | 2 min |
 | Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
+| Stars for the site | `python scripts/build_sky.py` (downloads two ESL files) | `web/public/data/sky.json` | seconds |
+| Globe relief (normal map) | `pip install -e ".[dem]" Pillow && python scripts/make_normal_map.py` | `web/public/textures/mars_normal.jpg` | 20 s |
+| Globe colour | `pip install -e ".[dem]" Pillow && python scripts/fetch_viking_color.py` (reads ~640 MB) | `web/public/textures/mars_color.jpg` | 1 min |
 
 **Block 1: the pole-to-pole grid**
 
@@ -54,4 +58,6 @@ Your own scenario: replace `--dust $d` by `--tau 2.0` (any optical depth from 0 
 | --- | --- | --- | --- |
 | La2004 Mars orbital solution | IMCCE, `INSOLN.LA2004.MARS.ASC` (`marsclimate.history.LASKAR_URL`) | free for research, cite Laskar et al. 2004 | no, downloaded on first use into `data/laskar/` |
 | HRSC–MOLA blended DEM | USGS Astrogeology (`scripts/fetch_mola.py`) | public domain (US government) | yes, binned to 0.5° |
+| Viking MDIM 2.1 colour mosaic | USGS Astrogeology (`scripts/fetch_viking_color.py`) | public domain (US government) | yes, as a 4096 × 2048 JPEG |
 | Model grids | this repository | MIT, with the code | yes |
+| Stars and constellation figures | XHIP (Anderson & Francis 2012) via d3-celestial (O. Frohn), as packaged in the Exoplanet Science Lab's `public/sky/` | BSD 3-Clause, (c) 2015 Olaf Frohn | yes, stars to V = 6 in `web/public/data/sky.json` |

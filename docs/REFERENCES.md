@@ -15,6 +15,11 @@ Each entry says what the code takes from it. BibTeX is below the list.
 | Laskar et al. (2004) | obliquity, eccentricity and perihelion for the last 20 Myr | `history.py` |
 | Smith et al. (2001); Fergason, Hare & Laura (2018) | MOLA and the HRSC–MOLA blended elevation model | `scripts/fetch_mola.py` |
 | Dundas et al. (2014); Posiolova et al. (2022) | ice exposed by new impacts at 39°N and 35°N (a present-day check the model misses) | `web/src/pages/Methods.tsx`, Explore page |
+| Archinal et al. (2011) | Mars's north pole (IAU WGCCRE 2009) for the sky frame | `frames.py` |
+| Standish & Williams, JPL "Keplerian elements for approximate positions of the major planets" | Mars's orbital node and inclination (J2000) | `frames.py` |
+| Allison & McEwen (2000) | perihelion at Ls 251° and today's tilt, the sky frame's check | `tests/test_frames.py` |
+| Anderson & Francis (2012); d3-celestial (O. Frohn, BSD 3-Clause) | star positions, magnitudes, colours and constellation figures | `scripts/build_sky.py` |
+| Richardson & Mischna (2005); Haberle et al. (2001) | surface melting criterion and the o25/o25_pe/o45/o45_pe runs | `scripts/compare_surface_melting.py`, [VALIDATION.md](VALIDATION.md) |
 | Vos et al. (2023); Schorghofer (2007); Schorghofer & Forget (2012); Head et al. (2003); Smith et al. (2009) | validation benchmarks | `validation.py`, [VALIDATION.md](VALIDATION.md) |
 
 ```bibtex
@@ -92,6 +97,26 @@ Each entry says what the code takes from it. BibTeX is below the list.
   author = {Posiolova, L. V. and others}, year = {2022},
   title = {Largest recent impact craters on {Mars}: Orbital imaging and surface seismic co-investigation},
   journal = {Science}, volume = {378}, pages = {412--417}, doi = {10.1126/science.abq7704}}
+@article{RichardsonMischna2005,
+  author = {Richardson, M. I. and Mischna, M. A.}, year = {2005},
+  title = {Long-term evolution of transient liquid water on {Mars}},
+  journal = {J. Geophys. Res.}, volume = {110}, pages = {E03003}, doi = {10.1029/2004JE002367}}
+@article{Haberle2001,
+  author = {Haberle, R. M. and others}, year = {2001},
+  title = {On the possibility of liquid water on present-day {Mars}},
+  journal = {J. Geophys. Res.}, volume = {106}, pages = {23317--23326}, doi = {10.1029/2000JE001360}}
+@article{Archinal2011,
+  author = {Archinal, B. A. and others}, year = {2011},
+  title = {Report of the {IAU} Working Group on Cartographic Coordinates and Rotational Elements: 2009},
+  journal = {Celest. Mech. Dyn. Astron.}, volume = {109}, pages = {101--135}, doi = {10.1007/s10569-010-9320-4}}
+@article{AllisonMcEwen2000,
+  author = {Allison, M. and McEwen, M.}, year = {2000},
+  title = {A post-{Pathfinder} evaluation of areocentric solar coordinates with improved timing recipes for {Mars} seasonal/diurnal climate studies},
+  journal = {Planet. Space Sci.}, volume = {48}, pages = {215--235}, doi = {10.1016/S0032-0633(99)00092-6}}
+@article{AndersonFrancis2012,
+  author = {Anderson, E. and Francis, C.}, year = {2012},
+  title = {{XHIP}: An extended {Hipparcos} compilation},
+  journal = {Astron. Lett.}, volume = {38}, pages = {331--346}, doi = {10.1134/S1063773712050015}}
 ```
 
 The DOIs were written from the literature survey for this project; check them against the publisher before

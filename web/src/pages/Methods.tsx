@@ -85,6 +85,13 @@ function MethodsTab() {
         check={<>human vetting of 448 images: 78% of stronger candidates and 24–39% of weaker ones were real</>}>
         <p>Detections come from the <a href={BRAIN_CORAL_REPO}>brain coral classifier</a> run on HiRISE images (<a href={BRAIN_CORAL_SITE}>map and in-browser classifier</a>). Green: confirmed by eye. Yellow: candidates; smaller and paler when under 0.5% of the image is segmented. Each band spans the 5th to 95th percentile of confirmed detections and stronger candidates between 25° and 60° latitude: 33.7–45.4°N and 29.8–49.1°S. The detection rate divides images with brain terrain by all HiRISE images searched in each 1° of latitude. Rock statistics come from <a href={ROCK_REPO}>Mars-Rock-Detector</a>.</p>
       </Method>
+      <Method id="sky" title="9. Stars, the Sun and the orbit view" used="the stars and constellations behind the globe; the Sun; the Orbit view"
+        code={["src/marsclimate/frames.py", "scripts/build_sky.py", "web/src/sky.ts", "web/src/shaders.ts"]}
+        check={<>today's tilt, the equinoxes and the perihelion season from the pole and orbit alone (<Code path="tests/test_frames.py" />, <Code path="web/src/sky.test.ts" />)</>}>
+        <p>The scene's +y is the orbit's north and +x the Sun's direction at northern summer solstice (L<sub>s</sub> 90°), so the spin axis leans toward +x by the tilt. Stars to V = 6 (XHIP, via d3-celestial) are rotated into that frame with Mars's IAU pole (α 317.68°, δ 52.89°) and the orbit's node (49.56°) and inclination (1.85°). That pole and orbit give a tilt of 25.19° and put perihelion at L<sub>s</sub> 251.00°, the values Mars24 uses, which is the check that the sky is placed right. The sky is today's: when you change the tilt the stars do not move.</p>
+        <div className="eq">Sun from Mars = (sin L<sub>s</sub>, 0, cos L<sub>s</sub>), &nbsp; Mars from Sun = −r(L<sub>s</sub>) · (sin L<sub>s</sub>, 0, cos L<sub>s</sub>)</div>
+        <p>The Orbit view moves Mars by Kepler's equation (the same <Code path="web/src/model/orbit.ts" /> the Analyze model uses), one Mars year in 24 s, with the tilt, eccentricity and perihelion of the climate shown. Distances are to scale; the Sun and Mars are not. On the globe the Sun has its true size seen from Mars (0.35° across). Relief comes from a normal map of the HRSC–MOLA elevation model at about 0.05° (<Code path="scripts/make_normal_map.py" />, tested on ramps whose slopes are known), with slopes multiplied by 6 so they show on a whole planet; it shades the picture only and no model value uses it. Shadows are not cast. Shading, the Sun's limb darkening and the star sizes are adapted from the <a href="https://github.com/pearsonkyle/exoplanet-science-lab">Exoplanet Science Lab</a>'s renderer.</p>
+      </Method>
     </>
   );
 }
@@ -97,10 +104,13 @@ function DataTab() {
         <thead><tr><th>Data</th><th>Source</th><th>Terms</th><th>Here</th></tr></thead>
         <tbody>
           <tr><td>Orbital history (La2004)</td><td>Laskar et al. 2004, IMCCE</td><td>free for research, cite the paper</td><td>downloaded on first use, not redistributed; used in <code>history.json</code></td></tr>
-          <tr><td>Elevation</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>data/results/mola_elevation_0p5deg.npz</code>; basemap <code>textures/mola.jpg</code></td></tr>
+          <tr><td>Elevation</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>data/results/mola_elevation_0p5deg.npz</code></td></tr>
+          <tr><td>Globe relief</td><td>HRSC–MOLA blended DEM, USGS Astrogeology</td><td>public domain</td><td><code>textures/mars_normal.jpg</code> (<code>scripts/make_normal_map.py</code>; slopes × 6)</td></tr>
+          <tr><td>Globe colour</td><td>Viking MDIM 2.1 colour mosaic, USGS Astrogeology</td><td>public domain</td><td><code>textures/mars_color.jpg</code> (<code>scripts/fetch_viking_color.py</code>)</td></tr>
           <tr><td>Model grids</td><td>this repository</td><td>MIT</td><td><code>data/results/*.npz</code> → <code>ice.json</code>, <code>history.json</code>, <code>maps.json</code></td></tr>
           <tr><td>Brain terrain detections</td><td><a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>, HiRISE (NASA/JPL/University of Arizona)</td><td>HiRISE images are public; detections MIT</td><td><code>detections.json</code></td></tr>
           <tr><td>Rock statistics</td><td><a href={ROCK_REPO}>Mars-Rock-Detector</a></td><td>MIT</td><td><code>rocks.json</code></td></tr>
+          <tr><td>Stars and constellation figures</td><td>XHIP (Anderson &amp; Francis 2012) via d3-celestial (Olaf Frohn), as packaged by the <a href="https://github.com/pearsonkyle/exoplanet-science-lab">Exoplanet Science Lab</a></td><td>BSD 3-Clause</td><td><code>sky.json</code> (<code>scripts/build_sky.py</code>)</td></tr>
           <tr><td>Thermal inertia (THEMIS)</td><td>in progress</td><td>public (NASA PDS)</td><td>not yet used: surfaces are presets</td></tr>
         </tbody>
       </table>
@@ -116,6 +126,8 @@ const COMPONENT_CHECKS: [string, string, string][] = [
   ["Vapour pressure", "611.65 Pa at the triple point", "independent"],
   ["Equilibrium ice table", "published margins, swing, mantle reach, Phoenix depth (table above)", "independent; 4 of 6 pass"],
   ["Freeze–thaw counter", "crossings of a constructed series", "internal"],
+  ["Surface melting", "surface above 273 K at 40°N in Richardson & Mischna's (2005) four runs; ice stays below 258 K (VALIDATION.md)", "independent (signs only; maps not digitized)"],
+  ["Sky and orbit view", "IAU pole and orbit give today's tilt (25.19°) and perihelion at Ls 251.00° (Mars24); Sun on the equator at the equinoxes", "independent"],
   ["Obliquity history", "La2004 parsing, perihelion blend limits, totals over a constant orbit", "internal"],
   ["Elevation and water maps", "pressure scale height, pore-ice water, lower ground keeps more ice", "internal"],
   ["Browser model (Analyze)", "equals the Python model to 10⁻⁶ K in four cases", "port check"],
@@ -205,6 +217,11 @@ function ReferencesTab() {
     ["Smith et al. (2009)", "Phoenix ice depth; validation", "10.1126/science.1172339"],
     ["Dundas et al. (2014)", "ice exposed by new impacts to 39°N; validation", "10.1002/2013JE004482"],
     ["Posiolova et al. (2022)", "ice exposed by an impact at 35°N; validation", "10.1126/science.abq7704"],
+    ["Richardson & Mischna (2005)", "surface melting criterion; validation", "10.1029/2004JE002367"],
+    ["Haberle et al. (2001)", "liquid water potential today; validation", "10.1029/2000JE001360"],
+    ["Archinal et al. (2011)", "Mars's pole (IAU WGCCRE 2009); the sky frame", "10.1007/s10569-010-9320-4"],
+    ["Allison & McEwen (2000)", "Mars seasons and perihelion at Ls 251°; sky-frame check", "10.1016/S0032-0633(99)00092-6"],
+    ["Anderson & Francis (2012)", "XHIP star positions, magnitudes and colours", "10.1134/S1063773712050015"],
   ];
   return (
     <>
@@ -227,7 +244,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.3.3},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>
