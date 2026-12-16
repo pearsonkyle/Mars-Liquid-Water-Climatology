@@ -114,6 +114,7 @@ print(run.surface_min, run.surface_mean, run.surface_max)
 | [docs/METHODS.md](docs/METHODS.md) | every equation, with the module it is in |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | comparison with published results, the dust solver's exact limits, and what is not validated |
 | [docs/DUST.md](docs/DUST.md) | ice margin and freeze–thaw for clear, typical, dusty and storm skies |
+| [docs/SITES.md](docs/SITES.md) | measured albedo and thermal inertia at the brain terrain images, and the model run with them |
 | [docs/REFERENCES.md](docs/REFERENCES.md) | what each paper is used for, with BibTeX |
 | [docs/REPRODUCE.md](docs/REPRODUCE.md) | commands, run times and data sources |
 | [web/README.md](web/README.md) | the 3D explorer: run it, where its data come from, screenshots and video |

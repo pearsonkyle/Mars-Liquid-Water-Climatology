@@ -18,10 +18,11 @@ State as of 2026-12-16 (version 0.4.0).
 ## Not done yet
 - Nominal atmosphere: no attenuation of sunlight. MSIM's standard (Kieffer-style) atmosphere is 5 K colder
   and puts ice about half as deep (docs/VALIDATION.md); compare both with TES/THEMIS surface temperatures.
-- Site thermal inertia: runs use TI 250 and albedo 0.25 everywhere. TES albedo is on USGS; numeric TES and
-  THEMIS thermal inertia need `ms-mars.mars.asu.edu` (ASU's map server).
-- THEMIS thermal inertia and albedo at brain terrain sites (another analysis is deriving them): add them as
-  Analyze surface presets and to Methods "Data sources".
+- Site properties are in `data/sites/brain_terrain_sites.csv` (TES albedo, TES and THEMIS thermal inertia at
+  287 vetted images; `scripts/fetch_site_thermal.py`) and the model at those sites in docs/SITES.md
+  (`scripts/run_sites.py`). Still to do: add them as Analyze surface presets and to Methods "Data sources";
+  compare site temperatures with THEMIS brightness temperatures at observation time; use the brain terrain
+  masks instead of the image centre.
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
