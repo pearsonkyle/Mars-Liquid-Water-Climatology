@@ -34,15 +34,69 @@ Sites at 30-50° latitude; the vapour column scales with obliquity and with each
 
 The measured surfaces are mostly below the grid's thermal inertia of 250 (median about 200) and a little darker. Lower inertia lets the annual mean fall and the ice table rise, so ice reaches within 1 m at lower obliquity than with the grid's surface (at 30°: about half the sites instead of a sixth), and crossings start at 35° rather than 40°. The same surfaces keep the ice 2 cm down 3-5 K cooler at its peak, so at 40° fewer sites cross 250 K than with the grid's surface. Confirmed and rejected images get similar answers; where they differ (40°, northern-summer perihelion: 30% against 20%) the uniform surface shows the same gap, so it comes from where the images are, not from their surfaces.
 
+## Brain terrain against the rest of its own image
+
+`scripts/terrain_thermal.py` places each tile of the brain terrain classifier's mask (512 × 512 HiRISE pixels, 128-256 m) on the ground from the image's PDS label, keeps tiles with image data, and averages THEMIS 100 m thermal inertia over each. It compares the brain-terrain tiles with the rest of the same image, so latitude, host landform, season of the mosaic and processing are shared. The same mask moved to random places in the image (shape and clumping kept) is a second comparison. In the rejected images, the flagged tiles are the classifier's mistakes, so their difference shows what the texture alone does.
+
+| Images | n | TI on brain terrain | rest of image | same patch moved | brain - rest (68%) | images lower | p (signed rank) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| confirmed | 100 | 208 | 213 | 213 | -8.9 (-10.6 to -7.1) | 84% | 2.4e-10 |
+| maybe | 23 | 175 | 192 | 195 | -5.5 (-10.1 to -1.6) | 65% | 0.012 |
+| rejected (control) | 35 | 221 | 243 | 244 | -3.9 (-4.1 to -0.9) | 66% | 0.077 |
+
+On the confirmed images, brain terrain reads 9 units (4.5%) lower than the rest of its image, and lower in 84% of them. The moved mask gives the same answer (-8). The rejected images show -4, and the two groups differ (Mann-Whitney p = 0.0036). So brain terrain is slightly less thermally inert than the ground next to it, beyond what the classifier's errors produce. That fits finer or less indurated material on the brain terrain surface, or rockier, steeper ground elsewhere in the image (crater rims, scarps, the margins of the host landform). It is a few percent, and THEMIS pixels still average several ridges.
+
+## What buried ice would do to that number
+
+`scripts/ice_signature.py` runs the thermal model at 40° with the sites' median surface (albedo 0.245, thermal inertia 198) over ice-cemented ground (TI 2000) at each depth. It reads each 4 AM surface temperature as the uniform ground that would be as warm on the same sol: that is how a night-time inertia is derived. The analytic column is the surface admittance of a layer over a half-space for the diurnal wave (`tests/test_ice_signature.py` checks the model against it).
+
+| Ice depth (m) | apparent TI, median over the year | 5-95% over the year | analytic two-layer |
+| --- | --- | --- | --- |
+| 0.01 | 414 | 404-482 | 351 |
+| 0.02 | 252 | 247-293 | 208 |
+| 0.05 | 174 | 172-195 | 190 |
+| 0.1 | 188 | 185-198 | 198 |
+| 0.2 | 192 | 190-198 | 198 |
+| 0.3 | 194 | 193-200 | 198 |
+| 0.5 | 196 | 195-200 | 198 |
+| 1 | 198 | 197-199 | 198 |
+
+Ice within 1-2 cm would raise the apparent inertia by +54 to +216. Ice about two diurnal skin depths down (5 cm) lowers it (-24), because the heat it returns arrives out of phase with the night; at 10 cm the change is -10, and from 20 cm down it is within 6. The measured contrast (-9) therefore rules out ice within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper than about 20 cm. Telling them apart needs temperatures of one place at several seasons (the ice changes the seasonal curve, a finer surface does not), SHARAD radar, or neutron data at a finer footprint.
+
+## Water and ice proxies of the region around each image
+
+`scripts/regional_water.py` samples published maps at each image and compares the confirmed images between 30° and 50°N with the rejected images, with every searched image where the network found nothing (weighted to the confirmed images' latitudes in 1° bins), and with those of them whose HiRISE title names a glacial host landform (LVF, LDA, CCF). Differences are confirmed minus control; the 68% interval resamples 5° cells, because neighbouring images share map cells. These maps are 3 km (SWIM) to several hundred km (neutrons) across: they describe the region, not the brain terrain.
+
+| Map | confirmed: median (images, cells) | minus rejected | minus searched, no detection | minus searched glacial hosts, no detection |
+| --- | --- | --- | --- | --- |
+| Neutron water-equivalent hydrogen, wt% (Wilson et al. 2018) | 6.3 (140, 43) | +0.867 (+0.168 to +1.37) | +0.396 (+0.153 to +0.936) | +0.184 (-0.174 to +0.85) |
+| GRS H2O, wt% (Boynton et al. 2007) | 4.46 (140, 43) | -0.085 (-0.447 to +0.488) | +0.097 (-0.37 to +0.236) | +0.142 (-0.224 to +0.607) |
+| SWIM neutron ice consistency | -0.088 (140, 43) | +0.246 (+0.07 to +0.389) | +0.178 (-0.004 to +0.301) | +0.158 (-0.0723 to +0.342) |
+| SWIM radar surface power consistency | 1 (46, 22) | +0 (+0 to +0.5) | +0.5 (+0 to +0.5) | +0 (-0.5 to +0) |
+| SWIM thermal consistency | 0.333 (60, 21) | +0 (+0 to +0.00288) | +0.00853 (+0 to +0.0315) | +0 (+0 to +0) |
+| SWIM combined ice consistency, 0-1 m | 0.0394 (140, 43) | +0.155 (+0.0682 to +0.206) | +0.104 (+0.0203 to +0.145) | +0.0661 (-0.0205 to +0.164) |
+| SWIM combined ice consistency, 1-5 m | 0.5 (139, 43) | +0 (+0 to +0) | +0 (+0 to +0) | +0 (+0 to +0) |
+| SWIM geomorphology consistency (circular) | 1 (140, 43) | +0.562 (+0.25 to +0.688) | +0.562 (+0.562 to +0.625) | +0.562 (+0.562 to +0.562) |
+| TES dust cover index (lower is dustier) | 0.943 (140, 43) | +0 (-0.00276 to +0.00717) | -0.00827 (-0.011 to -0.00551) | -0.00606 (-0.00882 to -0.00165) |
+
+Brain terrain regions hold a little more hydrogen than other searched ground at the same latitude (neutron water-equivalent hydrogen 6.3 against 5.9 wt%), and SWIM's neutron and top-metre ice consistency lean the same way. Against searched images of the same glacial host landforms the differences shrink to within their intervals: the extra hydrogen belongs to the debris-covered glaciers that carry brain terrain, not to the brain terrain. GRS H2O (5° cells) shows nothing. The TES dust cover index (about 4 km) is slightly lower, meaning dustier, at brain terrain, against glacial hosts without it too; it is the only map here at a scale near the images where a difference holds against the host landform. SWIM's geomorphology map counts periglacial landforms, which include brain terrain, so its difference (and part of the combined index's) is circular.
+
 ## Not validated
 
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.
 * Site temperatures have not been compared with THEMIS or TES brightness temperatures at the time of observation (the maps used here are derived products).
-* The image centre stands for the brain terrain in it; the terrain masks were not used.
+* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's tiles, which include its errors (78% of stronger candidates were real on vetting).
+* The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons and local times; the calibration uses 4 AM over the whole year.
 
 ## References
 
 * Christensen, P. R., et al. (2001), Mars Global Surveyor Thermal Emission Spectrometer experiment, J. Geophys. Res., 106, 23823-23871.
 * Putzig, N. E., & Mellon, M. T. (2007), Apparent thermal inertia and the surface heterogeneity of Mars, Icarus, 191, 68-94.
 * Fergason, R. L., Christensen, P. R., & Kieffer, H. H. (2006), High-resolution thermal inertia derived from THEMIS, J. Geophys. Res., 111, E12004.
+* Mellon, M. T., & Jakosky, B. M. (1993), Geographic variations in the thermal and diffusive stability of ground ice on Mars, J. Geophys. Res., 98, 3345-3364.
+* Wilson, J. T., et al. (2018), Equatorial locations of water on Mars: improved resolution maps based on Mars Odyssey Neutron Spectrometer data, Icarus, 299, 148-160.
+* Boynton, W. V., et al. (2007), Concentration of H, Si, Cl, K, Fe, and Th in the low- and mid-latitude regions of Mars, J. Geophys. Res., 112, E12S99.
+* Morgan, G. A., et al. (2021), Availability of subsurface water-ice resources in the northern mid-latitudes of Mars, Nature Astronomy, 5, 230-236 (SWIM; maps at swim.psi.edu, version 2.0 via JMARS).
+* Ruff, S. W., & Christensen, P. R. (2002), Bright and dark regions on Mars: particle size and mineralogical characteristics based on Thermal Emission Spectrometer data, J. Geophys. Res., 107, 5127.
+* Bandfield, J. L. (2007), High-resolution subsurface water-ice distributions on Mars, Nature, 447, 64-67.
 * THEMIS quantitative thermal inertia 100 m global mosaic, Arizona State University (JMARS layer `thm_ti_100m_32bit`).

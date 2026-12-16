@@ -9,6 +9,7 @@ Usage: python scripts/summarize_sites.py
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -78,6 +79,59 @@ def model_table(site: list[dict[str, str]], uniform: list[dict[str, str]], label
     return lines
 
 
+REGIONAL_LABELS = [
+    ("weh_mons", "Neutron water-equivalent hydrogen, wt% (Wilson et al. 2018)"),
+    ("h2o_grs", "GRS H2O, wt% (Boynton et al. 2007)"),
+    ("swim_neutron", "SWIM neutron ice consistency"),
+    ("swim_radar", "SWIM radar surface power consistency"),
+    ("swim_thermal", "SWIM thermal consistency"),
+    ("swim_ci_0_1m", "SWIM combined ice consistency, 0-1 m"),
+    ("swim_ci_1_5m", "SWIM combined ice consistency, 1-5 m"),
+    ("swim_geomorph", "SWIM geomorphology consistency (circular)"),
+    ("dust_index", "TES dust cover index (lower is dustier)"),
+]
+
+
+def inside_table(path: Path) -> tuple[list[str], dict]:
+    """Brain-terrain tiles against the rest of their image (scripts/terrain_thermal.py)."""
+    rows = read(path)
+    lines = ["| Images | n | TI on brain terrain | rest of image | same patch moved | brain - rest (68%) | "
+             "images lower | p (signed rank) |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    facts: dict = {}
+    names = {"yes": "confirmed", "maybe": "maybe", "no": "rejected (control)"}
+    for v in ("yes", "maybe", "no"):
+        r = [x for x in rows if x["vetting"] == v]
+        if len(r) < 5:
+            continue
+        a, b = num(r, "ti_brain"), num(r, "ti_other")
+        c = num(r, "ti_random")
+        d = a - b
+        boot = np.median(d[np.random.default_rng(0).integers(0, d.size, (5000, d.size))], axis=1)
+        lo, hi = np.percentile(boot, [16, 84])
+        p = stats.wilcoxon(d).pvalue
+        facts[v] = {"n": d.size, "d": float(np.median(d)), "rel": float(np.median(d / b) * 100),
+                    "lower": float((d < 0).mean() * 100), "p": float(p), "rest": float(np.median(b)),
+                    "dr": float(np.nanmedian(a - c))}
+        lines.append(f"| {names[v]} | {d.size} | {np.median(a):.0f} | {np.median(b):.0f} | {np.nanmedian(c):.0f} | "
+                     f"{np.median(d):+.1f} ({lo:+.1f} to {hi:+.1f}) | {(d < 0).mean() * 100:.0f}% | {p:.2g} |")
+    yes = num([x for x in rows if x["vetting"] == "yes"], "ti_brain") - num(
+        [x for x in rows if x["vetting"] == "yes"], "ti_other")
+    no = num([x for x in rows if x["vetting"] == "no"], "ti_brain") - num(
+        [x for x in rows if x["vetting"] == "no"], "ti_other")
+    facts["p_yes_no"] = float(stats.mannwhitneyu(yes, no).pvalue)
+    return lines, facts
+
+
+def ice_table(path: Path) -> tuple[list[str], dict]:
+    sig = json.loads(path.read_text())
+    lines = ["| Ice depth (m) | apparent TI, median over the year | 5-95% over the year | analytic two-layer |",
+             "| --- | --- | --- | --- |"]
+    for e in sig["depths"]:
+        lines.append(f"| {e['ice_depth_m']:g} | {e['apparent_ti_median']:.0f} | {e['apparent_ti_5']:.0f}-"
+                     f"{e['apparent_ti_95']:.0f} | {e['analytic_two_layer']:.0f} |")
+    return lines, sig
+
+
 def main() -> None:
     sites = read(ROOT / "data/sites/brain_terrain_sites.csv")
     site_runs = read(ROOT / "data/results/sites_brain_terrain.csv")
@@ -133,6 +187,105 @@ def main() -> None:
         "peak, so at 40° fewer sites cross 250 K than with the grid's surface. Confirmed and rejected images get "
         "similar answers; where they differ (40°, northern-summer perihelion: 30% against 20%) the uniform "
         "surface shows the same gap, so it comes from where the images are, not from their surfaces.",
+    ]
+    terrain = ROOT / "data/results/terrain_ti_inside_outside.csv"
+    signature = ROOT / "data/results/ice_signature.json"
+    if terrain.exists() and signature.exists():
+        tab, f = inside_table(terrain)
+        itab, sig = ice_table(signature)
+        by = {e["ice_depth_m"]: e for e in sig["depths"]}
+        y, no = f["yes"], f["no"]
+        out += [
+            "",
+            "## Brain terrain against the rest of its own image",
+            "",
+            "`scripts/terrain_thermal.py` places each tile of the brain terrain classifier's mask (512 × 512 HiRISE "
+            "pixels, 128-256 m) on the ground from the image's PDS label, keeps tiles with image data, and averages "
+            "THEMIS 100 m thermal inertia over each. It compares the brain-terrain tiles with the rest of the same "
+            "image, so latitude, host landform, season of the mosaic and processing are shared. The same mask moved "
+            "to random places in the image (shape and clumping kept) is a second comparison. In the rejected images, "
+            "the flagged tiles are the classifier's mistakes, so their difference shows what the texture alone does.",
+            "",
+            *tab,
+            "",
+            f"On the confirmed images, brain terrain reads {abs(y['d']):.0f} units ({abs(y['rel']):.1f}%) lower than "
+            f"the rest of its image, and lower in {y['lower']:.0f}% of them. The moved mask gives the same answer "
+            f"({y['dr']:+.0f}). The rejected images show {no['d']:+.0f}, and the two groups differ "
+            f"(Mann-Whitney p = {f['p_yes_no']:.2g}). So brain terrain is slightly less thermally inert than the "
+            "ground next to it, beyond what the classifier's errors produce. That fits finer or less indurated "
+            "material on the brain terrain surface, or rockier, steeper ground elsewhere in the image (crater rims, "
+            "scarps, the margins of the host landform). It is a few percent, and THEMIS pixels still average "
+            "several ridges.",
+            "",
+            "## What buried ice would do to that number",
+            "",
+            f"`scripts/ice_signature.py` runs the thermal model at {sig['lat']:g}° with the sites' median surface "
+            f"(albedo {sig['albedo']:g}, thermal inertia {sig['dry_ti']:g}) over ice-cemented ground (TI "
+            f"{sig['ice_ti']:g}) at each depth. It reads each 4 AM surface temperature as the uniform ground that "
+            "would be as warm on the same sol: that is how a night-time inertia is derived. The analytic column is "
+            "the surface admittance of a layer over a half-space for the diurnal wave (`tests/test_ice_signature.py` "
+            "checks the model against it).",
+            "",
+            *itab,
+            "",
+            f"Ice within 1-2 cm would raise the apparent inertia by {by[0.02]['excess_median']:+.0f} to "
+            f"{by[0.01]['excess_median']:+.0f}. Ice about two diurnal skin depths down (5 cm) lowers it "
+            f"({by[0.05]['excess_median']:+.0f}), because the heat it returns arrives out of phase with the night; at "
+            f"10 cm the change is {by[0.1]['excess_median']:+.0f}, and from 20 cm down it is within "
+            f"{abs(by[0.2]['excess_median']):.0f}. The measured contrast ({y['d']:+.0f}) therefore rules out ice "
+            "within 2 cm under brain terrain where the ground around it has none. It does not rule out ice 5-10 cm "
+            "down under brain terrain alone, which would give a contrast of the same sign and size; a finer surface "
+            "gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper "
+            "than about 20 cm. Telling them apart needs temperatures of one place at several seasons (the ice "
+            "changes the seasonal curve, a finer surface does not), SHARAD radar, or neutron data at a finer "
+            "footprint.",
+        ]
+    regional = ROOT / "data/results/regional_water_summary.json"
+    if regional.exists():
+        north = json.loads(regional.read_text())["hemispheres"]["north"]
+        out += [
+            "",
+            "## Water and ice proxies of the region around each image",
+            "",
+            "`scripts/regional_water.py` samples published maps at each image and compares the confirmed images "
+            "between 30° and 50°N with the rejected images, with every searched image where the network found "
+            "nothing (weighted to the confirmed images' latitudes in 1° bins), and with those of them whose HiRISE "
+            "title names a glacial host landform (LVF, LDA, CCF). Differences are confirmed minus control; the "
+            "68% interval resamples 5° cells, because neighbouring images share map cells. These maps are 3 km "
+            "(SWIM) to several hundred km (neutrons) across: they describe the region, not the brain terrain.",
+            "",
+            "| Map | confirmed: median (images, cells) | minus rejected | minus searched, no detection | "
+            "minus searched glacial hosts, no detection |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for col, label in REGIONAL_LABELS:
+            e = north.get(col)
+            if not isinstance(e, dict) or "confirmed" not in e:
+                continue
+            c = e["confirmed"]
+            cells = [f"{label} | {c['median']:.3g} ({c['n']}, {c['cells']})"]
+            for k in ("rejected", "searched_empty", "searched_empty_glacial_host"):
+                if k in e:
+                    lo, hi = e[k]["diff_68"]
+                    cells.append(f"{e[k]['difference']:+.3g} ({lo:+.3g} to {hi:+.3g})")
+                else:
+                    cells.append("-")
+            out.append("| " + " | ".join(cells) + " |")
+        w = north["weh_mons"]
+        out += [
+            "",
+            f"Brain terrain regions hold a little more hydrogen than other searched ground at the same latitude "
+            f"(neutron water-equivalent hydrogen {w['confirmed']['median']:.1f} against "
+            f"{w['searched_empty']['median']:.1f} wt%), and SWIM's neutron and top-metre ice consistency lean the "
+            "same way. Against searched images of the same glacial host landforms the differences shrink to within "
+            "their intervals: the extra hydrogen belongs to the debris-covered glaciers that carry brain terrain, "
+            "not to the brain terrain. GRS H2O (5° cells) shows nothing. The TES dust cover index (about 4 km) is "
+            "slightly lower, meaning dustier, at brain terrain, against glacial hosts without it too; it is the only "
+            "map here at a scale near the images where a difference holds against the host landform. "
+            "SWIM's geomorphology map counts periglacial landforms, "
+            "which include brain terrain, so its difference (and part of the combined index's) is circular.",
+        ]
+    out += [
         "",
         "## Not validated",
         "",
@@ -141,7 +294,11 @@ def main() -> None:
         "single layer.",
         "* Site temperatures have not been compared with THEMIS or TES brightness temperatures at the time of "
         "observation (the maps used here are derived products).",
-        "* The image centre stands for the brain terrain in it; the terrain masks were not used.",
+        "* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's "
+        "tiles, which include its errors (78% of stronger candidates were real on vetting).",
+        "* The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's "
+        "orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons "
+        "and local times; the calibration uses 4 AM over the whole year.",
         "",
         "## References",
         "",
@@ -151,6 +308,17 @@ def main() -> None:
         "Icarus, 191, 68-94.",
         "* Fergason, R. L., Christensen, P. R., & Kieffer, H. H. (2006), High-resolution thermal inertia derived "
         "from THEMIS, J. Geophys. Res., 111, E12004.",
+        "* Mellon, M. T., & Jakosky, B. M. (1993), Geographic variations in the thermal and diffusive stability of "
+        "ground ice on Mars, J. Geophys. Res., 98, 3345-3364.",
+        "* Wilson, J. T., et al. (2018), Equatorial locations of water on Mars: improved resolution maps based on "
+        "Mars Odyssey Neutron Spectrometer data, Icarus, 299, 148-160.",
+        "* Boynton, W. V., et al. (2007), Concentration of H, Si, Cl, K, Fe, and Th in the low- and mid-latitude "
+        "regions of Mars, J. Geophys. Res., 112, E12S99.",
+        "* Morgan, G. A., et al. (2021), Availability of subsurface water-ice resources in the northern mid-latitudes "
+        "of Mars, Nature Astronomy, 5, 230-236 (SWIM; maps at swim.psi.edu, version 2.0 via JMARS).",
+        "* Ruff, S. W., & Christensen, P. R. (2002), Bright and dark regions on Mars: particle size and mineralogical "
+        "characteristics based on Thermal Emission Spectrometer data, J. Geophys. Res., 107, 5127.",
+        "* Bandfield, J. L. (2007), High-resolution subsurface water-ice distributions on Mars, Nature, 447, 64-67.",
         "* THEMIS quantitative thermal inertia 100 m global mosaic, Arizona State University (JMARS layer "
         "`thm_ti_100m_32bit`).",
         "",

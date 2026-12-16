@@ -99,3 +99,14 @@ def test_deep_ground_is_spun_up_like_msim() -> None:
         # backward Euler on 40 nodes puts the ice 1-12% deeper than MSIM (80 nodes, Crank-Nicolson);
         # 80 nodes and 96 steps a sol halve that
         assert z == pytest.approx(z_ref, rel=0.15)
+
+
+def test_surface_series_agrees_with_the_statistics() -> None:
+    orbit = Orbit(obliquity=25.19)
+    res = run_model(orbit, Column(latitude_deg=[0.0, 40.0]), years=2, steps_per_sol=24, record_surface=True)
+    s = res.surface_series
+    assert s is not None and s.shape[1] == 2
+    np.testing.assert_allclose(s.mean(axis=0), res.surface_mean, rtol=1e-12)
+    np.testing.assert_allclose(s.min(axis=0), res.surface_min)
+    np.testing.assert_allclose(s.max(axis=0), res.surface_max)
+    assert run_model(orbit, Column(latitude_deg=[0.0]), years=1, steps_per_sol=24).surface_series is None

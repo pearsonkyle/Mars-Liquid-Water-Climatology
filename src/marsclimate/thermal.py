@@ -104,6 +104,9 @@ class RunResult:
     t_mean: NDArray[np.float64]
     rho_sat_mean: NDArray[np.float64]  # annual-mean saturation vapour density per depth
     probe: dict[str, NDArray[np.float64]] = field(default_factory=dict)
+    # surface temperature at every step of the final year (steps, m) when run_model(record_surface=True);
+    # step j is at local time 24 * (j / steps_per_sol % 1) hours, Ls from Orbit.ls_at
+    surface_series: NDArray[np.float64] | None = None
 
 
 def _properties(col: Column, z: NDArray[np.float64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
@@ -129,6 +132,7 @@ def run_model(
     probe_depth: NDArray[np.float64] | None = None,
     thresholds: tuple[float, ...] = (273.0, 250.0),
     equilibrate: bool = True,
+    record_surface: bool = False,
 ) -> RunResult:
     """Integrate the column temperatures and collect last-year statistics.
 
@@ -141,6 +145,9 @@ def run_model(
     every depth once the column is in equilibrium, but the deep ground relaxes over tens of Mars
     years (z^2/kappa at 12 m is ~56 years for dry regolith), so without the shift it keeps the
     starting guess. Checked against Schorghofer's MSIM run to equilibrium (tests/test_thermal.py).
+
+    ``record_surface`` keeps the final year's surface temperature at every step (``surface_series``),
+    for comparisons with orbital temperatures at a given local time and season.
     """
     if years < 1 or steps_per_sol < 4:
         raise ValueError("need at least one year and four steps per sol")
@@ -209,6 +216,7 @@ def run_model(
         }
 
     stats = reset_stats()
+    series = np.empty((steps_year, m)) if record_surface else None
     for year in range(years):
         last = year == years - 1
         year_sum = np.zeros((n1, m))
@@ -246,6 +254,8 @@ def run_model(
             year_sum += temp
             if last:
                 ts = temp[0]
+                if series is not None:
+                    series[j] = ts
                 stats["smin"] = np.minimum(stats["smin"], ts)
                 stats["smax"] = np.maximum(stats["smax"], ts)
                 stats["ssum"] += ts
@@ -277,4 +287,5 @@ def run_model(
         t_mean=stats["tsum"] / steps_year,
         rho_sat_mean=stats["rsum"] / steps_year,
         probe=probe,
+        surface_series=series,
     )

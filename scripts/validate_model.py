@@ -49,6 +49,9 @@ OUTRO = """
 | Elevation (`elevation.py`, `spots.py`) | pressure scale height; pore-ice water; lower ground keeps more ice | analytic values | internal |
 | Browser model (`web/src/model/`) | equals the Python model to 1e-6 K in four cases, including ice depth and crossing counts | the Python model | port check |
 | Crater ages on the timeline (`scripts/export_ages.py`) | the 22 ages of Morgan et al. (2025) Table 1 copied as published (`tests/test_export_ages.py`); Mars-Crater-Classifier recomputes all 22 from the paper's counts, diameter ranges and areas to within 3.7% | published values; another code | independent |
+| Brain terrain tiles on the ground (`scripts/terrain_thermal.py`) | pixel to latitude and longitude reproduces the label's own bounding box to 2e-5 deg; the mask's size matches the classifier's tiling (`tests/test_terrain_thermal.py`) | the PDS label | independent |
+| Buried-ice signature in night-time inertia (`scripts/ice_signature.py`) | deep ice reads as the dry soil; surface ice reads as ice (a half-space's surface temperature depends only on its inertia); ice 1 cm down raises and ice 5 cm down lowers the apparent inertia, as the analytic two-layer admittance does | analytic limits and solution | independent |
+| Regional water proxies (`scripts/regional_water.py`) | latitude weights, weighted median, cell bootstrap, ring sampling on constructed cases | constructed cases | internal |
 | Brain terrain detections (Mars-Brain-Coral-Network) | 448 images vetted by eye: 78% of stronger candidates and 24-39% of weaker ones real | human vetting | independent |
 
 "Internal" checks only show the code does what this document says; they do not show the physics is right.
@@ -117,6 +120,10 @@ The two-stream solver is checked against limits with exact answers, not against 
   and planet.
 * **The obliquity history** blends a model grid (obliquity interpolation, two perihelion seasons) rather
   than re-running the model at every step. The blend has not been compared with a full re-run.
+* **The buried-ice calibration** (`docs/SITES.md`) is one latitude, one dry inertia over ice of TI 2000, and
+  4 AM over today's orbit. The analytic check is linear and sinusoidal; the model's apparent inertias at 1-5 cm
+  differ from it by 10-60 units (radiation is non-linear and the year adds a seasonal wave), with the same signs.
+  Not compared with THEMIS temperatures of a known ice site (e.g. the Phoenix landing site).
 * **Crater ages from our own detector.** The timeline shows Morgan et al. (2025)'s published ages only.
   `export_ages.py --extra` takes a table of new ages in the same columns, but the classifier's counts are
   not yet reliable for dating (Mars-Crater-Classifier, docs/VALIDATION.md). A crater age dates the unit's

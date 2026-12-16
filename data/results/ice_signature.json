@@ -1,0 +1,74 @@
+{
+ "lat": 40.0,
+ "albedo": 0.245,
+ "dry_ti": 198.0,
+ "ice_ti": 2000.0,
+ "local_hour": 4.0,
+ "sols_used": 411,
+ "depths": [
+  {
+   "ice_depth_m": 0.01,
+   "apparent_ti_median": 413.8,
+   "apparent_ti_5": 404.5,
+   "apparent_ti_95": 481.5,
+   "excess_median": 215.8,
+   "analytic_two_layer": 350.8
+  },
+  {
+   "ice_depth_m": 0.02,
+   "apparent_ti_median": 251.5,
+   "apparent_ti_5": 246.7,
+   "apparent_ti_95": 293.1,
+   "excess_median": 53.5,
+   "analytic_two_layer": 207.7
+  },
+  {
+   "ice_depth_m": 0.05,
+   "apparent_ti_median": 174.1,
+   "apparent_ti_5": 171.5,
+   "apparent_ti_95": 194.7,
+   "excess_median": -23.9,
+   "analytic_two_layer": 190.3
+  },
+  {
+   "ice_depth_m": 0.1,
+   "apparent_ti_median": 187.5,
+   "apparent_ti_5": 185.2,
+   "apparent_ti_95": 197.7,
+   "excess_median": -10.5,
+   "analytic_two_layer": 198.1
+  },
+  {
+   "ice_depth_m": 0.2,
+   "apparent_ti_median": 192.1,
+   "apparent_ti_5": 190.5,
+   "apparent_ti_95": 198.5,
+   "excess_median": -5.9,
+   "analytic_two_layer": 198.0
+  },
+  {
+   "ice_depth_m": 0.3,
+   "apparent_ti_median": 194.4,
+   "apparent_ti_5": 193.3,
+   "apparent_ti_95": 199.9,
+   "excess_median": -3.6,
+   "analytic_two_layer": 198.0
+  },
+  {
+   "ice_depth_m": 0.5,
+   "apparent_ti_median": 196.2,
+   "apparent_ti_5": 195.3,
+   "apparent_ti_95": 200.3,
+   "excess_median": -1.8,
+   "analytic_two_layer": 198.0
+  },
+  {
+   "ice_depth_m": 1.0,
+   "apparent_ti_median": 198.1,
+   "apparent_ti_5": 197.1,
+   "apparent_ti_95": 198.9,
+   "excess_median": 0.1,
+   "analytic_two_layer": 198.0
+  }
+ ]
+}

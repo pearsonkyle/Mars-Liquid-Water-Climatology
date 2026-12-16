@@ -1,0 +1,376 @@
+{
+ "band_abs_lat": [
+  30.0,
+  50.0
+ ],
+ "cell_deg": 5.0,
+ "hemispheres": {
+  "north": {
+   "n_confirmed": 140,
+   "weh_mons": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": 6.300393581390381
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": 5.433272838592529,
+     "difference": 0.8671207427978516,
+     "diff_68": [
+      0.16786258697509768,
+      1.370370864868164
+     ],
+     "frac_boot_below_0": 0.116
+    },
+    "searched_empty": {
+     "n": 4829,
+     "cells": 285,
+     "median": 5.904443264007568,
+     "difference": 0.3959503173828125,
+     "diff_68": [
+      0.15309043884277346,
+      0.9360389709472656
+     ],
+     "frac_boot_below_0": 0.07
+    },
+    "searched_empty_glacial_host": {
+     "n": 455,
+     "cells": 86,
+     "median": 6.116061687469482,
+     "difference": 0.18433189392089844,
+     "diff_68": [
+      -0.17356348037719727,
+      0.8499208641052246
+     ],
+     "frac_boot_below_0": 0.277
+    }
+   },
+   "h2o_grs": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": 4.455999851226807
+    },
+    "rejected": {
+     "n": 68,
+     "cells": 36,
+     "median": 4.540999889373779,
+     "difference": -0.08500003814697266,
+     "diff_68": [
+      -0.44683986663818354,
+      0.48799991607666016
+     ],
+     "frac_boot_below_0": 0.654
+    },
+    "searched_empty": {
+     "n": 4640,
+     "cells": 259,
+     "median": 4.359000205993652,
+     "difference": 0.0969996452331543,
+     "diff_68": [
+      -0.3700802326202392,
+      0.23600006103515625
+     ],
+     "frac_boot_below_0": 0.416
+    },
+    "searched_empty_glacial_host": {
+     "n": 453,
+     "cells": 85,
+     "median": 4.314000129699707,
+     "difference": 0.1419997215270996,
+     "diff_68": [
+      -0.22423971176147456,
+      0.6070001125335693
+     ],
+     "frac_boot_below_0": 0.305
+    }
+   },
+   "swim_neutron": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": -0.08799993991851807
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": -0.33399999141693115,
+     "difference": 0.24600005149841309,
+     "diff_68": [
+      0.06999993324279785,
+      0.3893333077430725
+     ],
+     "frac_boot_below_0": 0.079
+    },
+    "searched_empty": {
+     "n": 4824,
+     "cells": 285,
+     "median": -0.2659999132156372,
+     "difference": 0.17799997329711914,
+     "diff_68": [
+      -0.004000067710876465,
+      0.3013334274291992
+     ],
+     "frac_boot_below_0": 0.169
+    },
+    "searched_empty_glacial_host": {
+     "n": 455,
+     "cells": 86,
+     "median": -0.24599993228912354,
+     "difference": 0.15799999237060547,
+     "diff_68": [
+      -0.0723200225830078,
+      0.34200000762939453
+     ],
+     "frac_boot_below_0": 0.261
+    }
+   },
+   "swim_thermal": {
+    "confirmed": {
+     "n": 60,
+     "cells": 21,
+     "median": 0.3333300054073334
+    },
+    "rejected": {
+     "n": 16,
+     "cells": 11,
+     "median": 0.3333300054073334,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.002880007028579712
+     ],
+     "frac_boot_below_0": 0.02
+    },
+    "searched_empty": {
+     "n": 1527,
+     "cells": 150,
+     "median": 0.3248000144958496,
+     "difference": 0.008529990911483765,
+     "diff_68": [
+      0.0,
+      0.031500011682510376
+     ],
+     "frac_boot_below_0": 0.0
+    },
+    "searched_empty_glacial_host": {
+     "n": 249,
+     "cells": 41,
+     "median": 0.3333300054073334,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.0
+     ],
+     "frac_boot_below_0": 0.0
+    }
+   },
+   "swim_radar": {
+    "confirmed": {
+     "n": 46,
+     "cells": 22,
+     "median": 1.0
+    },
+    "rejected": {
+     "n": 14,
+     "cells": 9,
+     "median": 1.0,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.5
+     ],
+     "frac_boot_below_0": 0.152
+    },
+    "searched_empty": {
+     "n": 721,
+     "cells": 198,
+     "median": 0.5,
+     "difference": 0.5,
+     "diff_68": [
+      0.0,
+      0.5
+     ],
+     "frac_boot_below_0": 0.0
+    },
+    "searched_empty_glacial_host": {
+     "n": 93,
+     "cells": 35,
+     "median": 1.0,
+     "difference": 0.0,
+     "diff_68": [
+      -0.5,
+      0.0
+     ],
+     "frac_boot_below_0": 0.215
+    }
+   },
+   "swim_geomorph": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": 1.0
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": 0.4375,
+     "difference": 0.5625,
+     "diff_68": [
+      0.25,
+      0.6875
+     ],
+     "frac_boot_below_0": 0.003
+    },
+    "searched_empty": {
+     "n": 4173,
+     "cells": 277,
+     "median": 0.4375,
+     "difference": 0.5625,
+     "diff_68": [
+      0.5625,
+      0.625
+     ],
+     "frac_boot_below_0": 0.0
+    },
+    "searched_empty_glacial_host": {
+     "n": 452,
+     "cells": 84,
+     "median": 0.4375,
+     "difference": 0.5625,
+     "diff_68": [
+      0.5625,
+      0.5625
+     ],
+     "frac_boot_below_0": 0.0
+    }
+   },
+   "swim_ci_0_1m": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": 0.03939395397901535
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": -0.11550764739513397,
+     "difference": 0.15490160137414932,
+     "diff_68": [
+      0.06818179786205292,
+      0.20575755149126052
+     ],
+     "frac_boot_below_0": 0.082
+    },
+    "searched_empty": {
+     "n": 4812,
+     "cells": 284,
+     "median": -0.06454543769359589,
+     "difference": 0.10393939167261124,
+     "diff_68": [
+      0.020255772024393083,
+      0.14514092355966568
+     ],
+     "frac_boot_below_0": 0.138
+    },
+    "searched_empty_glacial_host": {
+     "n": 455,
+     "cells": 86,
+     "median": -0.026668161153793335,
+     "difference": 0.06606211513280869,
+     "diff_68": [
+      -0.02054418241139501,
+      0.16398764833807944
+     ],
+     "frac_boot_below_0": 0.212
+    }
+   },
+   "swim_ci_1_5m": {
+    "confirmed": {
+     "n": 139,
+     "cells": 43,
+     "median": 0.5
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": 0.5,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.0
+     ],
+     "frac_boot_below_0": 0.0
+    },
+    "searched_empty": {
+     "n": 4228,
+     "cells": 284,
+     "median": 0.5,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.0
+     ],
+     "frac_boot_below_0": 0.0
+    },
+    "searched_empty_glacial_host": {
+     "n": 450,
+     "cells": 84,
+     "median": 0.5,
+     "difference": 0.0,
+     "diff_68": [
+      0.0,
+      0.0
+     ],
+     "frac_boot_below_0": 0.0
+    }
+   },
+   "dust_index": {
+    "confirmed": {
+     "n": 140,
+     "cells": 43,
+     "median": 0.9431496262550354
+    },
+    "rejected": {
+     "n": 70,
+     "cells": 37,
+     "median": 0.9431496262550354,
+     "difference": 0.0,
+     "diff_68": [
+      -0.0027559399604797363,
+      0.007165312767028809
+     ],
+     "frac_boot_below_0": 0.365
+    },
+    "searched_empty": {
+     "n": 4829,
+     "cells": 285,
+     "median": 0.9514173269271851,
+     "difference": -0.008267700672149658,
+     "diff_68": [
+      -0.011023640632629395,
+      -0.005511820316314697
+     ],
+     "frac_boot_below_0": 1.0
+    },
+    "searched_empty_glacial_host": {
+     "n": 455,
+     "cells": 86,
+     "median": 0.9492126107215881,
+     "difference": -0.006062984466552734,
+     "diff_68": [
+      -0.00881887435913086,
+      -0.0016535520553588867
+     ],
+     "frac_boot_below_0": 0.911
+    }
+   }
+  },
+  "south": {
+   "n_confirmed": 3,
+   "note": "too few confirmed images to compare"
+  }
+ }
+}

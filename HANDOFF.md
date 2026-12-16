@@ -21,8 +21,10 @@ State as of 2026-12-16 (version 0.4.0).
 - Site properties are in `data/sites/brain_terrain_sites.csv` (TES albedo, TES and THEMIS thermal inertia at
   287 vetted images; `scripts/fetch_site_thermal.py`) and the model at those sites in docs/SITES.md
   (`scripts/run_sites.py`). Still to do: add them as Analyze surface presets and to Methods "Data sources";
-  compare site temperatures with THEMIS brightness temperatures at observation time; use the brain terrain
-  masks instead of the image centre.
+  compare site temperatures with THEMIS brightness temperatures at observation time. The masks are now used
+  for thermal inertia (brain terrain 4.5% below the rest of its image; `scripts/terrain_thermal.py`), and
+  `scripts/ice_signature.py` shows one inertia map cannot tell ice 5-10 cm down from a finer surface: the next
+  test is THEMIS night temperatures of the same images at several seasons (PDS BTR images, a host to allow).
 - Latitude- and season-dependent humidity (Mars Climate Database), which would fix the Phoenix depth miss.
 - Dust that varies with season; comparison of the dust glow with a GCM or with measured storm temperatures.
 - Slopes (pole- and equator-facing).
