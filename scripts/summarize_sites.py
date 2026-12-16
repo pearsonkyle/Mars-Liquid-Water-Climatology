@@ -212,8 +212,9 @@ def main() -> None:
             *tab,
             "",
             f"On the confirmed images, brain terrain reads {abs(y['d']):.0f} units ({abs(y['rel']):.1f}%) lower than "
-            f"the rest of its image, and lower in {y['lower']:.0f}% of them. The moved mask gives the same answer "
-            f"{y['dr']:+.0f} (the moved mask itself reads like the rest of the image), and image by image the brain terrain sits below the 2.5-97.5% range of 200 moved "
+            f"the rest of its image, and lower in {y['lower']:.0f}% of them. Against the same mask moved elsewhere in "
+            f"the image it reads {y['dr']:+.0f} (the moved mask itself reads like the rest of the image). Image by "
+            "image, the brain terrain sits below the 2.5-97.5% range of 200 moved "
             f"masks in {y['below']} of {y['n']} confirmed images (about 2-3 by chance) against {no['below']} of "
             f"{no['n']} rejected ones. The rejected images show {no['d']:+.0f} overall, and the two groups differ "
             f"(Mann-Whitney p = {f['p_yes_no']:.2g}; matched in 2.5° latitude bins the group difference weakens "
