@@ -9,6 +9,7 @@ Each part reads one result file and is skipped when that file is missing:
   data/results/neighbour_images.json          scripts/neighbour_images.py
   data/results/surface_contrast_fit.json      scripts/surface_contrast_fit.py
   data/results/terrain_ti_candidates.csv      scripts/terrain_thermal.py on data/sites/candidate_sites_midlat.csv
+  data/results/thermal_controls.json          scripts/thermal_controls.py
 """
 from __future__ import annotations
 
@@ -324,4 +325,114 @@ def audit_lines(root: Path, labels: dict[str, str], min_px: int) -> list[str]:
         strength = {r["name"]: r["strength"] for r in _read(root / "data" / "sites" / "candidate_sites.csv")}
         cand = [{**r, "strength": strength.get(r["name"], "")} for r in _read(res / "terrain_ti_candidates.csv")]
         out += candidate_lines(cand, _read(res / "terrain_ti_inside_outside.csv"))
+    if (res / "thermal_controls.json").exists():
+        out += controls_lines(res / "thermal_controls.json")
     return out[:-1] if out[-1] == "" else out
+
+
+def _f(x: float | None, fmt: str = ".0f") -> str:
+    return "–" if x is None else format(x, fmt)
+
+
+def controls_lines(path: Path) -> list[str]:
+    """Control sites (scripts/thermal_controls.py): published inertia, known ice, Dundas et al. 2021 exposures."""
+    r = json.loads(path.read_text())
+    pub = r["published"]
+    land = [e for e in pub if e["kind"] == "landing site"]
+
+    def within(key: str) -> tuple[int, int, float]:
+        ratio = [e[key] / e["published_ti"] for e in land if e.get(key)]
+        good = sum(abs(x - 1) <= 0.2 for x in ratio)
+        return good, len(ratio), float(np.median(ratio))
+
+    th, te = within("themis"), within("tes_night")
+    out = [
+        "### Control sites: published inertia and known ice",
+        "",
+        "`scripts/thermal_controls.py` samples the same maps the same way (THEMIS median within 2.5 km, TES "
+        "nightside and dayside 3 × 3 cells) at landing sites with published inertia, at ground with known ice, and "
+        "at the new craters and scarps of Dundas et al. (2021). For Phoenix the model is run with the site's "
+        "albedo and the dug soil's inertia over ice at the dug depth, and its 2 AM surface temperature (TES's "
+        "night pass) is read as the inertia of uniform ground.",
+        "",
+        "| Site | kind | published (dataset) | THEMIS 2.5 km | TES night | TES day | source |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for e in pub:
+        out.append(f"| {e['name']} | {e['kind']} | {_f(e['published_ti'])} ({e['published_dataset']}) | "
+                   f"{_f(e.get('themis'))} | {_f(e.get('tes_night'))} | {_f(e.get('tes_day'))} | {e['source']} |")
+    out += [
+        "",
+        f"At the landing sites the THEMIS mosaic is within 20% of the published value at {th[0]} of {th[1]} "
+        f"(median ratio {th[2]:.2f}) and the TES nightside map at {te[0]} of {te[1]} (median ratio {te[2]:.2f}). "
+        "THEMIS's stated accuracy is about 20% (Fergason et al. 2006). The misses are mosaic seams: the global "
+        "mosaic joins single images whose absolute levels differ by up to about half (at Viking 1 the strip over "
+        "the lander reads about 470 and the strips beside it about 300, `scripts/thermal_controls.py` windows). "
+        "Absolute THEMIS mosaic values at one place "
+        "are therefore uncertain by tens of percent; contrasts inside one HiRISE footprint usually lie inside "
+        "one THEMIS strip, and the night temperature images (one THEMIS image each, no mosaic) give the same "
+        "sign at brain terrain.",
+        "",
+    ]
+    ph = next((e for e in pub if e.get("model_ice") is not None), None)
+    if ph:
+        out.append(
+            f"Known shallow ice: at Phoenix (ice {100 * ph['ice_depth_m']:.1f} cm down, 2-18 cm in the trenches; dry "
+            f"soil {ph['published_ti']:.0f}) the model gives an apparent night inertia of {ph['model_ice']:.0f} "
+            f"({ph['model_ice_hi']:.0f} with ice at the deepest trench, {ph['model_ice_lo']:.0f} at the shallowest), "
+            f"against {ph['model_dry']:.0f} for the same soil without ice, and by day (2 PM) "
+            f"{_f(ph.get('model_ice_day'))} against {_f(ph.get('model_dry_day'))}: night minus day "
+            f"{_f(ph['model_ice'] - ph['model_ice_day'] if ph.get('model_ice_day') else None, '+.0f')} with the ice, "
+            f"none without. TES reads {ph['tes_night']:.0f} at night and {ph['tes_day']:.0f} by day "
+            f"({ph['tes_night'] - ph['tes_day']:+.0f}): the night below the day and below the dry soil, the "
+            "signature of ice a few centimetres down. "
+            "The polar layered deposits and residual cap read "
+            + " and ".join(f"{_f(e['tes_night'])}" for e in pub if e["kind"] == "polar ice")
+            + " in the TES night map (published apparent values "
+            + " and ".join(f"{_f(e['published_ti'])}" for e in pub if e["kind"] == "polar ice")
+            + "): the map gives ice at the surface the very high values it should, higher than published at the cap."
+        )
+        sites = path.parents[2] / "data" / "sites" / "brain_terrain_sites.csv"
+        if sites.exists():
+            rows = [x for x in _read(sites) if x["vetting"] == "yes" and 30 <= abs(float(x["lat"])) <= 50]
+            d = np.array([float(x["tes_ti_night"]) - float(x["tes_ti_day"]) for x in rows
+                          if float(x["tes_ti_night"]) > 0 and float(x["tes_ti_day"]) > 0])
+            out[-1] += (f" At the confirmed brain terrain images (30-50°, n {d.size}) TES night minus day is "
+                        f"{np.median(d):+.0f} (median; {np.mean(d < -60):.0%} of them below -60): no Phoenix-like "
+                        "shallow ice across the 3 km TES cells that hold brain terrain.")
+        out.append("")
+    ex = r["exposures"]
+    out += [
+        "Ice dug up by new craters (Dundas et al. 2021 Table S4; icy against ice-free craters) and ice scarps "
+        "(Table S1, against ice-free craters), as median differences inside 2.5° latitude bins with a permutation "
+        "p-value:",
+        "",
+        "| Comparison | map | n (icy / ice-free) | icy − ice-free | p |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    names = {"themis_ti": "THEMIS 2.5 km", "tes_ti_night": "TES night", "tes_ti_day": "TES day",
+             "night_minus_day": "TES night − day"}
+    for label, entry in ex.items():
+        for key, name in names.items():
+            v = entry[key]
+            out.append(f"| {label} | {name} | {v['n_a']} / {v['n_b']} | {_f(v['difference'], '+.0f')} | "
+                       f"{_f(v['p'], '.2f')} |")
+    sig = {round(d["ice_depth_m"], 2): d for d in r["ice_depth_signal"]}
+    d0 = r["ice_depth_signal"][0]
+    out += [
+        "",
+        f"The model at the craters' median latitude ({d0['lat']:.0f}°, albedo {d0['albedo']:.2f}, dry inertia "
+        f"{d0['dry_ti']:.0f}, 2 AM) changes the apparent inertia by {sig[0.7]['excess']:+.0f} for ice 0.7 m down, "
+        f"{sig[0.25]['excess']:+.0f} at 0.25 m, {sig[0.05]['excess']:+.0f} at 5 cm and {sig[0.02]['excess']:+.0f} at "
+        "2 cm. The new craters bracket the ice at 0.25-0.7 m in the brain terrain band (Mars-Brain-Coral-Network "
+        "docs/ICE.md), and the maps, as the model says they should, do not tell icy from ice-free craters. So the "
+        "maps see ice within about 10 cm of the surface (Phoenix) and ice at the surface (the polar deposits), and "
+        "nothing of ice a few decimetres down. The ice scarps' TES night − day difference "
+        f"({_f(ex['ice scarps - ice-free craters']['night_minus_day']['difference'], '+.0f')}, p "
+        f"{_f(ex['ice scarps - ice-free craters']['night_minus_day']['p'], '.2f')}, "
+        f"{ex['ice scarps - ice-free craters']['night_minus_day']['n_bins']} latitude bins) is the only hint, and "
+        f"it rests on {ex['ice scarps - ice-free craters']['night_minus_day']['n_b']} ice-free craters at their "
+        "latitudes.",
+        "",
+    ]
+    return out

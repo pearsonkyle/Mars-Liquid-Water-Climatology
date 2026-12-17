@@ -99,33 +99,72 @@ def model_templates(lats: np.ndarray, base_ti: float, fine_fraction: float, ice_
     return {"value": value, "names": names[1:]}
 
 
+VETTED_GROUPS = ("yes", "maybe", "no")
+CANDIDATE_GROUPS = ("candidate strong", "candidate weak", "candidate faint")
+
+
+def group_of(row: dict, strength: dict[str, str] | None) -> str:
+    """The group a measurement belongs to: its vetting, or for candidates "candidate <strength>"."""
+    if strength is None:
+        return row["vetting"]
+    return f"candidate {strength.get(row['name'], 'unknown')}"
+
+
+def hemisphere_surface(terr: list[dict], sign: int, strength: dict[str, str] | None) -> tuple[float, float]:
+    """Surroundings' inertia and the relative inertia contrast that set the templates.
+
+    Vetted images: confirmed images of both hemispheres (the published setting). Candidates: the median
+    surroundings of that hemisphere's candidates and the contrast of its strong candidates, since the south's
+    ground is more inert than the north's."""
+    if strength is None:
+        use = [r for r in terr if r["vetting"] == "yes"]
+        con = use
+    else:
+        use = [r for r in terr if sign * float(r["lat"]) > 0 and float(r["ti_other"]) > 0]
+        con = [r for r in use if strength.get(r["name"]) == "strong"]
+    if not use or not con:
+        raise SystemExit("no inertia contrasts to set the templates (see --terrain)")
+    base = float(np.median([float(r["ti_other"]) for r in use]))
+    fine = float(-np.median([float(r["difference"]) / float(r["ti_other"]) for r in con]))
+    return base, fine
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seasons", type=Path, default=Path("data/results/themis_seasons.csv"))
     ap.add_argument("--terrain", type=Path, default=Path("data/results/terrain_ti_inside_outside.csv"))
     ap.add_argument("--out", type=Path, default=Path("data/results/season_signature.json"))
     ap.add_argument("--min-px", type=int, default=20, help="fewest THEMIS pixels on brain terrain per image")
+    ap.add_argument("--strength", type=Path, default=None,
+                    help="candidate_sites.csv: group unvetted candidates by strength, templates per hemisphere "
+                         "(with --terrain data/results/terrain_ti_candidates.csv)")
     args = ap.parse_args()
+    strength = None
+    if args.strength is not None:
+        with open(args.strength, newline="") as fh:
+            strength = {r["name"]: r["strength"] for r in csv.DictReader(fh)}
     with open(args.seasons, newline="") as fh:
         rows = [r for r in csv.DictReader(fh) if int(r["px_brain"]) >= args.min_px]
     with open(args.terrain, newline="") as fh:
         terr = list(csv.DictReader(fh))
-    base_ti = float(np.median([float(r["ti_other"]) for r in terr if r["vetting"] == "yes"]))
-    fine = float(-np.median([float(r["difference"]) / float(r["ti_other"]) for r in terr if r["vetting"] == "yes"]))
+    base_ti, fine = hemisphere_surface(terr, 1, None) if strength is None else (float("nan"), float("nan"))
     out: dict = {"base_ti": base_ti, "fine_fraction": fine, "ice_ti": 2000.0, "min_px": args.min_px,
-                 "hemispheres": {}}
+                 "hemispheres": {}, "surface": {}}
     for hemi, sign in (("north", 1), ("south", -1)):
         hr = [r for r in rows if sign * float(r["lat"]) > 0]
         if len(hr) < 20:
             continue
+        if strength is not None:
+            base_ti, fine = hemisphere_surface(terr, sign, strength)
+        out["surface"][hemi] = {"base_ti": base_ti, "fine_fraction": fine}
         la = np.array([abs(float(r["lat"])) for r in hr])
         lats = sign * np.arange(np.floor(la.min()), np.ceil(la.max()) + 2.5, 2.5)
         lats = np.sort(lats)
         tm = model_templates(lats, base_ti, fine, ICE_DEPTHS)
         pred = [tm["value"](float(r["lat"]), float(r["ls"]), float(r["local_time"])) for r in hr]
         res: dict = {}
-        for v in ("yes", "maybe", "no"):
-            idx = [k for k, r in enumerate(hr) if r["vetting"] == v]
+        for v in VETTED_GROUPS if strength is None else CANDIDATE_GROUPS:
+            idx = [k for k, r in enumerate(hr) if group_of(r, strength) == v]
             if len(idx) < 20:
                 continue
             meas = np.array([float(hr[k]["difference"]) for k in idx])

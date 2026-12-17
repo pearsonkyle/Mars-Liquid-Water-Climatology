@@ -195,6 +195,42 @@ One template at a time (8 degrees of freedom): lower inertia alone χ² 14; lowe
 
 Strong candidates north against south (relative contrast): Mann-Whitney p = 0.53. The classified patches are less thermally inert than the rest of their image in both hemispheres and at every strength, by a few percent, as at confirmed sites; the southern ground around them is more inert overall (median TI 282 against 207 in the north at the same latitude). The moved-mask test is passed less often by candidates than by confirmed images, as expected of unvetted detections. Candidates are not vetted (78% of strong ones were real when vetted in the north); in the south none has been vetted, so a southern contrast is a contrast of what the classifier picks there, brain terrain or not.
 
+### Control sites: published inertia and known ice
+
+`scripts/thermal_controls.py` samples the same maps the same way (THEMIS median within 2.5 km, TES nightside and dayside 3 × 3 cells) at landing sites with published inertia, at ground with known ice, and at the new craters and scarps of Dundas et al. (2021). For Phoenix the model is run with the site's albedo and the dug soil's inertia over ice at the dug depth, and its 2 AM surface temperature (TES's night pass) is read as the inertia of uniform ground.
+
+| Site | kind | published (dataset) | THEMIS 2.5 km | TES night | TES day | source |
+| --- | --- | --- | --- | --- | --- | --- |
+| Viking 1 | landing site | 320 (TES (orbit)) | 467 | 303 | 270 | Golombek et al. 2003 JGR 108(E12) 8072 |
+| Viking 2 | landing site | 240 (TES (orbit)) | 300 | 256 | 245 | Golombek et al. 2003 JGR 108(E12) 8072 |
+| Pathfinder | landing site | 400 (TES (orbit)) | 326 | 368 | 376 | Golombek et al. 2003 JGR 108(E12) 8072 |
+| Spirit | landing site | 322 (THEMIS (orbit; TES 300)) | 276 | 326 | 186 | Jakosky et al. 2006 JGR 111 E08008 |
+| Opportunity | landing site | 220 (THEMIS (orbit; TES 222; Mini-TES about 225)) | 226 | 158 | 109 | Jakosky et al. 2006 JGR 111 E08008 |
+| Curiosity | landing site | 370 (THEMIS (orbit; REMS 340 at Bradbury)) | 532 | 351 | 393 | Fergason et al. 2012 SSR 170 739; Hamilton et al. 2014 JGR 119 745 |
+| InSight | landing site | 166 (THEMIS (orbit; TES about 230; HP3 radiometer 183 +- 25)) | 175 | 221 | 196 | Golombek et al. 2020 JGR 125 e2020JE006502; Spohn et al. 2024 GRL |
+| Phoenix | known shallow ice | 293 (in situ dry soil (TECP) and MCS fit) | – | 138 | 257 | Mellon et al. 2009 JGR 114 E00E07; Zent et al. 2010 JGR 115 E00E14; Piqueux et al. 2019 GRL 46 14290 |
+| North polar layered deposits | polar ice | 565 (IRTM apparent (orbit)) | – | 947 | 2099 | Paige et al. 1994 JGR 99 25959 |
+| North polar residual cap | polar ice | 2038 (TES apparent (orbit)) | – | 3895 | 3555 | Bapst et al. 2019 JGR 124 1315 |
+
+At the landing sites the THEMIS mosaic is within 20% of the published value at 4 of 7 (median ratio 1.05) and the TES nightside map at 5 of 7 (median ratio 0.95). THEMIS's stated accuracy is about 20% (Fergason et al. 2006). The misses are mosaic seams: the global mosaic joins single images whose absolute levels differ by up to about half (at Viking 1 the strip over the lander reads about 470 and the strips beside it about 300, `scripts/thermal_controls.py` windows). Absolute THEMIS mosaic values at one place are therefore uncertain by tens of percent; contrasts inside one HiRISE footprint usually lie inside one THEMIS strip, and the night temperature images (one THEMIS image each, no mosaic) give the same sign at brain terrain.
+
+Known shallow ice: at Phoenix (ice 4.6 cm down, 2-18 cm in the trenches; dry soil 293) the model gives an apparent night inertia of 188 (237 with ice at the deepest trench, 316 at the shallowest), against 293 for the same soil without ice, and by day (2 PM) 414 against 293: night minus day -226 with the ice, none without. TES reads 138 at night and 257 by day (-119): the night below the day and below the dry soil, the signature of ice a few centimetres down. The polar layered deposits and residual cap read 947 and 3895 in the TES night map (published apparent values 565 and 2038): the map gives ice at the surface the very high values it should, higher than published at the cap. At the confirmed brain terrain images (30-50°, n 143) TES night minus day is +34 (median; 0% of them below -60): no Phoenix-like shallow ice across the 3 km TES cells that hold brain terrain.
+
+Ice dug up by new craters (Dundas et al. 2021 Table S4; icy against ice-free craters) and ice scarps (Table S1, against ice-free craters), as median differences inside 2.5° latitude bins with a permutation p-value:
+
+| Comparison | map | n (icy / ice-free) | icy − ice-free | p |
+| --- | --- | --- | --- | --- |
+| icy craters - ice-free craters | THEMIS 2.5 km | 14 / 34 | +11 | 0.89 |
+| icy craters - ice-free craters | TES night | 30 / 57 | +24 | 0.15 |
+| icy craters - ice-free craters | TES day | 30 / 57 | +12 | 0.44 |
+| icy craters - ice-free craters | TES night − day | 30 / 57 | +7 | 0.42 |
+| ice scarps - ice-free craters | THEMIS 2.5 km | 6 / 4 | -97 | 0.58 |
+| ice scarps - ice-free craters | TES night | 22 / 11 | +12 | 0.62 |
+| ice scarps - ice-free craters | TES day | 22 / 11 | -27 | 0.36 |
+| ice scarps - ice-free craters | TES night − day | 22 / 11 | +35 | 0.04 |
+
+The model at the craters' median latitude (45°, albedo 0.24, dry inertia 156, 2 AM) changes the apparent inertia by +0 for ice 0.7 m down, -3 at 0.25 m, -16 at 5 cm and -6 at 2 cm. The new craters bracket the ice at 0.25-0.7 m in the brain terrain band (Mars-Brain-Coral-Network docs/ICE.md), and the maps, as the model says they should, do not tell icy from ice-free craters. So the maps see ice within about 10 cm of the surface (Phoenix) and ice at the surface (the polar deposits), and nothing of ice a few decimetres down. The ice scarps' TES night − day difference (+35, p 0.04, 3 latitude bins) is the only hint, and it rests on 11 ice-free craters at their latitudes.
+
 ## Not validated
 
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.

@@ -53,3 +53,22 @@ def test_group_chi2_prefers_the_right_shape() -> None:
     assert good["chi2"] == pytest.approx(0, abs=1e-9) and good["scale"] == pytest.approx(0.5)
     assert bad["chi2"] > 50
     assert ss.group_chi2(meas, err, -meas)["scale"] == 0.0  # the wrong sign is not rescued by a negative factor
+
+
+
+def test_group_of_vetting_and_strength() -> None:
+    r = {"name": "A", "vetting": "candidate"}
+    assert ss.group_of({"name": "A", "vetting": "yes"}, None) == "yes"
+    assert ss.group_of(r, {"A": "strong"}) == "candidate strong"
+    assert ss.group_of(r, {}) == "candidate unknown"
+
+
+def test_hemisphere_surface_per_hemisphere() -> None:
+    terr = [{"name": "N1", "lat": "40", "ti_other": "200", "difference": "-10", "vetting": "candidate"},
+            {"name": "N2", "lat": "41", "ti_other": "220", "difference": "0", "vetting": "candidate"},
+            {"name": "S1", "lat": "-40", "ti_other": "300", "difference": "-9", "vetting": "candidate"}]
+    st = {"N1": "strong", "N2": "weak", "S1": "strong"}
+    assert ss.hemisphere_surface(terr, 1, st) == (pytest.approx(210.0), pytest.approx(0.05))
+    assert ss.hemisphere_surface(terr, -1, st) == (pytest.approx(300.0), pytest.approx(0.03))
+    with pytest.raises(SystemExit):
+        ss.hemisphere_surface(terr, -1, {"S1": "weak"})
