@@ -6,6 +6,7 @@ Each part reads one result file and is skipped when that file is missing:
   data/results/themis_registration.json       scripts/themis_registration.py
   data/results/terrain_ti_inside_outside.csv  scripts/terrain_thermal.py (far ring columns)
   data/results/themis_seasons.csv             scripts/themis_seasons.py (far ring columns)
+  data/results/neighbour_images.json          scripts/neighbour_images.py
   data/results/surface_contrast_fit.json      scripts/surface_contrast_fit.py
   data/results/terrain_ti_candidates.csv      scripts/terrain_thermal.py on data/sites/candidate_sites_midlat.csv
 """
@@ -155,10 +156,39 @@ def far_lines(terrain: list[dict[str, str]], seasons: list[dict[str, str]], min_
         "",
         *lines,
         "",
-        "The farther ground does not make the contrast larger: at confirmed sites the rest of the image is a little "
+        "The ring does not make the contrast larger: at confirmed sites the rest of the image is a little "
         "more inert than the ring, so brain terrain against the ring is smaller than against the rest of its "
         "image, and at rejected sites it reverses sign. The colder, less inert ground is the classified patches "
         "themselves, not a wider region they sit in.",
+        "",
+    ]
+
+
+def neighbour_lines(path: Path) -> list[str]:
+    nb = json.loads(path.read_text())
+    lo, hi = nb["band_km"]
+    rows = []
+    for v, label in (("yes", "confirmed"), ("maybe", "maybe"), ("no", "rejected")):
+        g = nb["groups"].get(v)
+        if not g:
+            continue
+        b, o = g["brain_minus_neighbours"], g["other_minus_neighbours"]
+        rows.append(f"| {label} | {g['sites']} / {g['neighbours']} | {g['ti_neighbours_median']:.0f} | "
+                    f"{b['median']:+.1f} ({100 * b['relative']:+.1f}%, p {b['p']:.2g}) | "
+                    f"{o['median']:+.1f} ({100 * o['relative']:+.1f}%, p {o['p']:.2g}) |")
+    return [
+        f"Farther still, `scripts/neighbour_images.py` takes the HiRISE images {lo:g} to {hi:g} km away that the "
+        f"classifier searched and found empty (the nearest {nb['nearest']} per site; an image flagged anywhere is "
+        "never used) and the median THEMIS inertia over each footprint:",
+        "",
+        "| Images | sites / neighbours | neighbours' TI | brain − neighbours | rest of image − neighbours |",
+        "| --- | --- | --- | --- | --- |",
+        *rows,
+        "",
+        "At confirmed sites brain terrain has about the inertia of the empty images around it, and it is the rest "
+        "of its own image that is more inert, as against the 2-6 km ring. Brain terrain is a less inert patch "
+        "within more inert ground nearby, not a region of unusually low inertia. HiRISE images are targeted, so "
+        "the neighbours are not a random sample of the surroundings.",
         "",
     ]
 
@@ -246,6 +276,8 @@ def candidate_lines(cand: list[dict[str, str]], vetted: list[dict[str, str]]) ->
     north = rel([r for r in cand if float(r["lat"]) > 0 and r.get("strength") == "strong"])
     south = rel([r for r in cand if float(r["lat"]) < 0 and r.get("strength") == "strong"])
     p = float(stats.mannwhitneyu(north, south).pvalue) if north.size >= 5 and south.size >= 5 else float("nan")
+    other_n = _num([r for r in cand if float(r["lat"]) > 0], "ti_other")
+    other_s = _num([r for r in cand if float(r["lat"]) < 0], "ti_other")
     lat_n = _num([r for r in cand if float(r["lat"]) > 0], "lat")
     lat_s = -_num([r for r in cand if float(r["lat"]) < 0], "lat")
     return [
@@ -260,7 +292,12 @@ def candidate_lines(cand: list[dict[str, str]], vetted: list[dict[str, str]]) ->
         "",
         *lines,
         "",
-        f"Strong candidates north against south (relative contrast): Mann-Whitney p = {p:.2g}. Candidates are "
+        f"Strong candidates north against south (relative contrast): Mann-Whitney p = {p:.2g}. The classified "
+        "patches are less thermally inert than the rest of their image in both hemispheres and at every strength, "
+        "by a few percent, as at confirmed sites; the southern ground around them is more inert overall (median "
+        f"TI {np.median(other_s):.0f} against {np.median(other_n):.0f} in the north at the same latitude). "
+        "The moved-mask test is passed less often by candidates than by confirmed images, as expected of "
+        "unvetted detections. Candidates are "
         "not vetted (78% of strong ones were real when vetted in the north); in the south none has been vetted, "
         "so a southern contrast is a contrast of what the classifier picks there, brain terrain or not.",
         "",
@@ -279,8 +316,12 @@ def audit_lines(root: Path, labels: dict[str, str], min_px: int) -> list[str]:
         out += registration_lines(res / "themis_registration.json")
     if (res / "terrain_ti_inside_outside.csv").exists() and (res / "themis_seasons.csv").exists():
         out += far_lines(_read(res / "terrain_ti_inside_outside.csv"), _read(res / "themis_seasons.csv"), min_px)
+    if (res / "neighbour_images.json").exists():
+        out += neighbour_lines(res / "neighbour_images.json")
     if (res / "surface_contrast_fit.json").exists():
         out += contrast_fit_lines(res / "surface_contrast_fit.json")
     if (res / "terrain_ti_candidates.csv").exists():
-        out += candidate_lines(_read(res / "terrain_ti_candidates.csv"), _read(res / "terrain_ti_inside_outside.csv"))
+        strength = {r["name"]: r["strength"] for r in _read(root / "data" / "sites" / "candidate_sites.csv")}
+        cand = [{**r, "strength": strength.get(r["name"], "")} for r in _read(res / "terrain_ti_candidates.csv")]
+        out += candidate_lines(cand, _read(res / "terrain_ti_inside_outside.csv"))
     return out[:-1] if out[-1] == "" else out

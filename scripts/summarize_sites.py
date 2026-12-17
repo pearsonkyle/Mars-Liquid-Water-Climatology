@@ -520,7 +520,8 @@ def main() -> None:
         "medians) and this model, which is warm at night; the emissivity bound scales with the night templates. "
         "Emissivity was tested in THEMIS band 9 only; other bands and TES spectra were not fitted.",
         "* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); "
-        "it is not a matched control.",
+        "it is not a matched control. Neighbouring HiRISE images are targeted (craters, gullies, flows), so they "
+        "are not a random sample of the ground 5-30 km away either.",
         "* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's "
         "tiles, which include its errors (78% of stronger candidates were real on vetting).",
         "* CRISM: only targeted observations already processed as MTRDRs are used (11 confirmed images); the "

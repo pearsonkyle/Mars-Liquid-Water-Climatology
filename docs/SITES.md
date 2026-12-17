@@ -172,7 +172,17 @@ Brain terrain fills much of the image it was found in, so the rest of the image 
 | maybe | 23 / 102 | -5.4 | -6.8 (74% lower) | -2.5 | -0.74 | -0.33 | +0.18 |
 | rejected | 35 / 110 | -1.9 | +7.9 (37% lower) | +9.4 | -0.34 | -0.10 | +0.24 |
 
-The farther ground does not make the contrast larger: at confirmed sites the rest of the image is a little more inert than the ring, so brain terrain against the ring is smaller than against the rest of its image, and at rejected sites it reverses sign. The colder, less inert ground is the classified patches themselves, not a wider region they sit in.
+The ring does not make the contrast larger: at confirmed sites the rest of the image is a little more inert than the ring, so brain terrain against the ring is smaller than against the rest of its image, and at rejected sites it reverses sign. The colder, less inert ground is the classified patches themselves, not a wider region they sit in.
+
+Farther still, `scripts/neighbour_images.py` takes the HiRISE images 5 to 30 km away that the classifier searched and found empty (the nearest 5 per site; an image flagged anywhere is never used) and the median THEMIS inertia over each footprint:
+
+| Images | sites / neighbours | neighbours' TI | brain − neighbours | rest of image − neighbours |
+| --- | --- | --- | --- | --- |
+| confirmed | 63 / 131 | 240 | +2.6 (+1.0%, p 0.41) | +10.5 (+5.2%, p 0.013) |
+| maybe | 15 / 26 | 138 | -12.4 (-4.2%, p 0.15) | -6.7 (-2.7%, p 0.73) |
+| rejected | 18 / 44 | 208 | +24.9 (+9.6%, p 0.13) | +24.2 (+9.1%, p 0.067) |
+
+At confirmed sites brain terrain has about the inertia of the empty images around it, and it is the rest of its own image that is more inert, as against the 2-6 km ring. Brain terrain is a less inert patch within more inert ground nearby, not a region of unusually low inertia. HiRISE images are targeted, so the neighbours are not a random sample of the surroundings.
 
 ### Inertia, emissivity or albedo?
 
@@ -192,12 +202,31 @@ At night a less inert surface and a less emissive one both read colder in band 9
 
 One template at a time (8 degrees of freedom): lower inertia alone χ² 14; lower emissivity alone χ² 107; higher albedo alone χ² 120. Lower inertia alone fits every part of the sol with an amplitude of 0.67 ± 0.06 (a 4.5% contrast times that: about 3% lower inertia). Emissivity or albedo alone cannot give the near-zero mornings and afternoons together with the cold evenings. With inertia free, a lower 12.6 µm emissivity is allowed only between -0.07% and +0.24% (2σ; positive is lower), and albedo higher by -0.0005 to +0.0017. All three together are degenerate (emissivity and albedo trade off with amplitudes of several units and opposite signs) and are not read. Rejected images (224 in 7 groups) give an inertia amplitude of 0.22 ± 0.11.
 
+### Candidates north and south
+
+`scripts/export_candidates.py` lists every HiRISE image the classifier flagged that no one has vetted and that has a mask (`data/sites/candidate_sites.csv`; strong: over half the valid tiles classified as brain terrain, weak: 5-50%, faint: under 5%), and those at 25-60° latitude, north and south (`candidate_sites_midlat.csv`, 733 north at median 40°, 182 south at median 40°). `terrain_thermal.py` measures the THEMIS inertia inside and outside their masks as for the vetted images:
+
+| Images | n | TI brain − rest, median | relative | lower in | below the moved mask's 2.5% |
+| --- | --- | --- | --- | --- | --- |
+| candidates, north, strong | 407 | -11.4 | -5.7% | 80% | 25% |
+| candidates, north, weak | 300 | -6.1 | -3.0% | 69% | 13% |
+| candidates, north, faint | 26 | -8.6 | -3.4% | 69% | 8% |
+| candidates, south, strong | 72 | -9.9 | -3.5% | 76% | 17% |
+| candidates, south, weak | 101 | -8.8 | -3.2% | 74% | 6% |
+| candidates, south, faint | 9 | -16.1 | -5.7% | 89% | 11% |
+| confirmed, north | 98 | -8.8 | -4.6% | 85% | 38% |
+| confirmed, south | 2 | | | | |
+| rejected, north | 29 | -2.0 | -1.0% | 59% | 10% |
+| rejected, south | 6 | -1.8 | -0.6% | 67% | 0% |
+
+Strong candidates north against south (relative contrast): Mann-Whitney p = 0.53. The classified patches are less thermally inert than the rest of their image in both hemispheres and at every strength, by a few percent, as at confirmed sites; the southern ground around them is more inert overall (median TI 282 against 207 in the north at the same latitude). The moved-mask test is passed less often by candidates than by confirmed images, as expected of unvetted detections. Candidates are not vetted (78% of strong ones were real when vetted in the north); in the south none has been vetted, so a southern contrast is a contrast of what the classifier picks there, brain terrain or not.
+
 ## Not validated
 
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.
 * The model's night temperatures are about 10 K warmer than THEMIS's with the mosaic's inertia (audit above). The cause (the model's atmosphere, layering or emissivity against KRC's) has not been found, so neither the mosaic inertia nor the night-fit inertia is known to be right for this model, and the ice and freeze-thaw shares depend on which is used.
 * The day and night templates come from one surroundings inertia and albedo (the confirmed sites' medians) and this model, which is warm at night; the emissivity bound scales with the night templates. Emissivity was tested in THEMIS band 9 only; other bands and TES spectra were not fitted.
-* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); it is not a matched control.
+* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); it is not a matched control. Neighbouring HiRISE images are targeted (craters, gullies, flows), so they are not a random sample of the ground 5-30 km away either.
 * The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's tiles, which include its errors (78% of stronger candidates were real on vetting).
 * CRISM: only targeted observations already processed as MTRDRs are used (11 confirmed images); the other targeted (TRDR) observations and the 200 m multispectral map tiles (MRDR) are not read. BD1900_2 recomputed from the I/F cube follows the team's SU value across 128 m blocks with slope 0.80-1.01, correlation 0.72-0.86 and an offset of +0.004 to +0.0055 (SU higher) in three scenes (FRT00016C8D, FRT000177A5, HRL0000B29B; `terrain_crism.py check`). The cause is the formula: the archive's BD1900_2 band is the 1930 nm term alone, which our 1930 nm band depth equals to 9e-6 on all 14 scenes (Mars-Brain-Coral-Network, `brainterrain.crism.bd1930`, pull 7); the script here still computes the published two-term formula, whose 1985 nm term lowers it. Both are reported and agree on the inside-minus-rest sign. Scenes from northern autumn and winter (Ls 214-337) may carry thin frost; the ice parameters are listed but no frost mask is applied. The near-infrared samples the top millimetres only.
 * The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and atmosphere, one albedo, and ice of TI 2000; most images are after dusk or before dawn in northern spring and summer, and Ls 270-360 has few. Combinations (a finer surface over ice) were not fitted.
