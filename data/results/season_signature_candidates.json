@@ -1,6 +1,6 @@
 {
- "base_ti": NaN,
- "fine_fraction": NaN,
+ "base_ti": null,
+ "fine_fraction": null,
  "ice_ti": 2000.0,
  "min_px": 20,
  "hemispheres": {

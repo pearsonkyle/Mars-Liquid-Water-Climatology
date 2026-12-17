@@ -147,7 +147,8 @@ def main() -> None:
         rows = [r for r in csv.DictReader(fh) if int(r["px_brain"]) >= args.min_px]
     with open(args.terrain, newline="") as fh:
         terr = list(csv.DictReader(fh))
-    base_ti, fine = hemisphere_surface(terr, 1, None) if strength is None else (float("nan"), float("nan"))
+    # with --strength the templates are set per hemisphere ("surface"), so there is no single value
+    base_ti, fine = hemisphere_surface(terr, 1, None) if strength is None else (None, None)
     out: dict = {"base_ti": base_ti, "fine_fraction": fine, "ice_ti": 2000.0, "min_px": args.min_px,
                  "hemispheres": {}, "surface": {}}
     for hemi, sign in (("north", 1), ("south", -1)):
