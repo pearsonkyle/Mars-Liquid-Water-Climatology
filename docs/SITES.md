@@ -146,7 +146,17 @@ Brain terrain fills much of the image it was found in, so the rest of the image 
 | maybe | 23 / 102 | -5.4 | -6.8 (74% lower) | -2.5 | -0.74 | -0.33 | +0.18 |
 | rejected | 35 / 110 | -1.9 | +7.9 (37% lower) | +9.4 | -0.34 | -0.10 | +0.24 |
 
-The farther ground does not make the contrast larger: at confirmed sites the rest of the image is a little more inert than the ring, so brain terrain against the ring is smaller than against the rest of its image, and at rejected sites it reverses sign. The colder, less inert ground is the classified patches themselves, not a wider region they sit in.
+The ring does not make the contrast larger: at confirmed sites the rest of the image is a little more inert than the ring, so brain terrain against the ring is smaller than against the rest of its image, and at rejected sites it reverses sign. The colder, less inert ground is the classified patches themselves, not a wider region they sit in.
+
+Farther still, `scripts/neighbour_images.py` takes the HiRISE images 5 to 30 km away that the classifier searched and found empty (the nearest 5 per site; an image flagged anywhere is never used) and the median THEMIS inertia over each footprint:
+
+| Images | sites / neighbours | neighbours' TI | brain − neighbours | rest of image − neighbours |
+| --- | --- | --- | --- | --- |
+| confirmed | 63 / 131 | 240 | +2.6 (+1.0%, p 0.41) | +10.5 (+5.2%, p 0.013) |
+| maybe | 15 / 26 | 138 | -12.4 (-4.2%, p 0.15) | -6.7 (-2.7%, p 0.73) |
+| rejected | 18 / 44 | 208 | +24.9 (+9.6%, p 0.13) | +24.2 (+9.1%, p 0.067) |
+
+At confirmed sites brain terrain has about the inertia of the empty images around it, and it is the rest of its own image that is more inert, as against the 2-6 km ring. Brain terrain is a less inert patch within more inert ground nearby, not a region of unusually low inertia. HiRISE images are targeted, so the neighbours are not a random sample of the surroundings.
 
 ### Inertia, emissivity or albedo?
 
@@ -190,7 +200,7 @@ Strong candidates north against south (relative contrast): Mann-Whitney p = 0.53
 * Thermal inertia here is the apparent value of one homogeneous layer. A thin dust cover over ice-cemented ground or a rocky surface (Putzig & Mellon 2007) would give a different subsurface than the model's single layer.
 * The model's night temperatures are about 10 K warmer than THEMIS's with the mosaic's inertia (audit above). The cause (the model's atmosphere, layering or emissivity against KRC's) has not been found, so neither the mosaic inertia nor the night-fit inertia is known to be right for this model, and the ice and freeze-thaw shares depend on which is used.
 * The day and night templates come from one surroundings inertia and albedo (the confirmed sites' medians) and this model, which is warm at night; the emissivity bound scales with the night templates. Emissivity was tested in THEMIS band 9 only; other bands and TES spectra were not fitted.
-* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); it is not a matched control.
+* The far ring is 2-6 km from the image whatever lies there (other brain terrain, crater rims, slopes); it is not a matched control. Neighbouring HiRISE images are targeted (craters, gullies, flows), so they are not a random sample of the ground 5-30 km away either.
 * The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's tiles, which include its errors (78% of stronger candidates were real on vetting).
 * The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and atmosphere, one albedo, and ice of TI 2000; most images are after dusk or before dawn in northern spring and summer, and Ls 270-360 has few. Combinations (a finer surface over ice) were not fitted.
 * The ice calibration assumes ice-cemented ground of TI 2000 under one dry layer, at one latitude and today's orbit; slopes, rocks and dust are not modelled. THEMIS mosaic inertias come from images at different seasons and local times; the calibration uses 4 AM over the whole year.

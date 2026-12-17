@@ -1,0 +1,60 @@
+{
+ "band_km": [
+  5.0,
+  30.0
+ ],
+ "nearest": 5,
+ "groups": {
+  "yes": {
+   "sites": 63,
+   "neighbours": 131,
+   "ti_neighbours_median": 240.05,
+   "brain_minus_neighbours": {
+    "median": 2.5999999999999943,
+    "relative": 0.009833585476550768,
+    "lower_share": 0.4603174603174603,
+    "p": 0.40745612420335053
+   },
+   "other_minus_neighbours": {
+    "median": 10.5,
+    "relative": 0.05184393372528069,
+    "lower_share": 0.31746031746031744,
+    "p": 0.013328323259539188
+   }
+  },
+  "maybe": {
+   "sites": 15,
+   "neighbours": 26,
+   "ti_neighbours_median": 138.3,
+   "brain_minus_neighbours": {
+    "median": -12.399999999999977,
+    "relative": -0.042076688157448174,
+    "lower_share": 0.6666666666666666,
+    "p": 0.15142822265625
+   },
+   "other_minus_neighbours": {
+    "median": -6.699999999999989,
+    "relative": -0.02744591540200194,
+    "lower_share": 0.5333333333333333,
+    "p": 0.7332196494460775
+   }
+  },
+  "no": {
+   "sites": 18,
+   "neighbours": 44,
+   "ti_neighbours_median": 207.5,
+   "brain_minus_neighbours": {
+    "median": 24.85000000000001,
+    "relative": 0.09567608896666477,
+    "lower_share": 0.3333333333333333,
+    "p": 0.12973785400390625
+   },
+   "other_minus_neighbours": {
+    "median": 24.200000000000017,
+    "relative": 0.09117434469715613,
+    "lower_share": 0.2777777777777778,
+    "p": 0.06653594970703125
+   }
+  }
+ }
+}
