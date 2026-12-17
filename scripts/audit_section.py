@@ -10,6 +10,7 @@ Each part reads one result file and is skipped when that file is missing:
   data/results/surface_contrast_fit.json      scripts/surface_contrast_fit.py
   data/results/terrain_ti_candidates.csv      scripts/terrain_thermal.py on data/sites/candidate_sites_midlat.csv
   data/results/thermal_controls.json          scripts/thermal_controls.py
+  data/results/season_signature_candidates.json  scripts/season_signature.py --strength
 """
 from __future__ import annotations
 
@@ -325,6 +326,8 @@ def audit_lines(root: Path, labels: dict[str, str], min_px: int) -> list[str]:
         strength = {r["name"]: r["strength"] for r in _read(root / "data" / "sites" / "candidate_sites.csv")}
         cand = [{**r, "strength": strength.get(r["name"], "")} for r in _read(res / "terrain_ti_candidates.csv")]
         out += candidate_lines(cand, _read(res / "terrain_ti_inside_outside.csv"))
+    if (res / "season_signature_candidates.json").exists():
+        out += candidate_season_lines(res / "season_signature_candidates.json")
     if (res / "thermal_controls.json").exists():
         out += controls_lines(res / "thermal_controls.json")
     return out[:-1] if out[-1] == "" else out
@@ -433,6 +436,66 @@ def controls_lines(path: Path) -> list[str]:
         f"{ex['ice scarps - ice-free craters']['night_minus_day']['n_bins']} latitude bins) is the only hint, and "
         f"it rests on {ex['ice scarps - ice-free craters']['night_minus_day']['n_b']} ice-free craters at their "
         "latitudes.",
+        "",
+    ]
+    return out
+
+
+def candidate_season_lines(path: Path) -> list[str]:
+    """Night temperatures of unvetted candidates through the year (season_signature.py --strength)."""
+    r = json.loads(path.read_text())
+    out = [
+        "### Candidates north and south through the year",
+        "",
+        "`scripts/themis_seasons.py` on `data/sites/candidate_sites_midlat.csv` "
+        "(`data/results/themis_seasons_candidates.csv`) and `scripts/season_signature.py --strength` "
+        "(`data/results/season_signature_candidates.json`). The templates use each hemisphere's own "
+        "surroundings and its strong candidates' inertia contrast: "
+        + "; ".join(f"{h} inertia {s['base_ti']:.0f}, {100 * s['fine_fraction']:.1f}% lower"
+                    for h, s in r["surface"].items())
+        + ". Strong candidates, candidate minus the rest of its image, K:",
+        "",
+        "| Hemisphere | Night | Ls | images | measured (68%) | finer surface | ice 5 cm | ice 10 cm | ice 30 cm |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    chi = []
+    for hemi, groups in r["hemispheres"].items():
+        e = groups.get("candidate strong")
+        if not e:
+            continue
+        for g in e["groups"]:
+            t = g["templates"]
+            night = "before dawn" if g["time"] == "dawn" else "after dusk"
+            out.append(f"| {hemi} | {night} | {g['ls'][0]}-{g['ls'][1]} | {g['n']} | {g['median']:+.2f} "
+                       f"({g['interval_68'][0]:+.2f} to {g['interval_68'][1]:+.2f}) | {t['fine']:+.2f} | "
+                       f"{t['ice_0.05']:+.2f} | {t['ice_0.1']:+.2f} | {t['ice_0.3']:+.2f} |")
+        c = e.get("group_chi2", {})
+        if c:
+            ice = [v["chi2"] for k, v in c.items() if k.startswith("ice")]
+            chi.append(f"{hemi}: {e['n_images']} images at {e['n_sites']} sites, median "
+                       f"{e['median_difference']:+.2f} K; finer surface χ² {c['fine']['chi2']:.1f}, ice at 2-30 cm "
+                       f"{min(ice):.1f}-{max(ice):.1f} for {c['fine']['dof']} degrees of freedom (a template whose "
+                       "best scale is zero scores as no contrast at all)")
+    def grp(hemi: str, time: str, ls0: int) -> dict:
+        e = r["hemispheres"].get(hemi, {}).get("candidate strong", {})
+        return next((g for g in e.get("groups", []) if g["time"] == time and g["ls"][0] == ls0),
+                    {"n": 0, "median": float("nan"), "templates": {"ice_0.3": float("nan")}})
+
+    nd, sd = grp("north", "dusk", 180), grp("south", "dawn", 90)
+    out += [
+        "",
+        "Fits with one scale factor each: " + "; ".join(chi) + ".",
+        "",
+        "Candidates are colder than the rest of their image at night in both hemispheres and nearly every group. "
+        "In the north, ice under the candidates alone fits far worse than a finer surface (ice 5-10 cm down would "
+        "make them warmer after dusk in Ls 180-270, where "
+        f"{nd['n']} images show them {abs(nd['median']):.2f} K colder); the finer surface does not "
+        "fit every group either (the dawn group of Ls 180-270 is nearly zero). In the south the images are fewer "
+        "and the difference between templates is smaller, but the shape is decisive where it matters: ice even "
+        f"30 cm under the candidates alone would make them {sd['templates']['ice_0.3']:.1f} K warmer before dawn in "
+        f"southern winter (Ls 90-180), and {sd['n']} images show them {abs(sd['median']):.2f} K colder. "
+        "This is a test of ice under the candidates and not "
+        "under the ground around them: ice under both cancels in the difference.",
         "",
     ]
     return out
