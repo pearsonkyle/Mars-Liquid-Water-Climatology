@@ -318,6 +318,9 @@ def main() -> None:
             fh.write(row["name"] + "\n")
         if k % 20 == 0:
             print(f"{k}/{len(rows)}: {len(out)} measured", flush=True)
+    if not out:
+        raise SystemExit("no site could be measured (no mask, under 3 valid tiles with a THEMIS value on either "
+                         "side, or no THEMIS window)")
     with open(args.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()
