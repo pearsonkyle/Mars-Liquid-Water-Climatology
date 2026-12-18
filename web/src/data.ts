@@ -233,3 +233,38 @@ export async function loadHistory(): Promise<History> {
   return getJson<History>("data/history.json");
 }
 
+
+/** A dated surface: a crater retention age with its 1-sigma error (Ma) and where it comes from. */
+export interface AgeEntry {
+  region: string;
+  landform: string;
+  population: string;
+  fit: number;
+  age_ma: number;
+  err_ma: number;
+  n: number;
+  d_min_m: number;
+  d_max_m: number;
+  source: string;
+}
+
+/** Ages whose central value falls in [t0, t1] (kyr, negative in the past), youngest first, and how many are older. */
+export function agesInWindow(entries: AgeEntry[], t0Kyr: number, t1Kyr: number): { inside: AgeEntry[]; older: number } {
+  const lo = Math.min(t0Kyr, t1Kyr);
+  const hi = Math.max(t0Kyr, t1Kyr);
+  const inside = entries
+    .filter((e) => Number.isFinite(e.age_ma) && -e.age_ma * 1000 >= lo && -e.age_ma * 1000 <= hi)
+    .sort((a, b) => a.age_ma - b.age_ma);
+  const older = entries.filter((e) => -e.age_ma * 1000 < lo).length;
+  return { inside, older };
+}
+
+/** Short label for an age: "Ismenius Lacus LVF, fresh craters: 2.58 ± 0.45 Ma (33 craters)". */
+export function ageLabel(e: AgeEntry): string {
+  const pop = e.population === "all" ? "all craters" : e.population === "fresh" ? "fresh craters" : "fresh and partly degraded craters";
+  return `${e.region} ${e.landform}, ${pop}: ${e.age_ma} ± ${e.err_ma} Ma (${e.n} craters, ${e.d_min_m}–${e.d_max_m} m). ${e.source}`;
+}
+
+export async function loadAges(): Promise<AgeEntry[]> {
+  return (await getJson<{ ages: AgeEntry[] }>("data/ages.json")).ages;
+}

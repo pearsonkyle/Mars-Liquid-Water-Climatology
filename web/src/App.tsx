@@ -6,12 +6,14 @@ import {
   decodeState,
   findCase,
   loadData,
+  loadAges,
   loadHistory,
   loadMaps,
   northIceEdge,
   stateKey,
   type Maps,
   type Threshold,
+  type AgeEntry,
   type Band,
   type Detections,
   type History,
@@ -61,6 +63,7 @@ export function App() {
   const [sky, setSky] = useState<Sky | null>(null);
   const [history, setHistory] = useState<History | null>(null);
   const [maps, setMaps] = useState<Maps | null>(null);
+  const [ages, setAges] = useState<AgeEntry[]>([]);
   const [threshold, setThreshold] = useState<Threshold>(250);
   const [shading, setShading] = useState<Shading>("climate");
   const [position, setPosition] = useState<number | null>(null);
@@ -75,6 +78,8 @@ export function App() {
     // The globe works without the history, so a failure here only hides the timeline.
     loadHistory().then(setHistory).catch(() => setHistory(null));
     loadMaps().then(setMaps).catch(() => setMaps(null));
+    // Dated surfaces are an extra row on the timeline: without them the row is left out.
+    loadAges().then(setAges).catch(() => setAges([]));
     // The stars are decoration: without them the scene is drawn on black.
     loadSky().then(setSky).catch(() => setSky(null));
   }, []);
@@ -197,7 +202,7 @@ export function App() {
           threshold={threshold} maps={maps} />}
         {view === "globe" && !flatLight && <p className="sun" ref={sunLabel}><span className="sun-arrow">→</span> Sun</p>}
         {history && (
-          <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} position={position}
+          <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} ages={ages} position={position}
             playing={playing} speed={speed} onSeek={(p) => { setPlaying(false); setPosition(p); }}
             onTogglePlay={togglePlay} onSpeed={setSpeed} />
         )}

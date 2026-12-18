@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marsclimate"
-version = "0.3.3"
+version = "0.4.0"
 description = "Mars ground ice, surface temperature and freeze-thaw climatology over obliquity cycles"
 readme = "README.md"
 license = { text = "MIT" }
@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.24"]
 [project.optional-dependencies]
 plots = ["matplotlib>=3.7"]
 dem = ["rasterio>=1.3"]
-dev = ["pytest>=7", "ruff>=0.5", "matplotlib>=3.7"]
+dev = ["pytest>=7", "ruff>=0.5", "matplotlib>=3.7", "scipy>=1.10", "pillow>=9"]
 
 [project.urls]
 Source = "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology"

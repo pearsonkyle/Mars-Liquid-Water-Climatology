@@ -173,6 +173,7 @@ function ValidationTab() {
         <li>Dust that changes with season or latitude.</li>
         <li>The 20 Myr blend of model runs against a full re-run at every step.</li>
         <li>Slopes, and surface properties measured at the sites (THEMIS, in progress).</li>
+        <li>Crater ages from our own classifier: the timeline shows only the published ages of Morgan et al. (2025).</li>
       </ul>
     </>
   );
@@ -221,6 +222,7 @@ function ReferencesTab() {
     ["Haberle et al. (2001)", "liquid water potential today; validation", "10.1029/2000JE001360"],
     ["Archinal et al. (2011)", "Mars's pole (IAU WGCCRE 2009); the sky frame", "10.1007/s10569-010-9320-4"],
     ["Allison & McEwen (2000)", "Mars seasons and perihelion at Ls 251°; sky-frame check", "10.1016/S0032-0633(99)00092-6"],
+    ["Morgan et al. (2025)", "crater retention ages on the timeline (Table 1)", "10.3847/PSJ/adf1aa"],
     ["Anderson & Francis (2012)", "XHIP star positions, magnitudes and colours", "10.1134/S1063773712050015"],
   ];
   return (

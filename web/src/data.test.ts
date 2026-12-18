@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  ageLabel,
+  agesInWindow,
   bandCycles,
   bandSummary,
   cycleColor,
@@ -13,6 +15,7 @@ import {
   mapValue,
   nearestObliquity,
   northIceEdge,
+  type AgeEntry,
   type HistoryFrame,
   type IceData,
 } from "./data";
@@ -115,5 +118,25 @@ describe("mapValue", () => {
     expect(mapValue({ max: 100, log: false, unit: "", data: "" }, 255)).toBeCloseTo(100);
     expect(mapValue({ max: 100, log: true, unit: "", data: "" }, 255)).toBeCloseTo(100);
     expect(mapValue({ max: 100, log: true, unit: "", data: "" }, 128)).toBeLessThan(50);
+  });
+});
+
+describe("agesInWindow", () => {
+  const age = (age_ma: number, err_ma = 0.5): AgeEntry => ({
+    region: "Ismenius Lacus", landform: "LVF", population: "fresh", fit: 1, age_ma, err_ma, n: 33,
+    d_min_m: 50, d_max_m: 90, source: "Morgan et al. 2025, PSJ 6:200, Table 1",
+  });
+  it("keeps the ages inside the window, youngest first, and counts the older ones", () => {
+    const { inside, older } = agesInWindow([age(4.6), age(33), age(2.58), age(235)], -20000, 0);
+    expect(inside.map((e) => e.age_ma)).toEqual([2.58, 4.6]);
+    expect(older).toBe(2);
+  });
+  it("includes the window's edges", () => {
+    expect(agesInWindow([age(20), age(0)], -20000, 0).inside).toHaveLength(2);
+  });
+  it("labels an age with its population, count and source", () => {
+    expect(ageLabel(age(2.58, 0.45))).toBe(
+      "Ismenius Lacus LVF, fresh craters: 2.58 ± 0.45 Ma (33 craters, 50–90 m). Morgan et al. 2025, PSJ 6:200, Table 1",
+    );
   });
 });
