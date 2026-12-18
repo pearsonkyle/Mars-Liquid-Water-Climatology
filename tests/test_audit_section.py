@@ -45,3 +45,19 @@ def test_candidate_season_lines(tmp_path: Path) -> None:
     text = "\n".join(au.candidate_season_lines(p))
     assert "| south | before dawn | 90-180 | 48 | -0.56" in text
     assert "3.2 K warmer before dawn" in text and "48 images show them 0.56 K colder" in text
+
+
+def test_candidate_season_lines_per_place(tmp_path: Path) -> None:
+    g = {"time": "dawn", "ls": [90, 180], "n": 48, "n_places": 33, "median": -0.60,
+         "interval_68": [-0.76, -0.38], "templates": {"fine": -0.53, "ice_0.05": 7.1, "ice_0.1": 6.0, "ice_0.3": 3.3}}
+    e = {"n_images": 167, "n_sites": 70, "n_places": 55, "median_difference": -0.54, "groups": [g],
+         "group_chi2": {"fine": {"chi2": 7.5, "dof": 4}, "ice_0.3": {"chi2": 11.3, "dof": 4}}}
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps({"per_place": True, "surface": {"south": {"base_ti": 282, "fine_fraction": 0.034}},
+                             "hemispheres": {"south": {"candidate strong": e}}}))
+    text = "\n".join(au.candidate_season_lines(p))
+    assert "| south | before dawn | 90-180 | 48 (33) | -0.60" in text
+    assert "167 images at 55 places" in text
+    assert "33 places (48 images) show them 0.60 K colder" in text
+    assert "one value per place" in text
+    assert "colder than the rest of their image at night in 1 of 1 groups in the south" in text

@@ -197,25 +197,25 @@ Strong candidates north against south (relative contrast): Mann-Whitney p = 0.53
 
 ### Candidates north and south through the year
 
-`scripts/themis_seasons.py` on `data/sites/candidate_sites_midlat.csv` (`data/results/themis_seasons_candidates.csv`) and `scripts/season_signature.py --strength` (`data/results/season_signature_candidates.json`). The templates use each hemisphere's own surroundings and its strong candidates' inertia contrast: north inertia 207, 5.7% lower; south inertia 282, 3.4% lower. Strong candidates, candidate minus the rest of its image, K:
+`scripts/themis_seasons.py` on `data/sites/candidate_sites_midlat.csv` (`data/results/themis_seasons_candidates.csv`) and `scripts/season_signature.py --strength` (`data/results/season_signature_candidates.json`). The templates use each hemisphere's own surroundings and its strong candidates' inertia contrast: north inertia 207, 5.7% lower; south inertia 282, 3.4% lower. Strong candidates, candidate minus the rest of its image, K (one value per place, the median of its images in 0.1° cells, so a slope imaged many times counts once; `--per-place`):
 
-| Hemisphere | Night | Ls | images | measured (68%) | finer surface | ice 5 cm | ice 10 cm | ice 30 cm |
+| Hemisphere | Night | Ls | images (places) | measured (68%) | finer surface | ice 5 cm | ice 10 cm | ice 30 cm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| north | before dawn | 0-90 | 172 | -1.27 (-1.38 to -1.11) | -1.24 | -2.69 | -0.86 | -0.01 |
-| north | before dawn | 180-270 | 20 | -0.11 (-0.23 to -0.05) | -1.06 | +5.95 | +3.94 | +0.72 |
-| north | before dawn | 270-360 | 100 | -0.88 (-1.00 to -0.67) | -1.14 | -0.74 | +0.68 | +0.60 |
-| north | after dusk | 90-180 | 651 | -0.80 (-0.86 to -0.73) | -1.22 | -1.08 | -0.63 | -0.37 |
-| north | after dusk | 180-270 | 786 | -0.57 (-0.59 to -0.52) | -1.17 | +0.51 | +0.31 | -0.18 |
-| north | after dusk | 270-360 | 66 | -0.67 (-0.77 to -0.57) | -0.92 | +0.12 | +0.49 | +0.48 |
-| south | before dawn | 0-90 | 11 | -0.65 (-1.16 to +0.44) | -0.64 | +6.10 | +4.02 | +1.01 |
-| south | before dawn | 90-180 | 48 | -0.56 (-0.66 to -0.31) | -0.53 | +7.06 | +5.75 | +3.22 |
-| south | after dusk | 0-90 | 16 | -0.16 (-1.55 to +0.22) | -0.38 | +5.29 | +4.56 | +1.21 |
-| south | after dusk | 90-180 | 66 | -0.62 (-1.28 to -0.16) | -0.44 | -1.06 | +1.42 | +1.34 |
-| south | after dusk | 180-270 | 20 | +0.17 (-0.14 to +0.22) | -0.63 | -5.81 | -1.82 | -0.25 |
+| north | before dawn | 0-90 | 172 (120) | -1.24 (-1.35 to -1.05) | -1.24 | -2.73 | -0.89 | -0.01 |
+| north | before dawn | 180-270 | 20 (17) | -0.17 (-0.27 to -0.10) | -1.07 | +5.92 | +3.87 | +0.76 |
+| north | before dawn | 270-360 | 100 (65) | -1.05 (-1.17 to -0.98) | -1.15 | -0.88 | +0.40 | +0.54 |
+| north | after dusk | 90-180 | 651 (339) | -0.80 (-0.86 to -0.67) | -1.22 | -1.14 | -0.64 | -0.37 |
+| north | after dusk | 180-270 | 786 (343) | -0.68 (-0.72 to -0.59) | -1.17 | +0.60 | +0.34 | -0.18 |
+| north | after dusk | 270-360 | 66 (52) | -0.66 (-0.76 to -0.54) | -0.92 | +0.18 | +0.50 | +0.49 |
+| south | before dawn | 0-90 | 11 (9) | -0.65 (-1.16 to +0.14) | -0.65 | +5.86 | +3.79 | +0.83 |
+| south | before dawn | 90-180 | 48 (33) | -0.60 (-0.76 to -0.38) | -0.53 | +7.12 | +5.99 | +3.26 |
+| south | after dusk | 0-90 | 16 (11) | +0.22 (-0.37 to +1.24) | -0.38 | +5.54 | +5.15 | +1.69 |
+| south | after dusk | 90-180 | 66 (31) | +0.01 (-0.40 to +0.16) | -0.39 | +1.39 | +3.11 | +2.02 |
+| south | after dusk | 180-270 | 20 (17) | +0.14 (-0.28 to +0.22) | -0.63 | -5.88 | -1.88 | -0.24 |
 
-Fits with one scale factor each: north: 1795 images at 501 sites, median -0.68 K; finer surface χ² 60.3, ice at 2-30 cm 464.9-569.3 for 5 degrees of freedom (a template whose best scale is zero scores as no contrast at all); south: 167 images at 70 sites, median -0.48 K; finer surface χ² 10.2, ice at 2-30 cm 13.1-13.1 for 4 degrees of freedom (a template whose best scale is zero scores as no contrast at all).
+Fits with one scale factor each: north: 1795 images at 428 places, median -0.77 K; finer surface χ² 60.8, ice at 2-30 cm 390.7-392.5 for 5 degrees of freedom (a template whose best scale is zero scores as no contrast at all); south: 167 images at 55 places, median -0.54 K; finer surface χ² 7.5, ice at 2-30 cm 11.3-11.3 for 4 degrees of freedom (a template whose best scale is zero scores as no contrast at all).
 
-Candidates are colder than the rest of their image at night in both hemispheres and nearly every group. In the north, ice under the candidates alone fits far worse than a finer surface (ice 5-10 cm down would make them warmer after dusk in Ls 180-270, where 786 images show them 0.57 K colder); the finer surface does not fit every group either (the dawn group of Ls 180-270 is nearly zero). In the south the images are fewer and the difference between templates is smaller, but the shape is decisive where it matters: ice even 30 cm under the candidates alone would make them 3.2 K warmer before dawn in southern winter (Ls 90-180), and 48 images show them 0.56 K colder. This is a test of ice under the candidates and not under the ground around them: ice under both cancels in the difference.
+Candidates are colder than the rest of their image at night in 6 of 6 groups in the north, 1 of 5 groups in the south (a group's 68% interval wholly below zero). In the north, ice under the candidates alone fits far worse than a finer surface (ice 5-10 cm down would make them warmer after dusk in Ls 180-270, where 343 places (786 images) show them 0.68 K colder); the finer surface does not fit every group either (the dawn group of Ls 180-270 is nearly zero). In the south the images are fewer and the difference between templates is smaller, but the shape is decisive where it matters: ice even 30 cm under the candidates alone would make them 3.3 K warmer before dawn in southern winter (Ls 90-180), and 33 places (48 images) show them 0.60 K colder. This is a test of ice under the candidates and not under the ground around them: ice under both cancels in the difference.
 
 ### Control sites: published inertia and known ice
 

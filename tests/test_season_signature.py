@@ -72,3 +72,21 @@ def test_hemisphere_surface_per_hemisphere() -> None:
     assert ss.hemisphere_surface(terr, -1, st) == (pytest.approx(300.0), pytest.approx(0.03))
     with pytest.raises(SystemExit):
         ss.hemisphere_surface(terr, -1, {"S1": "weak"})
+
+
+def test_place_index_joins_repeat_images_of_one_place() -> None:
+    lat = np.array([-29.80, -29.81, -29.79, -42.0, 40.0])
+    lon = np.array([100.00, 100.01, 99.99, 10.0, 10.0])
+    places = ss.place_index(lat, lon)
+    assert sorted(len(p) for p in places) == [1, 1, 3]
+    with pytest.raises(ValueError):
+        ss.place_index(np.array([95.0]), np.array([0.0]))
+
+
+def test_place_medians_counts_each_place_once() -> None:
+    # sixteen images of one slope at -31 % should weigh as one place against four other places at -2 %
+    values = np.array([-31.0] * 16 + [-2.0] * 4)
+    places = [list(range(16))] + [[16 + k] for k in range(4)]
+    m = ss.place_medians(values, places)
+    assert m.tolist() == [-31.0, -2.0, -2.0, -2.0, -2.0]
+    assert float(np.median(m)) == -2.0 and float(np.median(values)) == -31.0
