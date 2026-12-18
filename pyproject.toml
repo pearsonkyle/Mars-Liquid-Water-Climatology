@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marsclimate"
-version = "0.3.3"
+version = "0.3.4"
 description = "Mars ground ice, surface temperature and freeze-thaw climatology over obliquity cycles"
 readme = "README.md"
 license = { text = "MIT" }

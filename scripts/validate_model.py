@@ -117,12 +117,101 @@ def surface_melting_section(path: Path) -> str:
     return "\n".join(lines)
 
 
+def ice_boundary_section(path: Path) -> str:
+    """Markdown for the ice-stability limit against published models (scripts/compare_ice_boundary.py)."""
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    lim = lambda v: "-" if v is None else ("global" if v == 0 else f"{abs(v):.0f}°")  # noqa: E731
+    lines = [
+        "",
+        "## Ground-ice limit by obliquity against published models",
+        "",
+        "The equatorward edge of stable ground ice, from the grid, beside Chamberlain & Boynton (2007, JGR 112,",
+        "E06009, Table 2; zero eccentricity) and the water column each assumes. The C&B rows are transcribed from",
+        "their table. Model limits are given for perihelion at Ls 251 (today) and Ls 71.",
+        "",
+        "| Tilt | Model N / S (Ls 251) | Model N / S (Ls 71) | C&B 2007 N / S | Water, model / C&B (pr-µm) |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for r in data["rows"]:
+        a, b, c = r["model"]["ls251"], r["model"]["ls71"], r["cb2007"]
+        lines.append(f"| {r['obliquity']:.1f}° | {lim(a['north_limit'])} / {lim(a['south_limit'])} | "
+                     f"{lim(b['north_limit'])} / {lim(b['south_limit'])} | {lim(c['north_limit'])} / "
+                     f"{lim(c['south_limit'])} | {r['model_water_pr_um']:g} / {c['water_pr_um']:g} |")
+    lines += [
+        "",
+        "**Reading it.** From 15° to 35° tilt the model's limit is within 1-12° of C&B in the south and 0-23°",
+        "poleward of it in the north, partly because C&B's atmosphere is wetter at 25-30°. Today the model",
+        "puts the limit at 54°N / 49°S; C&B give 47°N / 46°S and the GCM-coupled model of Aharonson et al. (2026,",
+        "Icarus 444, 116772) about 58° in both hemispheres, so the model sits inside the published spread. At 40°",
+        "and 45° the model makes ice stable everywhere, because its assumed water column (300 and 600 pr-µm) is",
+        "three to six times C&B's (110 and 94); C&B find limits near 17-27° and Aharonson et al. find stable ice",
+        "over at most a third of the low latitudes at 45°. Model ice tables at tilts of 40° and above are therefore",
+        "too shallow at low latitudes; at the brain terrain latitudes (30-49°) ice is stable in all three models.",
+        "",
+        "**Not validated.** Aharonson et al. (2026) Fig. 3 (zonal-mean ice table at 15, 25.19, 35 and 45°) was not",
+        "digitized; only the limits stated in their text are used. C&B depths are given at 60.5° and 70.5°, outside",
+        "the brain terrain bands, so ice-table depths inside the bands are not compared with any published model.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def freezing_depth_section(path: Path) -> str:
+    """Markdown for how deep freeze-thaw reaches (scripts/freezing_depth.py)."""
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    lines = [
+        "",
+        "## How deep the ground freezes and thaws",
+        "",
+        f"`scripts/freezing_depth.py` runs the model to {data['bottom_m']:.0f} m ({data['years']} years, ice-cemented",
+        f"ground below {data['ice_depth_m']:g} m) at the brain terrain latitudes. The annual skin depth is",
+        f"{data['annual_skin_depth_ice_m']} m in ice-cemented ground and {data['annual_skin_depth_dry_m']} m in dry",
+        "regolith. Check: between 6 and 12 m the model's annual wave decays as exp(-z/d) of a uniform half-space",
+        "(Carslaw & Jaeger 1959) to within 10% (`tests/test_freezing_depth.py`).",
+        "",
+        "| Case | Lat | Mean surface (K) | 273 K reaches (m) | 250 K reaches (m) | Max at 9 m (K) | Max at 15 m (K) | Swing at 9 / 15 m (K) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in data["rows"]:
+        ns = "N" if r["lat"] >= 0 else "S"
+        lines.append(f"| {r['case']} | {abs(r['lat']):.0f}°{ns} | {r['surface_mean_K']:.1f} | {r['depth_273_m']:.3f} | "
+                     f"{r['depth_250_m']:.3f} | {r['tmax_9m_K']:.1f} | {r['tmax_15m_K']:.1f} | "
+                     f"{r['swing_9m_K']:.1f} / {r['swing_15m_K']:.1f} |")
+    t9 = [r["tmax_9m_K"] for r in data["rows"]]
+    by_lat: dict[float, list[float]] = {}
+    for r in data["rows"]:
+        by_lat.setdefault(r["lat"], []).append(r["tmax_9m_K"])
+    shift = max(max(v) - min(v) for v in by_lat.values())
+    d273 = max(r["depth_273_m"] for r in data["rows"])
+    d250 = max(r["depth_250_m"] for r in data["rows"])
+    lines += [
+        "",
+        f"**Reading it.** 273 K never gets deeper than {100 * d273:.1f} cm and 250 K never deeper than",
+        f"{100 * d250:.1f} cm, in any case. At 9-15 m the ground stays at {min(t9):.0f}-{max(t9):.0f} K with an annual",
+        "swing under 2.5 K, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature",
+        f"(by at most {shift:.0f} K at one latitude across these cases). Freezing and thawing at 9-15 m would need a mean",
+        f"surface temperature {273 - max(t9):.0f}-{273 - min(t9):.0f} K warmer than any orbital state here gives.",
+        "",
+        "**Not validated.** Geothermal heat flow and latent heat at the freezing front are not in the model; a",
+        "heat flow of 20-30 mW/m² (Parro et al. 2017) warms 15 m by well under 1 K, so neither changes the result.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     with np.load(root / "data" / "results" / "freeze_thaw_grid.npz") as d:
         rows = run_benchmarks({k: d[k] for k in d.files})
     melting = surface_melting_section(root / "data" / "results" / "surface_melting_rm2005.json")
-    (root / "docs" / "VALIDATION.md").write_text(INTRO + to_markdown(rows) + OUTRO + melting)
+    results = root / "data" / "results"
+    extra = ice_boundary_section(results / "ice_boundary_literature.json")
+    extra += freezing_depth_section(results / "freezing_depth.json")
+    (root / "docs" / "VALIDATION.md").write_text(INTRO + to_markdown(rows) + OUTRO + melting + extra)
     # the same rows for the website's Methods page
     web = root / "web" / "public" / "data" / "validation.json"
     web.parent.mkdir(parents=True, exist_ok=True)
