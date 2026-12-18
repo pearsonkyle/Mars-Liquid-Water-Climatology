@@ -1,0 +1,198 @@
+name,kind,status,lat,lon,albedo,tes_ti_night,tes_ti_day,themis_ti
+Viking 1,landing site,published,22.7,311.8,0.2129,303,270,467.3
+Viking 2,landing site,published,48.27,134,0.2364,256,245,299.9
+Pathfinder,landing site,published,19.13,326.8,0.1793,368,376,326.5
+Spirit,landing site,published,-14.57,175.5,0.2231,326,186,276.2
+Opportunity,landing site,published,-1.95,354.5,0.1283,158,109,226
+Curiosity,landing site,published,-4.59,137.4,0.2313,351,393,532.1
+InSight,landing site,published,4.5,135.6,0.2405,221,196,174.6
+Phoenix,known shallow ice,published,68.22,234.2,0.2038,138,257,nan
+North polar layered deposits,polar ice,published,79,320,0.2496,947,2099,nan
+North polar residual cap,polar ice,published,86.5,0,0.3159,3895,3555,nan
+South Scarp Site 1,ice scarp,icy,-56.6,114,0.1762,220,99,nan
+South Scarp Site 2,ice scarp,icy,-55.1,109.4,0.1976,186,178,nan
+South Scarp Site 3,ice scarp,icy,-58.1,93.7,0.2119,154,110,nan
+South Scarp Site 4,ice scarp,icy,-55.1,108.9,0.2089,210,195,nan
+South Scarp Site 5,ice scarp,icy,-57.2,89.8,0.1742,179,132,169.9
+South Scarp Site 6,ice scarp,icy,-56.9,96.3,0.2089,166,97,nan
+South Scarp Site 7,ice scarp,icy,-57.5,91.9,0.1824,185,107,419
+South Scarp Site 8,ice scarp,icy,-60.7,83.6,0.2089,142,70,nan
+South Scarp Site 9,ice scarp,icy,-57,104.6,0.2078,172,153,554.7
+South Scarp Site 10,ice scarp,icy,-55.1,136.9,0.1507,195,195,nan
+South Scarp Site 11,ice scarp,icy,-50.8,97.3,0.2129,190,130,nan
+South Scarp Site 12,ice scarp,icy,-54.9,137.1,0.1518,205,196,294.5
+South Scarp Site 13,ice scarp,icy,-56.2,103.1,0.1885,149,125,nan
+South Scarp Site 14,ice scarp,icy,-57,47.2,0.2068,207,281,489.1
+South Scarp Site 15,ice scarp,icy,-56.6,50.6,0.1905,170,178,308.3
+South Scarp Site 16,ice scarp,icy,-54.7,137.3,0.1477,197,216,300.7
+South Candidate 17,ice scarp,possible,-55.3,60.8,0.2201,185,178,nan
+South Candidate 18,ice scarp,possible,-58.8,80.6,0.1854,166,136,nan
+South Scarp Site 19,ice scarp,icy,-60.8,92.1,0.2007,163,97,nan
+South Scarp Site 20,ice scarp,icy,-59.9,91.8,0.1966,126,103,243.1
+South Scarp Site 21,ice scarp,icy,-58,93.4,0.2191,209,100,nan
+South Scarp Site 22,ice scarp,icy,-50.1,106.6,0.215,161,174,333.2
+South Scarp Site 23,ice scarp,icy,-54.4,105.8,0.1854,162,224,nan
+South Candidate 24,ice scarp,possible,-56.7,51.3,0.2068,161,156,nan
+North Scarp Site 1,ice scarp,icy,54.1,212.1,0.2038,184,251,193.9
+North Scarp Site 2,ice scarp,icy,54.8,214.5,0.2201,162,77,126.9
+North Scarp Site 3,ice scarp,icy,53.7,212.8,0.2272,193,206,166.2
+North Scarp Site 4,ice scarp,icy,57,95.7,0.1467,338,290,139.5
+North Scarp Site 5,ice scarp,icy,55.3,253.6,0.2252,162,166,nan
+North Scarp Site 6,ice scarp,icy,56.9,216.9,0.2007,191,207,nan
+North Scarp Site 7,ice scarp,icy,56.7,195.8,0.1803,244,227,nan
+North Scarp Site 8,ice scarp,icy,58.6,244.5,0.2252,158,208,nan
+North Candidate Scarp 9,ice scarp,possible,55.2,212.8,0.2395,143,143,88.82
+North Candidate Scarp 10,ice scarp,possible,55.5,213.7,0.2303,139,231,107.1
+Site N1,new crater,no,-50.59,306,0.1558,375,391,291.7
+Site N2,new crater,no,-50.16,70.09,0.1864,140,73,nan
+Site N3,new crater,no,40.37,136.6,0.269,181,201,166.3
+Site N4,new crater,no,37.48,222.3,0.2751,66,28,487.9
+Site N5,new crater,no,38.94,123.7,0.2558,168,138,132.1
+Site N7,new crater,no,39.57,190.1,0.2476,112,72,100.4
+Site N9,new crater,no,38.43,293.8,0.2395,186,168,nan
+Site N11,new crater,no,36.92,148.3,0.2578,97,94,nan
+Site N12,new crater,no,35.52,36.35,0.2772,82,54,nan
+Site N13,new crater,no,39.3,293.8,0.2507,175,150,nan
+Site N14,new crater,no,38.65,280.2,0.2802,38,41,83.25
+Site N15,new crater,no,40.34,185.5,0.2425,184,174,93.42
+Site N16,new crater,no,54.77,196.8,0.1803,237,249,nan
+Site N17,new crater,no,46.61,133.7,0.2435,244,243,111.2
+Site N18,new crater,no,36.01,282,0.2843,38,40,430.8
+Site N20,new crater,no,49.35,189.7,0.2109,234,176,197.1
+Site N21,new crater,no,40.42,77.6,0.2058,266,276,281.8
+Site N22,new crater,no,35.32,201.4,0.2395,72,66,184.6
+Site N23,new crater,no,-74.51,157.9,0.1875,94,224,nan
+Site N24,new crater,no,40.9,222.7,0.2639,46,38,391.3
+Site N25,new crater,no,38.68,210.4,0.2445,46,47,80.25
+Site N26,new crater,no,45.02,203.2,0.2496,167,184,148.3
+Site N27,new crater,no,46.8,149.5,0.2456,192,179,164.4
+Site N28,new crater,no,50.93,221.9,0.2568,162,167,94.61
+Site N29,new crater,no,39.12,21.38,0.2313,210,166,nan
+Site N30,new crater,no,50.36,232.9,0.2405,155,206,nan
+Site N31,new crater,no,37.24,36.01,0.27,118,131,237.8
+Site N32,new crater,no,42.06,205.2,0.2476,149,126,nan
+Site N33,new crater,no,41.4,206.8,0.2456,147,157,nan
+Site N34,new crater,no,44.34,172.3,0.2476,240,244,355.4
+Site N35,new crater,no,44.75,232.1,0.269,139,187,150.1
+Site N36,new crater,no,55.57,240.5,0.2395,155,195,nan
+Site N37,new crater,no,43.13,204.8,0.2466,166,171,nan
+Site N38,new crater,no,54.36,228.5,0.2456,165,193,nan
+Site N40,new crater,no,42.46,151,0.27,119,114,nan
+Site N41,new crater,no,-55.87,264.8,0.1507,292,244,707.2
+Site N42,new crater,no,49.91,270.2,0.2395,157,194,nan
+Site N43,new crater,no,35.27,191.2,0.2425,72,54,60.32
+Site N44,new crater,no,37.39,100,0.2456,212,233,125.5
+Site N45,new crater,no,43.05,164.8,0.2609,118,112,148.8
+Site N46,new crater,no,37.17,104.5,0.2435,215,197,243.3
+Site N47,new crater,no,43.94,173.8,0.2374,218,219,219.8
+Site N48,new crater,no,37.41,56.26,0.217,208,136,251.7
+Site N49,new crater,no,39.86,34.53,0.2507,149,173,255.6
+Site N50,new crater,no,57.29,255.1,0.2191,157,198,nan
+Site N52,new crater,no,44.79,147.1,0.2639,147,153,nan
+Site N53,new crater,no,39.65,153.3,0.2619,149,160,131.6
+Site N54,new crater,no,49.56,181.6,0.1925,256,244,nan
+Site N55,new crater,no,46.93,222.3,0.2578,114,120,250.6
+Site N56,new crater,no,45.06,240.6,0.2904,155,184,nan
+Site N57,new crater,no,35.87,230.9,0.2833,53,40,108.6
+Site N58,new crater,no,-37.98,114.3,0.2201,186,172,247.1
+Site N59,new crater,no,35.38,152.1,0.2425,174,139,362.6
+Site N60,new crater,no,39.69,164.5,0.2741,139,136,nan
+Site N61,new crater,no,39.14,281,0.2823,42,45,270.4
+Site N62,new crater,no,50.61,206.4,0.2537,176,206,127.7
+Site N63,new crater,no,36,149.6,0.2547,112,82,188.3
+Site N64,new crater,no,41.3,199.6,0.2354,214,215,182.6
+Site N65,new crater,no,35.59,42.51,0.2843,49,60,61.49
+Site N66,new crater,no,43.27,183.1,0.2333,195,190,nan
+Site N67,new crater,no,39.99,200.8,0.2435,168,162,147.6
+Site N68,new crater,no,38.05,48.28,0.2813,78,71,72.26
+Site N69,new crater,no,35.16,228.7,0.2823,61,40,61.22
+Site N70,new crater,no,35.74,247.1,0.2965,72,79,223.3
+Site N71,new crater,no,37.88,284.7,0.2925,42,56,70.3
+Site N73,new crater,no,37.62,188.4,0.2456,105,86,558.4
+Site N74,new crater,no,36.25,71.38,0.2639,176,166,56.78
+Site N75,new crater,no,-51.88,195,0.1436,329,331,nan
+Site N76,new crater,no,38.02,164,0.2558,113,57,105
+Site N77,new crater,no,-35.12,235.7,0.1773,209,179,219.7
+Site N78,new crater,no,-45.43,88.02,0.1599,261,160,346.9
+Site N79,new crater,no,-49.88,99.96,0.1915,190,179,nan
+Site N80,new crater,no,-48.07,58.25,0.1813,275,123,nan
+Site N81,new crater,no,42.79,238.1,0.2833,99,110,85.37
+Site N82,new crater,no,44.46,257.5,0.2762,102,162,nan
+Site N83,new crater,no,36.92,230.7,0.2762,64,60,196.7
+Site N84,new crater,no,-73.45,264.1,0.1966,41,211,nan
+Site N85,new crater,no,41.02,126.3,0.2517,250,301,nan
+Site N86,new crater,no,37.83,97.11,0.2333,242,219,168.1
+Site N87,new crater,no,46.83,112.4,0.1681,252,233,nan
+Site N88,new crater,no,43,215.3,0.2058,117,118,1162
+Site N89,new crater,no,35.74,85.86,0.2486,177,178,99.9
+Site P2,new crater,possible,47.72,225.1,0.2568,108,150,112.9
+Site P3,new crater,possible,40.12,157.9,0.2507,198,176,163.2
+Site P4,new crater,possible,53.58,228.3,0.2527,139,166,nan
+Site P7,new crater,possible,57.24,358,0.2191,322,271,nan
+Site P9,new crater,possible,75.42,57.24,0.2384,282,534,nan
+Site P10,new crater,possible,54.89,254.6,0.2242,138,150,nan
+Site P11,new crater,possible,63.82,26.07,0.2231,257,224,nan
+Site P12,new crater,possible,-42.58,226.8,0.1742,184,138,270.8
+Site P13,new crater,possible,-52.09,109.2,0.1824,191,223,270.3
+Site P14,new crater,possible,-72.64,109.6,0.1987,109,176,nan
+Site P16,new crater,possible,45.99,209.7,0.2466,137,151,nan
+Site P17,new crater,possible,60.82,241.1,0.2282,210,260,nan
+Site P18,new crater,possible,-61.59,171.6,0.162,194,209,nan
+Site P19,new crater,possible,46.94,225.6,0.2588,111,121,105.6
+Site P20,new crater,possible,71.15,94.14,0.2272,326,389,nan
+Site P21,new crater,possible,-41.26,287.7,0.1477,211,168,339.9
+Site P22,new crater,possible,40.32,221.2,0.2711,66,58,106.7
+Site P23,new crater,possible,39.38,149.4,0.2711,120,99,nan
+Site P24,new crater,possible,43.78,203.3,0.2425,193,187,159
+Site P25,new crater,possible,37.34,182.2,0.1436,222,166,nan
+Site P26,new crater,possible,42.77,204.3,0.2466,179,176,nan
+Site P27,new crater,possible,48.29,221.9,0.2609,117,137,nan
+Site P28,new crater,possible,-81.49,41.35,0.2017,140,328,nan
+Site 1,new crater,icy,46.35,176.9,0.2405,242,224,nan
+Site 2,new crater,icy,43.3,164.2,0.2731,189,138,nan
+Site 3,new crater,icy,55.58,150.6,0.1558,263,249,nan
+Site 4,new crater,icy,45.07,164.7,0.2609,175,162,108.3
+Site 5,new crater,icy,46.18,188.5,0.2476,203,203,197.6
+Site 6,new crater,icy,50.67,278.4,0.218,239,211,231.5
+Site 7,new crater,icy,44.22,164.2,0.267,186,143,nan
+Site 8,new crater,icy,44.35,152.9,0.266,171,157,nan
+Site 9,new crater,icy,63.92,44.88,0.1956,240,328,nan
+Site 10,new crater,icy,53.27,46.26,0.214,188,202,nan
+Site 11,new crater,icy,50.51,265.2,0.2313,120,158,154.6
+Site 12,new crater,icy,64.29,231.5,0.216,162,264,nan
+Site 13,new crater,icy,60.99,238.7,0.2231,177,227,nan
+Site 14,new crater,icy,43.9,204.3,0.2435,199,201,nan
+Site 15,new crater,icy,50.78,208.8,0.2507,179,179,nan
+Site 16,new crater,icy,50.37,219.7,0.2466,159,174,278.5
+Site 17,new crater,icy,52.01,214.7,0.2578,140,177,107.5
+Site 18,new crater,icy,39.11,190.2,0.2476,121,121,121.1
+Site 19,new crater,icy,-71.51,191.5,0.2027,75,232,nan
+Site 20,new crater,icy,-73.69,250.6,0.1824,116,310,nan
+Site 21,new crater,icy,68.54,358.5,0.2364,222,311,nan
+Site 22,new crater,icy,65.06,220.5,0.2099,143,261,nan
+Site 23,new crater,icy,57.33,234.2,0.2282,165,236,233.4
+Site 24,new crater,icy,69.47,80.44,0.2027,190,383,nan
+Site 25,new crater,icy,74.64,49.56,0.2252,233,474,nan
+Site 26,new crater,icy,55.62,241.2,0.2395,137,205,nan
+Site 27,new crater,icy,63.68,251.4,0.2048,187,234,nan
+Site 28,new crater,icy,-62.54,76,0.1701,150,196,nan
+Site 29,new crater,icy,-57.36,125.2,0.1548,199,198,nan
+Site 30,new crater,icy,-65,329.8,0.1854,158,208,nan
+Site 31,new crater,icy,42.58,189,0.2405,211,192,154.5
+Site 32,new crater,icy,45.85,147.2,0.2558,186,165,nan
+Site 33,new crater,icy,58.97,58.58,0.1854,241,230,nan
+Site 34,new crater,icy,64.38,77.59,0.1304,265,268,nan
+Site 35,new crater,icy,63.95,282.4,0.1854,203,335,nan
+Site 36,new crater,icy,69.35,142.2,0.2201,306,320,nan
+Site 37,new crater,icy,41.46,48.76,0.2568,193,76,nan
+Site 38,new crater,icy,41.91,36.42,0.2293,185,185,168.2
+Site 39,new crater,icy,-58.54,207.2,0.1528,259,279,273.9
+Site 40,new crater,icy,-51.29,101.1,0.2048,145,184,302.4
+Site 41,new crater,icy,-67.14,15.35,0.1691,220,237,nan
+Site 42,new crater,icy,-68.31,156.6,0.2221,107,218,nan
+Site 43,new crater,icy,-71.74,156.6,0.2109,71,247,nan
+Site 44,new crater,icy,-46.21,208.6,0.1752,287,223,298.1
+Site 45,new crater,icy,52.95,50.87,0.2058,229,215,nan
+Site 46,new crater,icy,46.62,171.9,0.2507,225,261,367.2
+Site 47,new crater,icy,39.56,202.4,0.2374,177,148,153.7
+Site 48,new crater,icy,47.43,112,0.1671,285,238,nan

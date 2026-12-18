@@ -99,41 +99,110 @@ def model_templates(lats: np.ndarray, base_ti: float, fine_fraction: float, ice_
     return {"value": value, "names": names[1:]}
 
 
+VETTED_GROUPS = ("yes", "maybe", "no")
+CANDIDATE_GROUPS = ("candidate strong", "candidate weak", "candidate faint")
+
+
+LOCATION_DEG = 0.1  # about 6 km: repeat images of one place fall in one cell
+
+
+def place_index(lat: np.ndarray, lon: np.ndarray, cell: float = LOCATION_DEG) -> list[list[int]]:
+    """Indices of the rows grouped by place (``cell``-degree cells), so a slope imaged many times counts once."""
+    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    if np.any(np.abs(lat) > 90):
+        raise ValueError("latitude out of range")
+    cells: dict[tuple[int, int], list[int]] = {}
+    for k, (a, o) in enumerate(zip(lat, lon % 360, strict=True)):
+        cells.setdefault((round(a / cell), round(o / cell)), []).append(k)
+    return list(cells.values())
+
+
+def place_medians(values: np.ndarray, places: list[list[int]]) -> np.ndarray:
+    """One value per place: the median of its rows."""
+    values = np.asarray(values, float)
+    return np.array([float(np.median(values[p])) for p in places])
+
+
+def group_of(row: dict, strength: dict[str, str] | None) -> str:
+    """The group a measurement belongs to: its vetting, or for candidates "candidate <strength>"."""
+    if strength is None:
+        return row["vetting"]
+    return f"candidate {strength.get(row['name'], 'unknown')}"
+
+
+def hemisphere_surface(terr: list[dict], sign: int, strength: dict[str, str] | None) -> tuple[float, float]:
+    """Surroundings' inertia and the relative inertia contrast that set the templates.
+
+    Vetted images: confirmed images of both hemispheres (the published setting). Candidates: the median
+    surroundings of that hemisphere's candidates and the contrast of its strong candidates, since the south's
+    ground is more inert than the north's."""
+    if strength is None:
+        use = [r for r in terr if r["vetting"] == "yes"]
+        con = use
+    else:
+        use = [r for r in terr if sign * float(r["lat"]) > 0 and float(r["ti_other"]) > 0]
+        con = [r for r in use if strength.get(r["name"]) == "strong"]
+    if not use or not con:
+        raise SystemExit("no inertia contrasts to set the templates (see --terrain)")
+    base = float(np.median([float(r["ti_other"]) for r in use]))
+    fine = float(-np.median([float(r["difference"]) / float(r["ti_other"]) for r in con]))
+    return base, fine
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seasons", type=Path, default=Path("data/results/themis_seasons.csv"))
     ap.add_argument("--terrain", type=Path, default=Path("data/results/terrain_ti_inside_outside.csv"))
     ap.add_argument("--out", type=Path, default=Path("data/results/season_signature.json"))
     ap.add_argument("--min-px", type=int, default=20, help="fewest THEMIS pixels on brain terrain per image")
+    ap.add_argument("--strength", type=Path, default=None,
+                    help="candidate_sites.csv: group unvetted candidates by strength, templates per hemisphere "
+                         "(with --terrain data/results/terrain_ti_candidates.csv)")
+    ap.add_argument("--per-place", action="store_true",
+                    help="one value per place (0.1 deg cells; median of its images) before medians and fits")
     args = ap.parse_args()
+    strength = None
+    if args.strength is not None:
+        with open(args.strength, newline="") as fh:
+            strength = {r["name"]: r["strength"] for r in csv.DictReader(fh)}
     with open(args.seasons, newline="") as fh:
         rows = [r for r in csv.DictReader(fh) if int(r["px_brain"]) >= args.min_px]
     with open(args.terrain, newline="") as fh:
         terr = list(csv.DictReader(fh))
-    base_ti = float(np.median([float(r["ti_other"]) for r in terr if r["vetting"] == "yes"]))
-    fine = float(-np.median([float(r["difference"]) / float(r["ti_other"]) for r in terr if r["vetting"] == "yes"]))
+    # with --strength the templates are set per hemisphere ("surface"), so there is no single value
+    base_ti, fine = hemisphere_surface(terr, 1, None) if strength is None else (None, None)
     out: dict = {"base_ti": base_ti, "fine_fraction": fine, "ice_ti": 2000.0, "min_px": args.min_px,
-                 "hemispheres": {}}
+                 "per_place": args.per_place,
+                 "hemispheres": {}, "surface": {}}
     for hemi, sign in (("north", 1), ("south", -1)):
         hr = [r for r in rows if sign * float(r["lat"]) > 0]
         if len(hr) < 20:
             continue
+        if strength is not None:
+            base_ti, fine = hemisphere_surface(terr, sign, strength)
+        out["surface"][hemi] = {"base_ti": base_ti, "fine_fraction": fine}
         la = np.array([abs(float(r["lat"])) for r in hr])
         lats = sign * np.arange(np.floor(la.min()), np.ceil(la.max()) + 2.5, 2.5)
         lats = np.sort(lats)
         tm = model_templates(lats, base_ti, fine, ICE_DEPTHS)
         pred = [tm["value"](float(r["lat"]), float(r["ls"]), float(r["local_time"])) for r in hr]
         res: dict = {}
-        for v in ("yes", "maybe", "no"):
-            idx = [k for k, r in enumerate(hr) if r["vetting"] == v]
+        for v in VETTED_GROUPS if strength is None else CANDIDATE_GROUPS:
+            idx = [k for k, r in enumerate(hr) if group_of(r, strength) == v]
             if len(idx) < 20:
                 continue
             meas = np.array([float(hr[k]["difference"]) for k in idx])
+            lat_i = np.array([float(hr[k]["lat"]) for k in idx])
+            lon_i = np.array([float(hr[k]["lon"]) for k in idx])
+            # with --per-place every fit and median runs over places, each the median of its images
+            pl = place_index(lat_i, lon_i) if args.per_place else [[j] for j in range(len(idx))]
+            meas_fit = place_medians(meas, pl)
             entry = {"n_images": len(idx), "n_sites": len({hr[k]["name"] for k in idx}),
-                     "median_difference": float(np.median(meas)), "templates": {}}
+                     "n_places": len(place_index(lat_i, lon_i)),
+                     "median_difference": float(np.median(meas_fit)), "templates": {}}
             for name in tm["names"]:
-                t = np.array([pred[k][name] for k in idx])
-                entry["templates"][name] = {**fit_template(meas, t), "template_median": float(np.median(t))}
+                t = place_medians(np.array([pred[k][name] for k in idx]), pl)
+                entry["templates"][name] = {**fit_template(meas_fit, t), "template_median": float(np.median(t))}
             groups: dict = {}
             for k in idx:
                 groups.setdefault(group_key(float(hr[k]["ls"]), float(hr[k]["local_time"])), []).append(k)
@@ -143,15 +212,22 @@ def main() -> None:
                 g = groups[key]
                 if len(g) < 10:
                     continue
-                m = np.array([float(hr[k]["difference"]) for k in g])
+                gpl = (place_index(np.array([float(hr[k]["lat"]) for k in g]),
+                                   np.array([float(hr[k]["lon"]) for k in g]))
+                       if args.per_place else [[j] for j in range(len(g))])
+                if len(gpl) < 5:
+                    continue
+                m = place_medians(np.array([float(hr[k]["difference"]) for k in g]), gpl)
                 boot = np.median(m[rng.integers(0, m.size, (2000, m.size))], axis=1)
                 lo, hi = np.percentile(boot, [16, 84])
                 gm.append(float(np.median(m)))
                 ge.append(max((hi - lo) / 2, 0.02))
-                tmed = {n: float(np.median([pred[k][n] for k in g])) for n in tm["names"]}
+                tmed = {n: float(np.median(place_medians(np.array([pred[k][n] for k in g]), gpl)))
+                        for n in tm["names"]}
                 for n in tm["names"]:
                     gt[n].append(tmed[n])
-                glist.append({"time": key[0], "ls": [key[1], key[1] + 90], "n": len(g), "median": gm[-1],
+                glist.append({"time": key[0], "ls": [key[1], key[1] + 90], "n": len(g), "n_places": len(gpl),
+                              "median": gm[-1],
                               "interval_68": [float(lo), float(hi)], "templates": tmed})
             entry["groups"] = glist
             if len(gm) >= 3:
