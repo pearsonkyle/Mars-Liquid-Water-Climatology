@@ -101,3 +101,76 @@ result here.
 could not be read from this environment. The comparison above uses the run definitions and the criterion
 from the paper's text, and the signs it reports (today's surface passes 273 K widely; perihelion in northern
 summer moves the region north), which `tests/test_compare_surface_melting.py` checks.
+
+## Ground-ice limit by obliquity against published models
+
+The equatorward edge of stable ground ice, from the grid, beside Chamberlain & Boynton (2007, JGR 112,
+E06009, Table 2; zero eccentricity) and the water column each assumes. The C&B rows are transcribed from
+their table. Model limits are given for perihelion at Ls 251 (today) and Ls 71.
+
+| Tilt | Model N / S (Ls 251) | Model N / S (Ls 71) | C&B 2007 N / S | Water, model / C&B (pr-µm) |
+| --- | --- | --- | --- | --- |
+| 15.0° | 64° / 61° | 61° / 63° | 64° / 65° | 2 / 0.33 |
+| 20.0° | 60° / 56° | 57° / 59° | 54° / 57° | 5 / 4 |
+| 25.2° | 54° / 49° | 50° / 53° | 41° / 47° | 15.6 / 20.5 |
+| 30.0° | 47° / 42° | 43° / 47° | 24° / 35° | 40 / 100 |
+| 35.0° | 34° / 29° | 30° / 33° | 19° / 30° | 128 / 128 |
+| 40.0° | global / global | global / global | 17° / 27° | 300 / 110 |
+| 45.0° | global / global | global / global | 14° / 23° | 600 / 94 |
+
+**Reading it.** From 15° to 35° tilt the model's limit is within 1-12° of C&B in the south and 0-23°
+poleward of it in the north, partly because C&B's atmosphere is wetter at 25-30°. Today the model
+puts the limit at 54°N / 49°S; C&B give 47°N / 46°S and the GCM-coupled model of Aharonson et al. (2026,
+Icarus 444, 116772) about 58° in both hemispheres, so the model sits inside the published spread. At 40°
+and 45° the model makes ice stable everywhere, because its assumed water column (300 and 600 pr-µm) is
+three to six times C&B's (110 and 94); C&B find limits near 17-27° and Aharonson et al. find stable ice
+over at most a third of the low latitudes at 45°. Model ice tables at tilts of 40° and above are therefore
+too shallow at low latitudes; at the brain terrain latitudes (30-49°) ice is stable in all three models.
+
+**Not validated.** Aharonson et al. (2026) Fig. 3 (zonal-mean ice table at 15, 25.19, 35 and 45°) was not
+digitized; only the limits stated in their text are used. C&B depths are given at 60.5° and 70.5°, outside
+the brain terrain bands, so ice-table depths inside the bands are not compared with any published model.
+
+## How deep the ground freezes and thaws
+
+`scripts/freezing_depth.py` runs the model to 40 m (8 years, ice-cemented
+ground below 0.2 m) at the brain terrain latitudes. The annual skin depth is
+4.35 m in ice-cemented ground and 0.91 m in dry
+regolith. Check: between 6 and 12 m the model's annual wave decays as exp(-z/d) of a uniform half-space
+(Carslaw & Jaeger 1959) to within 10% (`tests/test_freezing_depth.py`).
+
+| Case | Lat | Mean surface (K) | 273 K reaches (m) | 250 K reaches (m) | Max at 9 m (K) | Max at 15 m (K) | Swing at 9 / 15 m (K) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 34°N | 215.9 | 0.003 | 0.024 | 215.8 | 215.4 | 0.5 / 0.2 |
+| today | 40°N | 212.1 | 0.001 | 0.022 | 212.4 | 211.8 | 0.7 / 0.2 |
+| today | 45°N | 208.2 | 0.000 | 0.020 | 208.8 | 208.2 | 0.8 / 0.3 |
+| today | 30°S | 215.7 | 0.020 | 0.050 | 216.7 | 216.1 | 0.9 / 0.3 |
+| today | 40°S | 208.9 | 0.019 | 0.049 | 210.7 | 210.0 | 1.2 / 0.4 |
+| today | 49°S | 200.3 | 0.016 | 0.045 | 203.2 | 202.6 | 1.5 / 0.5 |
+| tilt35 | 34°N | 213.9 | 0.005 | 0.027 | 214.5 | 214.0 | 0.8 / 0.3 |
+| tilt35 | 40°N | 209.9 | 0.004 | 0.027 | 211.3 | 210.7 | 1.0 / 0.3 |
+| tilt35 | 45°N | 205.9 | 0.003 | 0.027 | 208.1 | 207.5 | 1.3 / 0.4 |
+| tilt35 | 30°S | 212.5 | 0.022 | 0.056 | 214.6 | 213.9 | 1.2 / 0.4 |
+| tilt35 | 40°S | 205.0 | 0.024 | 0.060 | 208.6 | 208.0 | 1.6 / 0.5 |
+| tilt35 | 49°S | 193.5 | 0.025 | 0.059 | 200.3 | 200.1 | 2.1 / 0.7 |
+| tilt45_peN | 34°N | 203.5 | 0.028 | 0.067 | 209.1 | 208.8 | 1.8 / 0.5 |
+| tilt45_peN | 40°N | 197.7 | 0.031 | 0.072 | 205.3 | 205.3 | 2.0 / 0.6 |
+| tilt45_peN | 45°N | 193.8 | 0.035 | 0.077 | 202.6 | 202.8 | 2.2 / 0.7 |
+| tilt45_peN | 30°S | 213.3 | 0.007 | 0.029 | 214.1 | 213.5 | 0.9 / 0.3 |
+| tilt45_peN | 40°S | 206.2 | 0.005 | 0.030 | 209.3 | 208.6 | 1.5 / 0.5 |
+| tilt45_peN | 49°S | 200.1 | 0.004 | 0.035 | 205.3 | 204.7 | 2.0 / 0.7 |
+| tilt45_peS | 34°N | 211.2 | 0.006 | 0.030 | 212.8 | 212.2 | 1.1 / 0.3 |
+| tilt45_peS | 40°N | 206.3 | 0.005 | 0.030 | 209.6 | 209.2 | 1.4 / 0.5 |
+| tilt45_peS | 45°N | 202.4 | 0.005 | 0.032 | 207.1 | 206.8 | 1.7 / 0.7 |
+| tilt45_peS | 30°S | 207.8 | 0.026 | 0.063 | 211.5 | 210.9 | 1.6 / 0.5 |
+| tilt45_peS | 40°S | 197.7 | 0.031 | 0.072 | 204.8 | 204.6 | 2.2 / 0.7 |
+| tilt45_peS | 49°S | 191.3 | 0.038 | 0.083 | 200.5 | 200.5 | 2.5 / 0.8 |
+
+**Reading it.** 273 K never gets deeper than 3.8 cm and 250 K never deeper than
+8.3 cm, in any case. At 9-15 m the ground stays at 200-217 K with an annual
+swing under 2.5 K, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature
+(by at most 7 K at one latitude across these cases). Freezing and thawing at 9-15 m would need a mean
+surface temperature 56-73 K warmer than any orbital state here gives.
+
+**Not validated.** Geothermal heat flow and latent heat at the freezing front are not in the model; a
+heat flow of 20-30 mW/m² (Parro et al. 2017) warms 15 m by well under 1 K, so neither changes the result.

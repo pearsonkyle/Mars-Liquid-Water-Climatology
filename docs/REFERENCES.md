@@ -20,6 +20,8 @@ Each entry says what the code takes from it. BibTeX is below the list.
 | Allison & McEwen (2000) | perihelion at Ls 251° and today's tilt, the sky frame's check | `tests/test_frames.py` |
 | Anderson & Francis (2012); d3-celestial (O. Frohn, BSD 3-Clause) | star positions, magnitudes, colours and constellation figures | `scripts/build_sky.py` |
 | Richardson & Mischna (2005); Haberle et al. (2001) | surface melting criterion and the o25/o25_pe/o45/o45_pe runs | `scripts/compare_surface_melting.py`, [VALIDATION.md](VALIDATION.md) |
+| Chamberlain & Boynton (2007) Table 2; Aharonson et al. (2026) | ground-ice limit by obliquity | `scripts/compare_ice_boundary.py`, [VALIDATION.md](VALIDATION.md) |
+| Carslaw & Jaeger (1959); Parro et al. (2017) | annual skin depth check; geothermal heat flow | `scripts/freezing_depth.py`, [VALIDATION.md](VALIDATION.md) |
 | Vos et al. (2023); Schorghofer (2007); Schorghofer & Forget (2012); Head et al. (2003); Smith et al. (2009) | validation benchmarks | `validation.py`, [VALIDATION.md](VALIDATION.md) |
 
 ```bibtex
@@ -101,6 +103,17 @@ Each entry says what the code takes from it. BibTeX is below the list.
   author = {Richardson, M. I. and Mischna, M. A.}, year = {2005},
   title = {Long-term evolution of transient liquid water on {Mars}},
   journal = {J. Geophys. Res.}, volume = {110}, pages = {E03003}, doi = {10.1029/2004JE002367}}
+@article{Aharonson2026,
+  author = {Aharonson, O. and others}, year = {2026},
+  title = {Milankovitch forcing of equilibrium ground-ice on {Mars}},
+  journal = {Icarus}, volume = {444}, pages = {116772}, doi = {10.1016/j.icarus.2025.116772}}
+@book{CarslawJaeger1959,
+  author = {Carslaw, H. S. and Jaeger, J. C.}, year = {1959},
+  title = {Conduction of Heat in Solids}, edition = {2}, publisher = {Oxford University Press}}
+@article{Parro2017,
+  author = {Parro, L. M. and Jim{\'e}nez-D{\'i}az, A. and Mansilla, F. and Ruiz, J.}, year = {2017},
+  title = {Present-day heat flow model of {Mars}},
+  journal = {Scientific Reports}, volume = {7}, pages = {45629}, doi = {10.1038/srep45629}}
 @article{Haberle2001,
   author = {Haberle, R. M. and others}, year = {2001},
   title = {On the possibility of liquid water on present-day {Mars}},

@@ -1,0 +1,162 @@
+{
+ "grid": "data/results/freeze_thaw_grid.npz",
+ "rows": [
+  {
+   "obliquity": 15.0,
+   "model_water_pr_um": 2.0,
+   "model": {
+    "ls251": {
+     "north_limit": 64.0,
+     "south_limit": -61.0
+    },
+    "ls71": {
+     "north_limit": 61.0,
+     "south_limit": -63.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 15,
+    "water_pr_um": 0.33,
+    "south_limit": -64.8,
+    "north_limit": 64.0
+   }
+  },
+  {
+   "obliquity": 20.0,
+   "model_water_pr_um": 5.0,
+   "model": {
+    "ls251": {
+     "north_limit": 60.0,
+     "south_limit": -56.0
+    },
+    "ls71": {
+     "north_limit": 57.0,
+     "south_limit": -59.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 20,
+    "water_pr_um": 4.0,
+    "south_limit": -57.1,
+    "north_limit": 53.9
+   }
+  },
+  {
+   "obliquity": 25.19,
+   "model_water_pr_um": 15.6,
+   "model": {
+    "ls251": {
+     "north_limit": 54.0,
+     "south_limit": -49.0
+    },
+    "ls71": {
+     "north_limit": 50.0,
+     "south_limit": -53.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 25,
+    "water_pr_um": 20.5,
+    "south_limit": -47.0,
+    "north_limit": 40.7
+   }
+  },
+  {
+   "obliquity": 30.0,
+   "model_water_pr_um": 40.0,
+   "model": {
+    "ls251": {
+     "north_limit": 47.0,
+     "south_limit": -42.0
+    },
+    "ls71": {
+     "north_limit": 43.0,
+     "south_limit": -47.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 30,
+    "water_pr_um": 100.0,
+    "south_limit": -35.3,
+    "north_limit": 23.7
+   }
+  },
+  {
+   "obliquity": 35.0,
+   "model_water_pr_um": 128.0,
+   "model": {
+    "ls251": {
+     "north_limit": 34.0,
+     "south_limit": -29.0
+    },
+    "ls71": {
+     "north_limit": 30.0,
+     "south_limit": -33.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 35,
+    "water_pr_um": 128.0,
+    "south_limit": -30.2,
+    "north_limit": 19.3
+   }
+  },
+  {
+   "obliquity": 40.0,
+   "model_water_pr_um": 300.0,
+   "model": {
+    "ls251": {
+     "north_limit": 0.0,
+     "south_limit": 0.0
+    },
+    "ls71": {
+     "north_limit": 0.0,
+     "south_limit": 0.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 40,
+    "water_pr_um": 110.0,
+    "south_limit": -27.2,
+    "north_limit": 16.9
+   }
+  },
+  {
+   "obliquity": 45.0,
+   "model_water_pr_um": 600.0,
+   "model": {
+    "ls251": {
+     "north_limit": 0.0,
+     "south_limit": 0.0
+    },
+    "ls71": {
+     "north_limit": 0.0,
+     "south_limit": 0.0
+    }
+   },
+   "cb2007": {
+    "obliquity": 45,
+    "water_pr_um": 94.0,
+    "south_limit": -22.6,
+    "north_limit": 13.8
+   }
+  }
+ ],
+ "cb2007_present": {
+  "water_pr_um": 14.1,
+  "south_limit": -46.3,
+  "north_limit": 47.0
+ },
+ "aharonson2026": [
+  {
+   "obliquity": 25.19,
+   "limit_abs_lat": 58.0,
+   "note": "about 58 deg in both hemispheres (text)"
+  },
+  {
+   "obliquity": 15.0,
+   "limit_abs_lat": 70.0,
+   "note": "boundary reaches 70 deg (text)"
+  }
+ ]
+}

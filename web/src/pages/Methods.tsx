@@ -244,7 +244,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.3.3},
+  version = {0.3.4},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>
