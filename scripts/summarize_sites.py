@@ -129,6 +129,95 @@ def inside_table(path: Path) -> tuple[list[str], dict]:
     return lines, facts
 
 
+CRISM_FACTORS = [
+    ("BD1900R2", "BD1900R2, 1.9 µm bound H2O (hydrated minerals)"),
+    ("BD1900_2_if", "BD1900_2, 1.9 µm H2O, our own from the I/F cube"),
+    ("BD1900R2_resid", "BD1900R2 with its albedo trend removed"),
+    ("BD1900_2", "BD1900_2, 1.9 µm H2O"),
+    ("BD1500_2", "BD1500_2, 1.5 µm H2O ice"),
+    ("BD1435", "BD1435, CO2 ice"),
+    ("D2300", "D2300, Fe/Mg-OH (phyllosilicates)"),
+    ("BD2290", "BD2290, Fe/Mg-OH"),
+    ("BD2210_2", "BD2210_2, Al-OH"),
+    ("SINDEX2", "SINDEX2, sulfates"),
+    ("BD2100_2", "BD2100_2, monohydrated sulfate"),
+    ("OLINDEX3", "OLINDEX3, olivine"),
+    ("LCPINDEX2", "LCPINDEX2, low-Ca pyroxene"),
+    ("HCPINDEX2", "HCPINDEX2, high-Ca pyroxene"),
+    ("R770", "R770, reflectance at 0.77 µm"),
+]
+
+
+def crism_sites(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """One row per place and factor: images of the same ground under the same CRISM observation (repeat or stereo
+    HiRISE images, centres within 0.05°) are averaged into one."""
+    groups: list[list[dict[str, str]]] = []
+    for r in rows:
+        for g in groups:
+            h = g[0]
+            if (h["factor"], h["vetting"], h["product"]) == (r["factor"], r["vetting"], r["product"]) and abs(
+                    float(h["lat"]) - float(r["lat"])) < 0.05 and abs(float(h["lon"]) - float(r["lon"])) < 0.05:
+                g.append(r)
+                break
+        else:
+            groups.append([r])
+    out = []
+    for g in groups:
+        m = dict(g[0])
+        for k in ("inside", "around", "random", "random_lo", "random_hi", "difference"):
+            m[k] = str(np.mean([float(x[k]) for x in g]))
+        m["name"] = "+".join(x["name"] for x in g)
+        out.append(m)
+    return out
+
+
+def holm(p: list[float]) -> list[float]:
+    order = np.argsort(p)
+    adj = np.empty(len(p))
+    run = 0.0
+    for i, j in enumerate(order):
+        run = max(run, min(1.0, (len(p) - i) * p[j]))
+        adj[j] = run
+    return adj.tolist()
+
+
+def crism_table(path: Path) -> tuple[list[str], dict]:
+    """Summary parameters on brain-terrain tiles against the rest of their image (scripts/terrain_crism.py)."""
+    rows = crism_sites(read(path))
+    groups = {"yes": "confirmed", "no": "rejected (control)"}
+    stats_by: dict = {}
+    for v in groups:
+        for f, _ in CRISM_FACTORS:
+            r = [x for x in rows if x["factor"] == f and x["vetting"] == v]
+            if not r:
+                continue
+            d = num(r, "difference")
+            half = np.median((num(r, "random_hi") - num(r, "random_lo")) / 2)
+            above = int((num(r, "inside") > num(r, "random_hi")).sum())
+            below = int((num(r, "inside") < num(r, "random_lo")).sum())
+            p = float(stats.wilcoxon(d).pvalue) if d.size >= 5 and np.any(d != 0) else float("nan")
+            stats_by[(v, f)] = {"n": d.size, "d": float(np.median(d)), "half": float(half), "above": above,
+                                "below": below, "p": p, "spread": float(np.median(np.abs(num(r, "around"))))}
+    ps = [stats_by[("yes", f)]["p"] for f, _ in CRISM_FACTORS if ("yes", f) in stats_by]
+    adj = holm(ps)
+    k = 0
+    for f, _ in CRISM_FACTORS:
+        if ("yes", f) in stats_by:
+            stats_by[("yes", f)]["p_holm"] = adj[k]
+            k += 1
+    lines = ["| Parameter | confirmed: brain - rest, median (places) | above / below the moved mask | p (Holm) | "
+             "moved-mask half range | rejected: brain - rest (places) | above / below |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    for f, label in CRISM_FACTORS:
+        y, n = stats_by.get(("yes", f)), stats_by.get(("no", f))
+        if y is None:
+            continue
+        rej = f"{n['d']:+.1e} ({n['n']}) | {n['above']} / {n['below']}" if n else "- | -"
+        lines.append(f"| {label} | {y['d']:+.1e} ({y['n']}) | {y['above']} / {y['below']} | "
+                     f"{y['p']:.2g} ({y['p_holm']:.2g}) | {y['half']:.1e} | {rej} |")
+    return lines, stats_by
+
+
 def ice_table(path: Path) -> tuple[list[str], dict]:
     sig = json.loads(path.read_text())
     lines = ["| Ice depth (m) | apparent TI, median over the year | 5-95% over the year | analytic two-layer |",
@@ -250,6 +339,49 @@ def main() -> None:
             "gives the same. One night-time inertia map cannot tell these apart, and it sees nothing of ice deeper "
             "than about 20 cm. Ice and a finer surface change the night differently through the year; the next "
             "section tests that with THEMIS night temperatures.",
+        ]
+    crism = ROOT / "data/results/terrain_crism_inside_outside.csv"
+    coverage = ROOT / "data/results/crism_coverage.csv"
+    if crism.exists() and coverage.exists():
+        ctab, cs = crism_table(crism)
+        cov = read(coverage)
+        n_img = {v: len({r["image_id"] for r in cov if r["vetting"] == v}) for v in ("yes", "maybe", "no")}
+        y = cs[("yes", "BD1900R2")]
+        yi = cs[("yes", "BD1900_2_if")]
+        out += [
+            "",
+            "## Composition: CRISM on brain terrain against the rest of its own image",
+            "",
+            "`scripts/terrain_crism.py` does the same with CRISM. PDS ODE lists the map-projected targeted CRISM "
+            "observations (MTRDR: TER-corrected I/F at 18 m, or 36 m for HRL, with the Viviano-Beck et al. 2014 "
+            "summary parameters) that cover at least a tenth of each vetted HiRISE image: "
+            f"{n_img['yes']} confirmed, {n_img['maybe']} maybe and {n_img['no']} rejected images out of 287 "
+            "(`data/results/crism_coverage.csv`). The script reads the refined summary parameters (SR) band by band, "
+            "averages each over every classifier tile (about 50 CRISM pixels in a 128 m tile at 18 m), and "
+            "compares brain-terrain tiles with the image's other tiles and with the mask moved elsewhere in the "
+            "image (200 moves). Images of the same ground under the same CRISM observation count once (places). "
+            "The 1.9 µm band is also computed here from the I/F cube (BD1900_2, our own); "
+            "`BD1900R2_resid` removes the band's linear trend with brightness (R770) across the image's tiles, "
+            "because dust carries adsorbed water.",
+            "",
+            *ctab,
+            "",
+            "Band depths are fractions (0.001 = 0.1%). \"Above / below\": places where the brain terrain falls outside "
+            "the 2.5-97.5% range of the moved masks (about 1 in 20 by chance in each direction). p: Wilcoxon signed "
+            "rank over the confirmed places, Holm-corrected over the parameters in the table.",
+            "",
+            f"Brain terrain is not more hydrated than the ground around it. The 1.9 µm bound-water band reads "
+            f"{y['d']:+.1e} under brain terrain relative to the rest of the image ({y['above']} of {y['n']} places "
+            f"above the moved mask's range, {y['below']} below), and our own 1.9 µm band from the I/F cube "
+            f"{yi['d']:+.1e} ({yi['above']} above, {yi['below']} below): if anything slightly less, and nothing "
+            "survives the correction for the number of parameters. The moved-mask ranges are about "
+            f"±{y['half']:.0e} in band depth, so a brain-terrain excess of 0.001-0.002 in band depth "
+            "would have shown at most places. No phyllosilicate, Al-OH, sulfate or mafic parameter separates brain "
+            "terrain from its surroundings either; the rejected images, whose flagged tiles are the classifier's "
+            "mistakes, look the same. At 18-36 m CRISM sees the brain terrain's surface as the same dusty, "
+            "spectrally bland mantle as the ground beside it. Near-infrared reflectance samples about the top "
+            "millimetre, so this says the surface skin of the ridges is the same material as the ground around them "
+            "(most likely the same dust and lag); it cannot test buried ice or ice-cemented material beneath it.",
         ]
     regional = ROOT / "data/results/regional_water_summary.json"
     if regional.exists():
@@ -392,6 +524,17 @@ def main() -> None:
         "are not a random sample of the ground 5-30 km away either.",
         "* The property comparison above uses the image centre; the inside-versus-rest section uses the classifier's "
         "tiles, which include its errors (78% of stronger candidates were real on vetting).",
+        "* CRISM: only targeted observations already processed as MTRDRs are used (11 confirmed images); the "
+        "other targeted (TRDR) observations and the 200 m multispectral map tiles (MRDR) are not read. "
+        "BD1900_2 recomputed from the I/F cube follows the team's SU value across 128 m blocks with slope "
+        "0.80-1.01, correlation 0.72-0.86 and an offset of +0.004 to +0.0055 (SU higher) in three scenes "
+        "(FRT00016C8D, FRT000177A5, HRL0000B29B; `terrain_crism.py check`). The cause is the formula: the "
+        "archive's BD1900_2 band is the 1930 nm term alone, which our 1930 nm band depth equals to 9e-6 on all "
+        "14 scenes (Mars-Brain-Coral-Network, `brainterrain.crism.bd1930`, pull 7); the script here still "
+        "computes the published two-term formula, whose 1985 nm term lowers it. Both are reported and agree on "
+        "the inside-minus-rest sign. Scenes from northern autumn and winter "
+        "(Ls 214-337) may carry thin frost; the ice parameters are listed but no frost mask is applied. "
+        "The near-infrared samples the top millimetres only.",
         "* The seasonal test uses brightness temperature (band 9) as surface temperature, today's orbit and "
         "atmosphere, one albedo, and ice of TI 2000; most images are after dusk or before dawn in northern "
         "spring and summer, and Ls 270-360 has few. Combinations (a finer surface over ice) were not fitted.",
@@ -418,6 +561,10 @@ def main() -> None:
         "* Ruff, S. W., & Christensen, P. R. (2002), Bright and dark regions on Mars: particle size and mineralogical "
         "characteristics based on Thermal Emission Spectrometer data, J. Geophys. Res., 107, 5127.",
         "* Bandfield, J. L. (2007), High-resolution subsurface water-ice distributions on Mars, Nature, 447, 64-67.",
+        "* Viviano-Beck, C. E., et al. (2014), Revised CRISM spectral parameters and summary products based on the "
+        "currently detected mineral diversity on Mars, J. Geophys. Res. Planets, 119, 1403-1431.",
+        "* Seelos, F. P., et al., CRISM TER and MTRDR products: MRO CRISM Map-projected Targeted Reduced Data Record "
+        "archive (PDS Geosciences Node, MROCR_4001, document seelos_2014.pdf and crism_dpsis.pdf).",
         "* THEMIS quantitative thermal inertia 100 m global mosaic, Arizona State University (JMARS layer "
         "`thm_ti_100m_32bit`).",
         "",
