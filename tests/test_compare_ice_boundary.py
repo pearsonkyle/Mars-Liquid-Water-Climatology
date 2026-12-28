@@ -54,3 +54,29 @@ def test_transcribed_table_follows_the_papers_trends() -> None:
 def test_rejects_bad_grid(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="freeze_thaw_grid"):
         cib.compare(tmp_path / "missing.npz")
+
+
+def test_sensitivity_grid_is_reported_beside_the_main_one(tmp_path: Path) -> None:
+    lat = np.arange(-89.0, 90.0, 1.0)
+    obl = np.array([25.19, 45.0])
+    narrow = np.where(np.abs(lat) >= 50, 0.1, np.nan)
+    z_main = np.stack([np.stack([narrow, narrow])] * 2)
+    z_wet = np.stack([np.stack([narrow, np.full(lat.size, 0.1)])] * 2)
+    for name, z, hum in (("main.npz", z_main, "cb2007"), ("wet.npz", z_wet, "wet")):
+        np.savez(tmp_path / name, lat=lat, obliquity=obl, ls_perihelion=np.array([251.0, 71.0]), z_ice=z,
+                 humidity=np.array(hum))
+    out = cib.compare(tmp_path / "main.npz", tmp_path / "wet.npz")
+    assert out["humidity"] == "cb2007"
+    row45 = next(r for r in out["rows"] if r["obliquity"] == 45.0)
+    assert row45["model"]["ls251"]["north_limit"] == 50.0
+    sens = row45["sensitivity"]
+    assert (sens["humidity"], sens["north_limit"], sens["south_limit"], sens["water_pr_um"]) == ("wet", 0.0, 0.0, 600.0)
+    assert sens["north_band"]["icy"] == sens["north_band"]["of"]
+
+
+def test_band_ice_counts_icy_latitudes_and_depth_range() -> None:
+    lat = np.arange(30.0, 46.0, 1.0)
+    z = np.where(lat >= 40, 0.1 + 0.01 * (lat - 40), np.nan)
+    out = cib.band_ice(lat, z, (33.7, 45.4))
+    assert out == {"icy": 6, "of": 12, "z_min": pytest.approx(0.1), "z_max": pytest.approx(0.15)}
+    assert cib.band_ice(lat, np.full(lat.size, np.nan), (33.7, 45.4))["z_min"] is None

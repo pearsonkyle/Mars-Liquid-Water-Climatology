@@ -2,7 +2,10 @@
 // the Python tests check (tests/test_dust.py, tests/test_ice.py).
 import { describe, expect, it } from "vitest";
 import { dust, twoStream } from "./dust";
-import { equilibriumIceDepth, R_VAPOR, atmosphericVaporPressure, waterColumnForObliquity, saturationPressure } from "./ice";
+import {
+  DEFAULT_HUMIDITY, HUMIDITY_TABLES, equilibriumIceDepth, R_VAPOR, atmosphericVaporPressure, waterColumnForObliquity,
+  saturationPressure,
+} from "./ice";
 import { runModel } from "./thermal";
 import { runCase } from "./analyze";
 import ref from "./reference.json";
@@ -27,6 +30,12 @@ describe("dust two-stream", () => {
 describe("ice", () => {
   it("vapour pressure at 273.16 K is the triple point", () => {
     expect(saturationPressure(273.16)).toBeCloseTo(611.65, 0);
+  });
+  it("uses the same water-vapour tables as the Python model", () => {
+    expect(HUMIDITY_TABLES).toEqual(ref.humidity);
+    expect(DEFAULT_HUMIDITY).toBe(ref.default_humidity);
+    expect(waterColumnForObliquity(35)).toBeCloseTo(128, 9);
+    expect(() => waterColumnForObliquity(25, "damp")).toThrow(RangeError);
   });
   it("finds the depth by linear interpolation", () => {
     expect(equilibriumIceDepth([0, 1, 2], [3, 2, 1], 1.5)).toBeCloseTo(1.5, 12);

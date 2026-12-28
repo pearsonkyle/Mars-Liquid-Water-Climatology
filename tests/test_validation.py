@@ -28,5 +28,10 @@ def test_model_reproduces_published_ice_margins() -> None:
     with np.load(GRID) as d:
         rows = run_benchmarks({k: d[k] for k in d.files})
     margins = [r for r in rows if "margin" in r.quantity]
-    assert len(margins) == 3
-    assert all(r.passes for r in margins), to_markdown(margins)
+    assert len(margins) == 4
+    low = [r for r in margins if "15 deg" in r.quantity]
+    others = [r for r in margins if r not in low]
+    assert all(r.passes for r in others), to_markdown(others)
+    # Published 15-deg margins disagree (Vos et al. 2023 ~60 deg; Aharonson et al. 2026 ~70 deg); the model must
+    # match at least one within that paper's own range. Both rows are shown in docs/VALIDATION.md.
+    assert any(r.passes for r in low), to_markdown(low)

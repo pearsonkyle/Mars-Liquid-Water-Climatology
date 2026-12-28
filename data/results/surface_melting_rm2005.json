@@ -81,8 +81,8 @@
    "sols_above_273": 207,
    "hours_above_273": 1292.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 1.63,
-   "ice_table_max_K": 202.9,
+   "ice_table_m": null,
+   "ice_table_max_K": null,
    "ice_2cm_max_K": 241.23
   },
   {
@@ -94,8 +94,8 @@
    "sols_above_273": 368,
    "hours_above_273": 1069.0,
    "pressure_Pa": 734.0,
-   "ice_table_m": 0.05,
-   "ice_table_max_K": 227.63,
+   "ice_table_m": null,
+   "ice_table_max_K": null,
    "ice_2cm_max_K": 235.4
   },
   {
@@ -107,8 +107,8 @@
    "sols_above_273": 294,
    "hours_above_273": 1175.0,
    "pressure_Pa": 761.0,
-   "ice_table_m": 0.07,
-   "ice_table_max_K": 227.34,
+   "ice_table_m": 0.86,
+   "ice_table_max_K": 210.79,
    "ice_2cm_max_K": 237.97
   },
   {
@@ -120,8 +120,8 @@
    "sols_above_273": 236,
    "hours_above_273": 1133.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 0.17,
-   "ice_table_max_K": 218.58,
+   "ice_table_m": 0.74,
+   "ice_table_max_K": 208.39,
    "ice_2cm_max_K": 242.72
   },
   {
@@ -133,8 +133,8 @@
    "sols_above_273": 300,
    "hours_above_273": 2085.0,
    "pressure_Pa": 734.0,
-   "ice_table_m": 0.25,
-   "ice_table_max_K": 220.2,
+   "ice_table_m": 1.16,
+   "ice_table_max_K": 213.23,
    "ice_2cm_max_K": 247.71
   },
   {
@@ -146,8 +146,8 @@
    "sols_above_273": 265,
    "hours_above_273": 2097.0,
    "pressure_Pa": 761.0,
-   "ice_table_m": 0.28,
-   "ice_table_max_K": 214.12,
+   "ice_table_m": 0.81,
+   "ice_table_max_K": 209.85,
    "ice_2cm_max_K": 252.16
   },
   {
@@ -159,8 +159,8 @@
    "sols_above_273": 210,
    "hours_above_273": 1989.0,
    "pressure_Pa": 845.0,
-   "ice_table_m": 0.33,
-   "ice_table_max_K": 211.72,
+   "ice_table_m": 0.74,
+   "ice_table_max_K": 207.03,
    "ice_2cm_max_K": 257.58
   }
  ]

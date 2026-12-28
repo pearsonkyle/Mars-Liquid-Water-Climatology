@@ -10,7 +10,8 @@ grid (``data/results/freeze_thaw_grid.npz``) and sets it beside:
   stated in the text: limit near 58 deg in both hemispheres today and near 70 deg at 15 deg obliquity. Their
   Fig. 3 zonal means were not digitized.
 
-The water column assumed for each obliquity is the main control on the limit, so it is reported too.
+The water column assumed for each obliquity is the main control on the limit, so it is reported too. The
+grid built with the earlier, wetter table (``freeze_thaw_grid_wet.npz``) is reported as a sensitivity case.
 
 Usage: python scripts/compare_ice_boundary.py
 Writes data/results/ice_boundary_literature.json (read by scripts/validate_model.py).
@@ -66,12 +67,34 @@ def stability_boundary(lat: NDArray[np.float64], z_ice: NDArray[np.float64]) -> 
     return limits[0], limits[1]
 
 
-def compare(grid_path: Path) -> dict:
-    """Model limits per obliquity and perihelion, beside the published values."""
+def _limits(grid_path: Path) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64],
+                                     NDArray[np.float64], str]:
     if not grid_path.exists():
         raise FileNotFoundError(f"{grid_path} not found: run scripts/run_freeze_thaw.py to make freeze_thaw_grid.npz")
     with np.load(grid_path) as g:
-        lat, obl, lsp, z_ice = g["lat"], g["obliquity"], g["ls_perihelion"], g["z_ice"]
+        humidity = str(g["humidity"]) if "humidity" in g.files else "wet"
+        return g["lat"], g["obliquity"], g["ls_perihelion"], g["z_ice"], humidity
+
+
+BANDS = {"north": (33.7, 45.4), "south": (-49.1, -29.8)}  # brain terrain latitude bands
+
+
+def band_ice(lat: NDArray[np.float64], z_ice: NDArray[np.float64], band: tuple[float, float]) -> dict:
+    """How many latitudes in ``band`` hold stable ice, and the range of ice-table depths there (m)."""
+    m = (lat >= band[0]) & (lat <= band[1])
+    z = z_ice[m]
+    ok = np.isfinite(z)
+    return {"icy": int(ok.sum()), "of": int(m.sum()),
+            "z_min": float(z[ok].min()) if ok.any() else None, "z_max": float(z[ok].max()) if ok.any() else None}
+
+
+def compare(grid_path: Path, sensitivity_path: Path | None = None) -> dict:
+    """Model limits per obliquity and perihelion, beside the published values.
+
+    ``sensitivity_path`` is a second grid (another humidity table) reported beside the first.
+    """
+    lat, obl, lsp, z_ice, humidity = _limits(grid_path)
+    other = _limits(sensitivity_path) if sensitivity_path is not None else None
     rows = []
     for ref in CHAMBERLAIN_BOYNTON_2007:
         j = int(np.argmin(np.abs(obl - ref["obliquity"])))
@@ -80,15 +103,25 @@ def compare(grid_path: Path) -> dict:
         model = {}
         for p, ls in enumerate(lsp):
             n, s = stability_boundary(lat, z_ice[p, j])
-            model[f"ls{ls:.0f}"] = {"north_limit": n, "south_limit": s}
-        rows.append({
+            model[f"ls{ls:.0f}"] = {"north_limit": n, "south_limit": s,
+                                    **{f"{b}_band": band_ice(lat, z_ice[p, j], r) for b, r in BANDS.items()}}
+        row = {
             "obliquity": float(obl[j]),
-            "model_water_pr_um": round(water_column_for_obliquity(float(obl[j])), 1),
+            "model_water_pr_um": round(water_column_for_obliquity(float(obl[j]), humidity), 2),
             "model": model,
             "cb2007": ref,
-        })
+        }
+        if other is not None:
+            olat, oobl, olsp, oz, ohum = other
+            k = int(np.argmin(np.abs(oobl - obl[j])))
+            n, s = stability_boundary(olat, oz[0, k])
+            row["sensitivity"] = {"humidity": ohum, "north_limit": n, "south_limit": s,
+                                  "water_pr_um": round(water_column_for_obliquity(float(oobl[k]), ohum), 2),
+                                  **{f"{b}_band": band_ice(olat, oz[0, k], r) for b, r in BANDS.items()}}
+        rows.append(row)
     return {
         "grid": str(grid_path.relative_to(ROOT)) if grid_path.is_relative_to(ROOT) else str(grid_path),
+        "humidity": humidity,
         "rows": rows,
         "cb2007_present": CHAMBERLAIN_BOYNTON_PRESENT,
         "aharonson2026": AHARONSON_2026,
@@ -96,7 +129,9 @@ def compare(grid_path: Path) -> dict:
 
 
 def main() -> None:
-    out = compare(ROOT / "data" / "results" / "freeze_thaw_grid.npz")
+    results = ROOT / "data" / "results"
+    wet = results / "freeze_thaw_grid_wet.npz"
+    out = compare(results / "freeze_thaw_grid.npz", wet if wet.exists() else None)
     path = ROOT / "data" / "results" / "ice_boundary_literature.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     for r in out["rows"]:

@@ -23,13 +23,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from marsclimate.dust import DUST_SCENARIOS, Dust  # noqa: E402
 from marsclimate.ice import (  # noqa: E402
+    DEFAULT_HUMIDITY,
+    HUMIDITY_TABLES,
     R_VAPOR,
     atmospheric_vapor_pressure,
     equilibrium_ice_depth,
     water_column_for_obliquity,
 )
 from marsclimate.orbit import Orbit  # noqa: E402
-from marsclimate.thermal import Column, run_model  # noqa: E402
+from marsclimate.thermal import Column, make_grid, run_model  # noqa: E402
 
 THRESHOLDS = (273.0, 250.0)
 # name -> (thermal inertia [J m-2 K-1 s-1/2], albedo)
@@ -49,11 +51,11 @@ def deepest_above(depth: np.ndarray, t_max: np.ndarray, threshold: float) -> np.
 
 def run_case(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: float,
              albedo: float | np.ndarray, inertia: float | np.ndarray, years: int,
-             steps: int, dust: Dust | None = None) -> dict[str, np.ndarray]:
+             steps: int, dust: Dust | None = None, humidity: str = DEFAULT_HUMIDITY) -> dict[str, np.ndarray]:
     orbit = Orbit(obliquity=obliquity, eccentricity=eccentricity, ls_perihelion=ls_peri)
     dry = run_model(orbit, Column(latitude_deg=lat, albedo=albedo, thermal_inertia=inertia, dust=dust),
                     years=years, steps_per_sol=steps)
-    p_v = atmospheric_vapor_pressure(water_column_for_obliquity(obliquity))
+    p_v = atmospheric_vapor_pressure(water_column_for_obliquity(obliquity, humidity))
     rho_atm = p_v / (R_VAPOR * dry.surface_mean)
     z_eq = np.array([equilibrium_ice_depth(dry.depth, dry.rho_sat_mean[:, j], rho_atm[j])
                      for j in range(lat.size)])
@@ -74,6 +76,9 @@ def run_case(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: fl
         "thaw_depth_250": deepest_above(wet.depth, wet.t_max, 250.0),
         "surface_max": wet.surface_max,
         "surface_mean": wet.surface_mean,
+        # dry-column profiles, so the ice table can be recomputed for another humidity without a rerun
+        "dry_rho_sat_mean": dry.rho_sat_mean,
+        "dry_surface_mean": dry.surface_mean,
     }
 
 
@@ -123,6 +128,8 @@ def main() -> None:
     ap.add_argument("--dust", default="none", choices=["none", *DUST_SCENARIOS],
                     help="named dust scenario (visible optical depth, see marsclimate.dust)")
     ap.add_argument("--tau", type=float, default=None, help="custom visible dust optical depth; overrides --dust")
+    ap.add_argument("--humidity", default=DEFAULT_HUMIDITY, choices=sorted(HUMIDITY_TABLES),
+                    help="water column vs obliquity: cb2007 (Chamberlain & Boynton 2007) or wet (earlier, sensitivity)")
     args = ap.parse_args()
     if args.lat_step <= 0:
         raise SystemExit("--lat-step must be positive")
@@ -142,7 +149,7 @@ def main() -> None:
 
     def submit(pool: ProcessPoolExecutor, lp: float, obl: float) -> Future:
         if args.buried_depth is None:
-            return pool.submit(run_case, lat, obl, lp, *common, dust=dust)
+            return pool.submit(run_case, lat, obl, lp, *common, dust=dust, humidity=args.humidity)
         return pool.submit(run_buried, lat, obl, lp, *common, args.buried_depth, dust=dust)
 
     t0 = time.time()
@@ -176,6 +183,8 @@ def main() -> None:
         thresholds=np.array(THRESHOLDS),
         eccentricity=args.eccentricity,
         dust_tau=0.0 if dust is None else dust.tau,
+        humidity=np.array(args.humidity if args.buried_depth is None else "none"),
+        model_depth=np.concatenate([[0.0], make_grid()]),
         **{k: unflatten(np.stack(v).reshape(shape + v[0].shape)) for k, v in out.items()},
     )
     print("saved", args.out)

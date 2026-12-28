@@ -61,7 +61,7 @@ function MethodsTab() {
         check={<>4 of 6 published benchmarks (<a href={hrefFor("methods", "validation")}>Validation</a>)</>}>
         <p>Ice is stable below the depth where the yearly mean water-vapour density of the ground falls to that of the air (Schorghofer &amp; Aharonson 2005):</p>
         <div className="eq">⟨ρ<sub>sat</sub>(T(z))⟩<sub>year</sub> = ρ<sub>atm</sub> = p<sub>v</sub> / (R<sub>v</sub> T̄<sub>s</sub>), &nbsp; p<sub>v</sub> = W · 10⁻⁶ ρ<sub>w</sub> g M<sub>CO₂</sub>/M<sub>H₂O</sub></div>
-        <p>Saturation pressure over ice is Murphy &amp; Koop (2005). The water column W rises with tilt (2, 15, 128 and 600 precipitable µm at 15°, 25°, 35° and 45°); this table is the model's largest assumption and the reason the Phoenix-site depth is too deep.</p>
+        <p>Saturation pressure over ice is Murphy &amp; Koop (2005). The water column W follows Chamberlain &amp; Boynton (2007): 0.33, 14.1, 128 and 94 precipitable µm at 15°, 25.19°, 35° and 45° tilt. It peaks at 35° because the polar caps that feed it shrink at higher tilt. This table is the model's largest assumption and the reason the Phoenix-site depth is too deep. An earlier, wetter table (600 µm at 45°) made ice stable everywhere at high tilt; it is kept as a sensitivity case.</p>
       </Method>
       <Method id="freeze-thaw" title="5. Freeze–thaw cycles" used="orange to red on the globe; the timeline strips; “crossings a year” on Analyze"
         code={["scripts/run_freeze_thaw.py", "src/marsclimate/history.py"]} check={<>crossing counter in <Code path="tests/test_ice.py" /></>}>
@@ -161,7 +161,8 @@ function ValidationTab() {
       <p className="hint">“Internal” checks show the code does what Methods says; they do not show the physics is right.</p>
       <h3>Reading the misses</h3>
       <ul>
-        <li>The ice margin moves about half as far as Chamberlain &amp; Boynton (2007) between 25° and 30° tilt; most of our shift comes between 30° and 35°, so the full swing still matches.</li>
+        <li>At 15° tilt published ice margins disagree (about 60° in Vos et al. 2023, 70° in Aharonson et al. 2026). The model gives 70°.</li>
+        <li>Ice seen within about 20 cm of the surface at 35–46° latitude is shallower than the equilibrium ice table at any tilt (40 cm or deeper), so that ice is a relic out of equilibrium.</li>
         <li>The ice table at the Phoenix site is about 8× too deep, because the model uses one global water column. Humidity that varies with latitude and season is the next fix.</li>
         <li>For the same reason the model keeps shallow ice poleward of about 56°N today, while new impact craters have exposed ice at 39°N (Dundas et al. 2014) and 35°N (Posiolova et al. 2022). Present-day ice is out of equilibrium or the air is wetter than assumed; the Explore page's “shallow ice reaches” is the model's value, not an observation.</li>
       </ul>
@@ -211,6 +212,8 @@ function ReferencesTab() {
     ["Laskar et al. (2004)", "orbital history", "10.1016/j.icarus.2004.04.005"],
     ["Smith et al. (2001)", "MOLA", "10.1029/2000JE001364"],
     ["Vos et al. (2023)", "validation", "10.1029/2023JE007822"],
+    ["Aharonson et al. (2026)", "ice margin by tilt with GCM humidity; validation", "10.1016/j.icarus.2025.116772"],
+    ["Dundas et al. (2021)", "shallow mid-latitude ice out of equilibrium", "10.1029/2020JE006617"],
     ["Schorghofer (2007)", "validation", "10.1038/nature06082"],
     ["Schorghofer & Forget (2012)", "validation", "10.1016/j.icarus.2012.07.003"],
     ["Head et al. (2003)", "validation", "10.1038/nature02114"],
@@ -244,7 +247,7 @@ function CiteTab() {
   author  = {Pearson, Kyle},
   title   = {Mars Liquid Water Climatology},
   year    = {2026},
-  version = {0.3.4},
+  version = {0.4.0},
   url     = {${REPO}}
 }`}</pre>
       <p>Machine-readable: <Code path="CITATION.cff" />. Brain terrain detections: cite <a href={BRAIN_CORAL_REPO}>Mars-Brain-Coral-Network</a>.</p>

@@ -20,7 +20,7 @@ Each entry says what the code takes from it. BibTeX is below the list.
 | Allison & McEwen (2000) | perihelion at Ls 251° and today's tilt, the sky frame's check | `tests/test_frames.py` |
 | Anderson & Francis (2012); d3-celestial (O. Frohn, BSD 3-Clause) | star positions, magnitudes, colours and constellation figures | `scripts/build_sky.py` |
 | Richardson & Mischna (2005); Haberle et al. (2001) | surface melting criterion and the o25/o25_pe/o45/o45_pe runs | `scripts/compare_surface_melting.py`, [VALIDATION.md](VALIDATION.md) |
-| Chamberlain & Boynton (2007) Table 2; Aharonson et al. (2026) | ground-ice limit by obliquity | `scripts/compare_ice_boundary.py`, [VALIDATION.md](VALIDATION.md) |
+| Chamberlain & Boynton (2007) Table 2; Aharonson et al. (2026) | water column by obliquity (`ice.py` default); ground-ice limit by obliquity | `scripts/compare_ice_boundary.py`, [VALIDATION.md](VALIDATION.md) |
 | Carslaw & Jaeger (1959); Parro et al. (2017) | annual skin depth check; geothermal heat flow | `scripts/freezing_depth.py`, [VALIDATION.md](VALIDATION.md) |
 | Vos et al. (2023); Schorghofer (2007); Schorghofer & Forget (2012); Head et al. (2003); Smith et al. (2009) | validation benchmarks | `validation.py`, [VALIDATION.md](VALIDATION.md) |
 
@@ -103,6 +103,15 @@ Each entry says what the code takes from it. BibTeX is below the list.
   author = {Richardson, M. I. and Mischna, M. A.}, year = {2005},
   title = {Long-term evolution of transient liquid water on {Mars}},
   journal = {J. Geophys. Res.}, volume = {110}, pages = {E03003}, doi = {10.1029/2004JE002367}}
+@article{Dundas2021,
+  author = {Dundas, C. M. and others}, year = {2021},
+  title = {Widespread exposures of extensive clean shallow ice in the midlatitudes of {Mars}},
+  journal = {J. Geophys. Res. Planets}, volume = {126}, pages = {e2020JE006617}, doi = {10.1029/2020JE006617}}
+@misc{Vos2025,
+  author = {Vos, E. and Forget, F. and Lange, L. and others}, year = {2025},
+  title = {The {Martian} mid-latitude subsurface ice is the remnant of a past ice sheet},
+  howpublished = {Mars Through Time workshop abstract},
+  url = {https://www-mars.lmd.jussieu.fr/mtt2025/abstracts/Vos_subice.pdf}}
 @article{Aharonson2026,
   author = {Aharonson, O. and others}, year = {2026},
   title = {Milankovitch forcing of equilibrium ground-ice on {Mars}},

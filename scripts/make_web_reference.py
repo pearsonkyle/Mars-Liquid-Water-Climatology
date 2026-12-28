@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from marsclimate.dust import Dust, two_stream  # noqa: E402
 from marsclimate.ice import (  # noqa: E402
+    DEFAULT_HUMIDITY,
+    HUMIDITY_TABLES,
     R_VAPOR,
     atmospheric_vapor_pressure,
     equilibrium_ice_depth,
@@ -58,7 +60,9 @@ def run(case: dict) -> dict:
 def main() -> None:
     splits = [{"tau": t, "mu0": m, "albedo": a, **two_stream(t, 0.92, 0.68, m, a, n=120)}
               for t in (0.5, 3.0) for m in (0.2, 0.8) for a in (0.25, 0.6)]
-    out = {"years": YEARS, "steps_per_sol": STEPS, "cases": [run(c) for c in CASES], "two_stream": splits}
+    humidity = {k: {"obl": o.tolist(), "column": c.tolist()} for k, (o, c) in HUMIDITY_TABLES.items()}
+    out = {"years": YEARS, "steps_per_sol": STEPS, "cases": [run(c) for c in CASES], "two_stream": splits,
+           "humidity": humidity, "default_humidity": DEFAULT_HUMIDITY}
     path = ROOT / "web" / "src" / "model" / "reference.json"
     path.write_text(json.dumps(out, indent=1))
     print("wrote", path)

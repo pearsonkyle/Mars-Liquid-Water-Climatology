@@ -10,22 +10,29 @@
   "source": "Vos et al. 2023, JGR Planets",
   "quantity": "ice margin at 15 deg obliquity, abs. latitude",
   "published": "about 60 deg",
-  "model": 64.5,
+  "model": 70.0,
+  "passes": false
+ },
+ {
+  "source": "Aharonson et al. 2026, Icarus",
+  "quantity": "ice margin at 15 deg obliquity, abs. latitude (GCM humidity)",
+  "published": "boundary reaches ~70 deg",
+  "model": 70.0,
   "passes": true
  },
  {
   "source": "Schorghofer 2007; Schorghofer & Forget 2012",
   "quantity": "swing of the margin, 15 vs 35 deg obliquity (deg)",
   "published": "~35 deg (between ~30 and ~65)",
-  "model": 28.0,
+  "model": 33.0,
   "passes": true
  },
  {
   "source": "Chamberlain & Boynton 2007, JGR",
   "quantity": "northern limit shift for 25 -> 30 deg obliquity",
   "published": "~15 deg per 5 deg of obliquity",
-  "model": 6.0,
-  "passes": false
+  "model": 15.0,
+  "passes": true
  },
  {
   "source": "Head et al. 2003, Nature",
@@ -38,7 +45,7 @@
   "source": "Phoenix lander (Smith et al. 2009)",
   "quantity": "ice-table depth at 68 N today (cm)",
   "published": "~5 cm",
-  "model": 40.8,
+  "model": 42.9,
   "passes": false
  }
 ]
