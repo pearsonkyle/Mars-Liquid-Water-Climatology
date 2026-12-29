@@ -14,13 +14,15 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 | Step | Command | Writes | Time |
 | --- | --- | --- | --- |
 | Surface temperatures, any latitude and dust | `python scripts/surface_temperature.py --lat 0 40 --dust none typical storm` | a table (and `--csv`) | 1 min |
-| Ice table and freeze–thaw, pole to pole | see block 1 | `data/results/freeze_thaw_grid.npz`, `freeze_thaw_buried_0p02m.npz` | 2 × 40 min |
+| Ice table and freeze–thaw, pole to pole | see block 1 | `data/results/freeze_thaw_grid.npz` (C&B 2007 humidity), `freeze_thaw_grid_wet.npz` (sensitivity), `freeze_thaw_buried_0p02m.npz` | 3 × 17-40 min |
 | Validation table | `python scripts/validate_model.py` | `docs/VALIDATION.md` | seconds |
 | Last 20 Myr | `python scripts/follow_history.py` (downloads La2004 once) | `freeze_thaw_history.csv`, `freeze_thaw_bands.json` | seconds |
 | Elevation grid | `pip install -e ".[dem]" && python scripts/fetch_mola.py` | `mola_elevation_0p5deg.npz` | 1 min |
-| Ice table by elevation | `python scripts/run_ice_elevation.py --workers 4` | `ice_table_elevation.npz` | 30 min |
+| Ice table by elevation | `python scripts/run_ice_elevation.py --from-grid data/results/freeze_thaw_grid.npz` (or `--workers 4` to run the model) | `ice_table_elevation.npz`; add `--humidity wet --from-grid data/results/freeze_thaw_grid_wet.npz --out data/results/ice_table_elevation_wet.npz` for the sensitivity case | seconds (30 min) |
 | Dust scenarios | see block 2 | `data/results/dust/*.npz` | 70 min |
 | Surface melting vs Richardson & Mischna (2005) | `python scripts/compare_surface_melting.py` | `data/results/surface_melting_rm2005.json` → `docs/VALIDATION.md` | 2 min |
+| Ice limit by obliquity vs Chamberlain & Boynton (2007) | `python scripts/compare_ice_boundary.py` | `data/results/ice_boundary_literature.json` → `docs/VALIDATION.md` | 1 s |
+| Freeze-thaw depth to 40 m | `python scripts/freezing_depth.py` | `data/results/freezing_depth.json` → `docs/VALIDATION.md` | 2.5 min |
 | Dust comparison | `python scripts/compare_dust.py` | `docs/DUST.md`, `docs/figures/dust_*.png` | seconds |
 | Stars for the site | `python scripts/build_sky.py` (downloads two ESL files) | `web/public/data/sky.json` | seconds |
 | Globe relief (normal map) | `pip install -e ".[dem]" Pillow && python scripts/make_normal_map.py` | `web/public/textures/mars_normal.jpg` | 20 s |
@@ -31,6 +33,9 @@ Times are for 4 CPU cores. Every script prints what it wrote, and `--help` lists
 ```bash
 OBL="15 17.5 20 22.5 25.19 27.5 30 32.5 35 37.5 40 42.5 45"
 python scripts/run_freeze_thaw.py --out data/results/freeze_thaw_grid.npz \
+    --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
+# sensitivity case: the earlier, wetter water table
+python scripts/run_freeze_thaw.py --out data/results/freeze_thaw_grid_wet.npz --humidity wet \
     --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
 python scripts/run_freeze_thaw.py --out data/results/freeze_thaw_buried_0p02m.npz --buried-depth 0.02 \
     --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4

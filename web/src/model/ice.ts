@@ -3,8 +3,13 @@ export const G_MARS = 3.71;
 export const RHO_WATER = 1000;
 export const R_VAPOR = 461.5;
 export const M_CO2_OVER_H2O = 44.01 / 18.015;
-const OBL = [15, 20, 25, 30, 35, 40, 45];
-const COLUMN = [2, 5, 15, 40, 128, 300, 600];
+/** Water column [pr-µm] vs obliquity, as src/marsclimate/ice.py HUMIDITY_TABLES. "cb2007" is the default:
+ * Chamberlain & Boynton (2007) Table 2 with their present-orbit value at 25.19°. "wet" is the earlier assumption. */
+export const HUMIDITY_TABLES: Record<string, { obl: number[]; column: number[] }> = {
+  cb2007: { obl: [10, 15, 20, 25.19, 30, 35, 40, 45], column: [0.0087, 0.33, 4.0, 14.1, 100, 128, 110, 94] },
+  wet: { obl: [15, 20, 25, 30, 35, 40, 45], column: [2, 5, 15, 40, 128, 300, 600] },
+};
+export const DEFAULT_HUMIDITY = "cb2007";
 
 /** Saturation vapour pressure over ice [Pa] (Murphy & Koop 2005). */
 export const saturationPressure = (t: number): number =>
@@ -13,7 +18,10 @@ export const saturationPressure = (t: number): number =>
 export const saturationDensity = (t: number): number => saturationPressure(t) / (R_VAPOR * t);
 
 /** Assumed atmospheric water column [pr-µm] for an obliquity (log-linear, clamped like numpy.interp). */
-export function waterColumnForObliquity(obl: number): number {
+export function waterColumnForObliquity(obl: number, humidity: string = DEFAULT_HUMIDITY): number {
+  const table = HUMIDITY_TABLES[humidity];
+  if (!table) throw new RangeError(`unknown humidity table ${humidity}`);
+  const { obl: OBL, column: COLUMN } = table;
   if (obl <= OBL[0]) return COLUMN[0];
   if (obl >= OBL[OBL.length - 1]) return COLUMN[COLUMN.length - 1];
   let i = 0;

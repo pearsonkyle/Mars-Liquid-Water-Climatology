@@ -52,9 +52,13 @@ typical (0.5), dusty (1.0), storm (3.0); any τ from 0 to 10 can be given with `
 ## 4. Ground ice (`marsclimate.ice`)
 
 Saturation vapour pressure over ice is Murphy & Koop (2005). The near-surface water partial pressure is
-p_v = W × 10⁻⁶ ρ_w g (M_CO2 / M_H2O) for a well-mixed column W (precipitable microns). W rises with
-obliquity, log-linearly between assumed values (2 pr-µm at 15°, 15 at 25° (Smith 2002), 128 at 35°
-(Chamberlain & Boynton 2007), 600 at 45°); this table is the model's largest assumption.
+p_v = W × 10⁻⁶ ρ_w g (M_CO2 / M_H2O) for a well-mixed column W (precipitable microns). W follows
+Chamberlain & Boynton (2007, Table 2), log-linearly between their values: 0.33 pr-µm at 15°, 4 at 20°,
+14.1 at today's 25.19° (their present-orbit case, inside the observed 10-20 pr-µm of Smith 2002), 100 at
+30°, 128 at 35°, 110 at 40° and 94 at 45°. It peaks at 35° because the polar caps that supply the vapour
+shrink at higher tilt. This table is the model's largest assumption. The earlier, wetter table (2, 15, 128
+and 600 pr-µm at 15°, 25°, 35° and 45°) is kept as `--humidity wet`; it made ice stable at every latitude
+at 40-45° tilt, which no published model finds ([VALIDATION.md](VALIDATION.md)).
 
 The **equilibrium ice table** is the shallowest depth at which the annual-mean saturation vapour density of
 the dry column falls to the atmosphere's, ρ_atm = p_v / (R_v T̄_s) (Schorghofer & Aharonson 2005). A second
