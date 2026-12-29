@@ -45,3 +45,27 @@ def test_ring_medians_separate_centre_and_ring() -> None:
     window = np.where(r_px * km <= 3.0, 300.0, 150.0)  # at the equator, km is the same both ways
     centre, ring = fst.ring_medians(window, 0.0)
     assert centre == 300.0 and ring == 150.0
+
+
+def test_get_retries_a_cut_off_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    import http.client
+
+    calls = {"n": 0}
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self) -> bytes:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise http.client.IncompleteRead(b"x", 10)
+            return b"ok"
+
+    monkeypatch.setattr(fst.urllib.request, "urlopen", lambda url, timeout: Resp())
+    monkeypatch.setattr(fst.time, "sleep", lambda s: None)
+    assert fst._get("https://example.invalid/x") == b"ok"
+    assert calls["n"] == 2

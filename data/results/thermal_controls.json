@@ -1,0 +1,281 @@
+{
+ "published": [
+  {
+   "name": "Viking 1",
+   "kind": "landing site",
+   "lat": 22.697,
+   "lon": 311.778,
+   "published_dataset": "TES (orbit)",
+   "source": "Golombek et al. 2003 JGR 108(E12) 8072",
+   "published_ti": 320.0,
+   "published_lo": null,
+   "published_hi": null,
+   "tes_night": 303.0,
+   "tes_day": 270.0,
+   "themis": 467.342,
+   "albedo": 0.213
+  },
+  {
+   "name": "Viking 2",
+   "kind": "landing site",
+   "lat": 48.269,
+   "lon": 134.01,
+   "published_dataset": "TES (orbit)",
+   "source": "Golombek et al. 2003 JGR 108(E12) 8072",
+   "published_ti": 240.0,
+   "published_lo": null,
+   "published_hi": null,
+   "tes_night": 256.0,
+   "tes_day": 245.0,
+   "themis": 299.937,
+   "albedo": 0.236
+  },
+  {
+   "name": "Pathfinder",
+   "kind": "landing site",
+   "lat": 19.13,
+   "lon": 326.78,
+   "published_dataset": "TES (orbit)",
+   "source": "Golombek et al. 2003 JGR 108(E12) 8072",
+   "published_ti": 400.0,
+   "published_lo": null,
+   "published_hi": null,
+   "tes_night": 368.0,
+   "tes_day": 376.0,
+   "themis": 326.475,
+   "albedo": 0.179
+  },
+  {
+   "name": "Spirit",
+   "kind": "landing site",
+   "lat": -14.57,
+   "lon": 175.47,
+   "published_dataset": "THEMIS (orbit; TES 300)",
+   "source": "Jakosky et al. 2006 JGR 111 E08008",
+   "published_ti": 322.0,
+   "published_lo": null,
+   "published_hi": null,
+   "tes_night": 326.0,
+   "tes_day": 186.0,
+   "themis": 276.194,
+   "albedo": 0.223
+  },
+  {
+   "name": "Opportunity",
+   "kind": "landing site",
+   "lat": -1.95,
+   "lon": 354.47,
+   "published_dataset": "THEMIS (orbit; TES 222; Mini-TES about 225)",
+   "source": "Jakosky et al. 2006 JGR 111 E08008",
+   "published_ti": 220.0,
+   "published_lo": 210.0,
+   "published_hi": 230.0,
+   "tes_night": 158.0,
+   "tes_day": 109.0,
+   "themis": 225.988,
+   "albedo": 0.128
+  },
+  {
+   "name": "Curiosity",
+   "kind": "landing site",
+   "lat": -4.59,
+   "lon": 137.44,
+   "published_dataset": "THEMIS (orbit; REMS 340 at Bradbury)",
+   "source": "Fergason et al. 2012 SSR 170 739; Hamilton et al. 2014 JGR 119 745",
+   "published_ti": 370.0,
+   "published_lo": 340.0,
+   "published_hi": 402.0,
+   "tes_night": 351.0,
+   "tes_day": 393.0,
+   "themis": 532.061,
+   "albedo": 0.231
+  },
+  {
+   "name": "InSight",
+   "kind": "landing site",
+   "lat": 4.5,
+   "lon": 135.62,
+   "published_dataset": "THEMIS (orbit; TES about 230; HP3 radiometer 183 +- 25)",
+   "source": "Golombek et al. 2020 JGR 125 e2020JE006502; Spohn et al. 2024 GRL",
+   "published_ti": 166.0,
+   "published_lo": 145.0,
+   "published_hi": 185.0,
+   "tes_night": 221.0,
+   "tes_day": 196.0,
+   "themis": 174.595,
+   "albedo": 0.24
+  },
+  {
+   "name": "Phoenix",
+   "kind": "known shallow ice",
+   "lat": 68.22,
+   "lon": 234.25,
+   "published_dataset": "in situ dry soil (TECP) and MCS fit",
+   "source": "Mellon et al. 2009 JGR 114 E00E07; Zent et al. 2010 JGR 115 E00E14; Piqueux et al. 2019 GRL 46 14290",
+   "published_ti": 293.0,
+   "published_lo": 250.0,
+   "published_hi": 300.0,
+   "tes_night": 138.0,
+   "tes_day": 257.0,
+   "themis": null,
+   "albedo": 0.204,
+   "model_dry": 293.018,
+   "model_ice": 188.067,
+   "model_ice_lo": 315.506,
+   "model_ice_hi": 237.401,
+   "ice_depth_m": 0.046,
+   "model_dry_day": 292.966,
+   "model_ice_day": 414.339
+  },
+  {
+   "name": "North polar layered deposits",
+   "kind": "polar ice",
+   "lat": 79.0,
+   "lon": 320.0,
+   "published_dataset": "IRTM apparent (orbit)",
+   "source": "Paige et al. 1994 JGR 99 25959",
+   "published_ti": 565.0,
+   "published_lo": null,
+   "published_hi": null,
+   "tes_night": 947.0,
+   "tes_day": 2099.0,
+   "themis": null,
+   "albedo": 0.25
+  },
+  {
+   "name": "North polar residual cap",
+   "kind": "polar ice",
+   "lat": 86.5,
+   "lon": 0.0,
+   "published_dataset": "TES apparent (orbit)",
+   "source": "Bapst et al. 2019 JGR 124 1315",
+   "published_ti": 2038.0,
+   "published_lo": 1000.0,
+   "published_hi": 2200.0,
+   "tes_night": 3895.0,
+   "tes_day": 3555.0,
+   "themis": null,
+   "albedo": 0.316
+  }
+ ],
+ "exposures": {
+  "icy craters - ice-free craters": {
+   "themis_ti": {
+    "difference": 11.445,
+    "p": 0.894,
+    "n_a": 14,
+    "n_b": 34,
+    "n_bins": 6,
+    "median_a": 197.625,
+    "median_b": 168.063
+   },
+   "tes_ti_night": {
+    "difference": 23.759,
+    "p": 0.153,
+    "n_a": 30,
+    "n_b": 57,
+    "n_bins": 8,
+    "median_a": 187.5,
+    "median_b": 156.0
+   },
+   "tes_ti_day": {
+    "difference": 12.31,
+    "p": 0.44,
+    "n_a": 30,
+    "n_b": 57,
+    "n_bins": 8,
+    "median_a": 216.5,
+    "median_b": 164.0
+   },
+   "night_minus_day": {
+    "difference": 6.724,
+    "p": 0.419,
+    "n_a": 30,
+    "n_b": 57,
+    "n_bins": 8,
+    "median_a": -14.5,
+    "median_b": 2.0
+   }
+  },
+  "ice scarps - ice-free craters": {
+   "themis_ti": {
+    "difference": -96.705,
+    "p": 0.577,
+    "n_a": 6,
+    "n_b": 4,
+    "n_bins": 2,
+    "median_a": 294.526,
+    "median_b": 168.063
+   },
+   "tes_ti_night": {
+    "difference": 11.786,
+    "p": 0.616,
+    "n_a": 22,
+    "n_b": 11,
+    "n_bins": 3,
+    "median_a": 184.0,
+    "median_b": 156.0
+   },
+   "tes_ti_day": {
+    "difference": -26.857,
+    "p": 0.36,
+    "n_a": 22,
+    "n_b": 11,
+    "n_bins": 3,
+    "median_a": 174.0,
+    "median_b": 164.0
+   },
+   "night_minus_day": {
+    "difference": 34.857,
+    "p": 0.039,
+    "n_a": 22,
+    "n_b": 11,
+    "n_bins": 3,
+    "median_a": 17.0,
+    "median_b": 2.0
+   }
+  }
+ },
+ "ice_depth_signal": [
+  {
+   "ice_depth_m": 5.0,
+   "lat": 44.77,
+   "albedo": 0.243,
+   "dry_ti": 156.0,
+   "apparent_ti": 155.981,
+   "excess": 0.0
+  },
+  {
+   "ice_depth_m": 0.7,
+   "lat": 44.77,
+   "albedo": 0.243,
+   "dry_ti": 156.0,
+   "apparent_ti": 156.066,
+   "excess": 0.085
+  },
+  {
+   "ice_depth_m": 0.25,
+   "lat": 44.77,
+   "albedo": 0.243,
+   "dry_ti": 156.0,
+   "apparent_ti": 152.832,
+   "excess": -3.148
+  },
+  {
+   "ice_depth_m": 0.05,
+   "lat": 44.77,
+   "albedo": 0.243,
+   "dry_ti": 156.0,
+   "apparent_ti": 140.339,
+   "excess": -15.642
+  },
+  {
+   "ice_depth_m": 0.02,
+   "lat": 44.77,
+   "albedo": 0.243,
+   "dry_ti": 156.0,
+   "apparent_ti": 149.511,
+   "excess": -6.47
+  }
+ ]
+}

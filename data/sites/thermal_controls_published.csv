@@ -1,0 +1,11 @@
+name,kind,lat,lon,published_ti,published_ti_lo,published_ti_hi,published_dataset,ice_depth_m,ice_depth_lo_m,ice_depth_hi_m,source
+Viking 1,landing site,22.697,311.778,320,,,TES (orbit),,,,Golombek et al. 2003 JGR 108(E12) 8072
+Viking 2,landing site,48.269,134.010,240,,,TES (orbit),,,,Golombek et al. 2003 JGR 108(E12) 8072
+Pathfinder,landing site,19.13,326.78,400,,,TES (orbit),,,,Golombek et al. 2003 JGR 108(E12) 8072
+Spirit,landing site,-14.57,175.47,322,,,THEMIS (orbit; TES 300),,,,Jakosky et al. 2006 JGR 111 E08008
+Opportunity,landing site,-1.95,354.47,220,210,230,THEMIS (orbit; TES 222; Mini-TES about 225),,,,Jakosky et al. 2006 JGR 111 E08008
+Curiosity,landing site,-4.59,137.44,370,340,402,THEMIS (orbit; REMS 340 at Bradbury),,,,Fergason et al. 2012 SSR 170 739; Hamilton et al. 2014 JGR 119 745
+InSight,landing site,4.50,135.62,166,145,185,THEMIS (orbit; TES about 230; HP3 radiometer 183 +- 25),,,,Golombek et al. 2020 JGR 125 e2020JE006502; Spohn et al. 2024 GRL
+Phoenix,known shallow ice,68.22,234.25,293,250,300,in situ dry soil (TECP) and MCS fit,0.046,0.02,0.18,Mellon et al. 2009 JGR 114 E00E07; Zent et al. 2010 JGR 115 E00E14; Piqueux et al. 2019 GRL 46 14290
+North polar layered deposits,polar ice,79.0,320.0,565,,,IRTM apparent (orbit),0.0,,,Paige et al. 1994 JGR 99 25959
+North polar residual cap,polar ice,86.5,0.0,2038,1000,2200,TES apparent (orbit),0.0,,,Bapst et al. 2019 JGR 124 1315

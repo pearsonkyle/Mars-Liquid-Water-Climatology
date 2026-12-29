@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import http.client
 import sys
 import time
 import urllib.request
@@ -62,7 +63,7 @@ def _get(url: str, tries: int = 5) -> bytes:
         try:
             with urllib.request.urlopen(url, timeout=300) as resp:
                 return resp.read()
-        except OSError as err:
+        except (OSError, http.client.HTTPException) as err:  # a cut-off answer is retried too
             if k == tries - 1:
                 raise
             print(f"retry after {err}", flush=True)
