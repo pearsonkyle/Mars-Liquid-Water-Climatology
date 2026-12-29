@@ -3,21 +3,21 @@
   "source": "Vos et al. 2023, JGR Planets",
   "quantity": "ice margin at 35 deg obliquity, abs. latitude",
   "published": "equatorward of ~35 deg",
-  "model": 36.0,
+  "model": 35.5,
   "passes": true
  },
  {
   "source": "Vos et al. 2023, JGR Planets",
   "quantity": "ice margin at 15 deg obliquity, abs. latitude",
   "published": "about 60 deg",
-  "model": 70.0,
+  "model": 69.0,
   "passes": false
  },
  {
   "source": "Aharonson et al. 2026, Icarus",
   "quantity": "ice margin at 15 deg obliquity, abs. latitude (GCM humidity)",
   "published": "boundary reaches ~70 deg",
-  "model": 70.0,
+  "model": 69.0,
   "passes": true
  },
  {
@@ -45,7 +45,7 @@
   "source": "Phoenix lander (Smith et al. 2009)",
   "quantity": "ice-table depth at 68 N today (cm)",
   "published": "~5 cm",
-  "model": 42.9,
+  "model": 39.4,
   "passes": false
  }
 ]

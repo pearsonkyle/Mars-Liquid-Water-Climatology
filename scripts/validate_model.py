@@ -27,8 +27,11 @@ OUTRO = """
   Chamberlain & Boynton (2007) at 64-65 deg and Aharonson et al. (2026) near 70 deg. With C&B's very dry
   15-deg air (0.33 pr-um) the model gives 70 deg: it matches Aharonson et al. and misses Vos et al. Both rows
   are kept; the test requires a match to at least one.
-* **Ice-table depth at the Phoenix site** is too deep by about 8x. The model uses one global water
-  column, but northern summer air at 68 N holds much more vapour. Latitude- and season-dependent humidity
+* **Ice-table depth at the Phoenix site** is too deep. It is not the solver: MSIM with the same physics and
+  humidity agrees with the model (table below). The model uses one global water column, while northern summer
+  air at 68 N holds much more vapour, and sunlight reaches the ground with no attenuation in the nominal
+  (dust-free) runs; MSIM's standard atmosphere (Kieffer-style, 6% of sunlight lost per airmass) puts the ice
+  about half as deep with the same humidity. Latitude- and season-dependent humidity
   (from the Mars Climate Database) is the next fix; it moves the absolute depths, not the margin's shape.
 * **Present-day ice edge.** For the same reason, today's model keeps ice within 1 m only poleward of about
   57°N, while new impact craters have exposed ice at 39°N (Dundas et al. 2014) and 35°N (Posiolova et al.
@@ -39,7 +42,7 @@ OUTRO = """
 | Component | Check | Against | Kind |
 | --- | --- | --- | --- |
 | Orbit (`orbit.py`) | declination at solstice = obliquity; perihelion and aphelion distances; Ls rises monotonically over a year | analytic values | independent |
-| Thermal model (`thermal.py`) | tridiagonal solver equals a dense solve; polar night holds the CO2 frost point; equatorial temperatures in the observed range | linear algebra; CO2 frost point; observed range | partly independent |
+| Thermal model (`thermal.py`) | surface, 12 m and ice-table depth against Schorghofer's MSIM run to equilibrium (table below); tridiagonal solver equals a dense solve; polar night holds the CO2 frost point | another code; linear algebra; CO2 frost point | independent |
 | Dust (`dust.py`) | clear sky, Beer-Lambert, conservative scattering, energy budget (table below) | exact limits | independent |
 | Vapour pressure (`ice.py`) | 611.65 Pa at 273.16 K | the triple point | independent |
 | Equilibrium ice table (`ice.py`) | margin at 15° and 35° tilt, swing, mantle reach, Phoenix depth (table above) | published results | independent; 5 of 7 pass |
@@ -48,9 +51,49 @@ OUTRO = """
 | Obliquity history (`history.py`) | reads La2004 format; perihelion blend limits; totals over a constant orbit | constructed cases | internal |
 | Elevation (`elevation.py`, `spots.py`) | pressure scale height; pore-ice water; lower ground keeps more ice | analytic values | internal |
 | Browser model (`web/src/model/`) | equals the Python model to 1e-6 K in four cases, including ice depth and crossing counts | the Python model | port check |
+| Crater ages on the timeline (`scripts/export_ages.py`) | the 22 ages of Morgan et al. (2025) Table 1 copied as published (`tests/test_export_ages.py`); Mars-Crater-Classifier recomputes all 22 from the paper's counts, diameter ranges and areas to within 3.7% | published values; another code | independent |
+| Brain terrain tiles on the ground (`scripts/terrain_thermal.py`) | pixel to latitude and longitude reproduces the label's own bounding box to 2e-5 deg; the mask's size matches the classifier's tiling (`tests/test_terrain_thermal.py`) | the PDS label | independent |
+| Buried-ice signature in night-time inertia (`scripts/ice_signature.py`) | deep ice reads as the dry soil; surface ice reads as ice (a half-space's surface temperature depends only on its inertia); ice 1 cm down raises and ice 5 cm down lowers the apparent inertia, as the analytic two-layer admittance does | analytic limits and solution | independent |
+| THEMIS night images (`scripts/themis_seasons.py`) | the sinusoidal projection reproduces the PDS label's bounding box (3e-3 deg); tile assignment and means on constructed images | the PDS label; constructed cases | independent / internal |
+| Seasonal templates (`scripts/season_signature.py`) | a less inert surface is colder before dawn, ice 1 cm down warmer, ice 2 m down no different; one-factor chi-square on constructed groups | physical limits; constructed cases | internal |
+| Regional water proxies (`scripts/regional_water.py`) | latitude weights, weighted median, cell bootstrap, ring sampling on constructed cases | constructed cases | internal |
 | Brain terrain detections (Mars-Brain-Coral-Network) | 448 images vetted by eye: 78% of stronger candidates and 24-39% of weaker ones real | human vetting | independent |
 
 "Internal" checks only show the code does what this document says; they do not show the physics is right.
+
+## Thermal solver against another code (tests/test_thermal.py)
+
+Schorghofer's MSIM (github.com/nschorgh/MSIM: `conductionQ`, `conductionT`, `generalorbit`, Crank-Nicolson,
+80 nodes, 48 steps a sol), driven with this model's physics (no attenuation, IR 4% of noon sunlight,
+emissivity 0.95, CO2 frost at 147 K and albedo 0.6, rho c 1.2e6, 12 m column) and run until the bottom
+temperature changed by less than 1e-4 K a year (121 to 184 Mars years). Present orbit, thermal inertia 250,
+albedo 0.25, vapour 0.141 Pa. Our run: 4 years, 40 nodes, 48 steps a sol.
+
+| Latitude | Mean surface T, MSIM / ours (K) | 12 m T, MSIM / ours (K) | Ice table, MSIM / ours (m) |
+| --- | --- | --- | --- |
+| 55 N | 193.67 / 193.57 | 193.68 / 193.57 | 0.975 / 0.978 |
+| 60 N | 186.12 / 185.95 | 186.13 / 185.96 | 0.575 / 0.596 |
+| 68 N | 176.07 / 175.79 | 176.07 / 175.85 | 0.333 / 0.374 |
+| 60 S | 180.10 / 179.82 | 180.08 / 179.81 | 0.564 / 0.615 |
+
+Before version 0.4.0 the deep ground kept its starting guess (radiative equilibrium with the mean sunlight,
+which ignores CO2 frost): after the 4-year runs the 12 m temperature was 199.4 K at 55 N and 188.7 K at 68 N,
+5.7 and 12.6 K too warm, and the ice table 19% and 23% too deep. `run_model` now shifts each node to the
+surface's annual mean at the end of every spin-up year (`equilibrate=True`), and the grids were rebuilt.
+The ice-table depth is the most resolution-sensitive number: 80 nodes and 96 steps a sol bring ours within
+1-5% of MSIM.
+
+| Same comparison, MSIM's standard atmosphere | Mean surface T (K) | Ice table (m) |
+| --- | --- | --- |
+| 55 N | 188.18 | 0.562 |
+| 60 N | 180.86 | 0.340 |
+| 68 N | 171.12 | 0.171 |
+| 60 S | 175.59 | 0.405 |
+
+MSIM's standard flux (`flux_mars77`: sunlight times 0.94^(1/mu), 1% diffuse, an IR floor of 4% of
+sigma 150^4 in polar night) is 5 K colder and puts the ice table at about half the depth. Our nominal runs
+use no attenuation; the dust runs (docs/DUST.md) use a two-stream dust layer with a thermal glow that warms
+the mean instead. Which is closer to Mars is not settled here (see Not validated).
 
 ## Dust radiative transfer (tests/test_dust.py)
 
@@ -67,6 +110,13 @@ The two-stream solver is checked against limits with exact answers, not against 
 
 ## Not validated
 
+* **The nominal atmosphere.** With no attenuation of sunlight the nominal runs are warmer than MSIM's
+  standard (Kieffer-style) atmosphere by 5 K in the annual mean and put ice about twice as deep. Neither has
+  been compared with measured surface temperatures (TES, THEMIS, the landers).
+* **The frost-point cap on surface humidity.** MSIM caps the vapour density above the ground at saturation
+  over the surface (`min(psv(Ts), p_frost)/Ts`), which deepens its ice table (68 N: 0.63 m with our
+  physics); this model does not cap it.
+
 * **The dust's thermal glow** (half the absorbed sunlight and the absorbed surface emission, re-emitted
   down at once, no heat capacity) is a one-layer grey approximation. Its strength depends on
   `ir_ratio` (thermal / visible opacity, 0.25 by default), which is chosen, not fitted. It has not
@@ -75,6 +125,14 @@ The two-stream solver is checked against limits with exact answers, not against 
   and planet.
 * **The obliquity history** blends a model grid (obliquity interpolation, two perihelion seasons) rather
   than re-running the model at every step. The blend has not been compared with a full re-run.
+* **The buried-ice calibration** (`docs/SITES.md`) is one latitude, one dry inertia over ice of TI 2000, and
+  4 AM over today's orbit. The analytic check is linear and sinusoidal; the model's apparent inertias at 1-5 cm
+  differ from it by 10-60 units (radiation is non-linear and the year adds a seasonal wave), with the same signs.
+  Not compared with THEMIS temperatures of a known ice site (e.g. the Phoenix landing site).
+* **Crater ages from our own detector.** The timeline shows Morgan et al. (2025)'s published ages only.
+  `export_ages.py --extra` takes a table of new ages in the same columns, but the classifier's counts are
+  not yet reliable for dating (Mars-Crater-Classifier, docs/VALIDATION.md). A crater age dates the unit's
+  surface, not when its brain terrain formed.
 * **Freeze-thaw at 250 K** marks where thin films and brines could be mobile; it is a threshold, not a
   model of liquid water.
 """
@@ -102,12 +160,15 @@ def surface_melting_section(path: Path) -> str:
         lines.append(f"| {r['case']} | {r['lat']:.0f}°N | {r['surface_max_K']:.1f} | {r['sols_above_273']} | "
                      f"{fmt(r['pressure_Pa'], '.0f')} | {fmt(r['ice_table_m'], '.2f')} | "
                      f"{fmt(r['ice_table_max_K'], '.1f')} | {fmt(r['ice_2cm_max_K'], '.1f')} |")
-    it = [r["ice_table_max_K"] for r in data["rows"] if r["ice_table_max_K"] is not None]
-    bur = [r["ice_2cm_max_K"] for r in data["rows"] if r["ice_2cm_max_K"] is not None]
+    rows = data["rows"]
+    sols40 = [r["sols_above_273"] for r in rows if r["lat"] == 40]
+    it = [r["ice_table_max_K"] for r in rows if r["ice_table_max_K"] is not None]
+    bur = [r["ice_2cm_max_K"] for r in rows if r["ice_2cm_max_K"] is not None]
     it_lo, it_hi, b_lo, b_hi = min(it), max(it), min(bur), max(bur)
     lines += [
         "",
-        "**Reading it.** At 40°N the surface passes 273 K on 141 to 265 sols a year in all four runs, and the band's",
+        f"**Reading it.** At 40°N the surface passes 273 K on {min(sols40)} to {max(sols40)} sols a year in all four "
+        "runs, and the band's",
         "mean pressure (about 760 Pa) is above the triple point, so the paper's surface criterion is met there even",
         "today, as the paper and Haberle et al. (2001) find for much of the planet. Ice does not share that warmth:",
         f"the equilibrium ice table peaks at {it_lo:.0f}-{it_hi:.0f} K where it exists, and ice placed 2 cm down"
@@ -150,6 +211,7 @@ def ice_boundary_section(path: Path) -> str:
         lines.append(f"| {r['obliquity']:.1f}° | {lim(a['north_limit'])} / {lim(a['south_limit'])} | "
                      f"{lim(b['north_limit'])} / {lim(b['south_limit'])} | {lim(c['north_limit'])} / "
                      f"{lim(c['south_limit'])} | {r['model_water_pr_um']:g} / {c['water_pr_um']:g} | {wet} |")
+    today = min(data["rows"], key=lambda r: abs(r["obliquity"] - 25.19))
     same = [r for r in data["rows"] if abs(r["model_water_pr_um"] - r["cb2007"]["water_pr_um"]) < 1e-6]
     dn = [r["model"]["ls251"]["north_limit"] - r["cb2007"]["north_limit"] for r in same]
     ds = [abs(abs(r["model"]["ls251"]["south_limit"]) - abs(r["cb2007"]["south_limit"])) for r in same]
@@ -160,7 +222,10 @@ def ice_boundary_section(path: Path) -> str:
         "map real albedo, thermal inertia and elevation, and the low, dark northern plains hold ice farther",
         "south; this grid is one zonal surface at the datum (the elevation table, `ice_table_elevation.npz`,",
         "moves the northern edge 1-3° south at -4 km below 30° tilt and 5-7° south from 30° up). Today the model puts the limit at",
-        "54°N / 50°S; C&B give 47°N / 46°S and the GCM-coupled model of Aharonson et al. (2026, Icarus 444,",
+        f"{lim(today['model']['ls251']['north_limit'])}N / {lim(today['model']['ls251']['south_limit'])}S; C&B give "
+        f"{lim(data['cb2007_present']['north_limit'])}N / {lim(data['cb2007_present']['south_limit'])}S (their "
+        "present orbit) and the GCM-coupled model of "
+        "Aharonson et al. (2026, Icarus 444,",
         "116772) about 58° in both hemispheres. With the wet table, ice was stable at every latitude at 40-45°",
         "tilt, which neither published model finds.",
         "",

@@ -26,6 +26,8 @@ export interface RunOptions {
   stepsPerSol?: number;
   probeDepth?: number | null;
   thresholds?: number[];
+  /** shift each node to the surface's annual mean after every spin-up year (as marsclimate.thermal) */
+  equilibrate?: boolean;
 }
 
 export interface RunResult {
@@ -60,6 +62,7 @@ export function runModel(orbit: OrbitParams, col: ColumnParams, opts: RunOptions
   const years = opts.years ?? 3;
   const sps = opts.stepsPerSol ?? 48;
   const thresholds = opts.thresholds ?? [273, 250];
+  const equilibrate = opts.equilibrate ?? true;
   if (years < 1 || sps < 4) throw new RangeError("need at least one year and four steps per sol");
   const iceTI = col.iceThermalInertia ?? 2000;
   const eps = col.emissivity ?? 0.95;
@@ -137,6 +140,7 @@ export function runModel(orbit: OrbitParams, col: ColumnParams, opts: RunOptions
   let prevProbe = 0;
   for (let year = 0; year < years; year++) {
     const last = year === years - 1;
+    const yearSum = new Float64Array(n1);
     if (last && probeIdx >= 0) prevProbe = temp[probeIdx];
     for (let j = 0; j < stepsYear; j++) {
       const flux = fluxY[j];
@@ -181,6 +185,7 @@ export function runModel(orbit: OrbitParams, col: ColumnParams, opts: RunOptions
         temp[0] = tCo2 + leftover / (cap[0] * dt);
         frost = Math.max(frostNew, 0);
       }
+      for (let i = 0; i < n1; i++) yearSum[i] += temp[i];
       if (last) {
         const ts = temp[0];
         if (ts < out.smin) out.smin = ts;
@@ -207,6 +212,10 @@ export function runModel(orbit: OrbitParams, col: ColumnParams, opts: RunOptions
           prevProbe = tp;
         }
       }
+    }
+    if (equilibrate && !last) {
+      // the deep ground relaxes over tens of Mars years; start the next year at the equilibrium mean
+      for (let i = 0; i < n1; i++) temp[i] += (yearSum[0] - yearSum[i]) / stepsYear;
     }
   }
   const tMean = out.tsum.map((v) => v / stepsYear);

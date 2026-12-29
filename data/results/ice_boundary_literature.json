@@ -7,8 +7,8 @@
    "model_water_pr_um": 0.33,
    "model": {
     "ls251": {
-     "north_limit": 69.0,
-     "south_limit": -67.0,
+     "north_limit": 67.0,
+     "south_limit": -64.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -23,8 +23,8 @@
      }
     },
     "ls71": {
-     "north_limit": 67.0,
-     "south_limit": -68.0,
+     "north_limit": 64.0,
+     "south_limit": -67.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -47,8 +47,8 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 64.0,
-    "south_limit": -61.0,
+    "north_limit": 63.0,
+    "south_limit": -59.0,
     "water_pr_um": 2.0,
     "north_band": {
      "icy": 0,
@@ -69,8 +69,8 @@
    "model_water_pr_um": 4.0,
    "model": {
     "ls251": {
-     "north_limit": 61.0,
-     "south_limit": -57.0,
+     "north_limit": 59.0,
+     "south_limit": -55.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -85,8 +85,8 @@
      }
     },
     "ls71": {
-     "north_limit": 58.0,
-     "south_limit": -60.0,
+     "north_limit": 55.0,
+     "south_limit": -59.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -109,8 +109,8 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 60.0,
-    "south_limit": -56.0,
+    "north_limit": 58.0,
+    "south_limit": -54.0,
     "water_pr_um": 5.0,
     "north_band": {
      "icy": 0,
@@ -131,8 +131,8 @@
    "model_water_pr_um": 14.1,
    "model": {
     "ls251": {
-     "north_limit": 54.0,
-     "south_limit": -50.0,
+     "north_limit": 53.0,
+     "south_limit": -47.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -140,15 +140,15 @@
       "z_max": null
      },
      "south_band": {
-      "icy": 0,
+      "icy": 3,
       "of": 20,
-      "z_min": null,
-      "z_max": null
+      "z_min": 1.429984484172486,
+      "z_max": 3.394758440353445
      }
     },
     "ls71": {
-     "north_limit": 51.0,
-     "south_limit": -54.0,
+     "north_limit": 47.0,
+     "south_limit": -53.0,
      "north_band": {
       "icy": 0,
       "of": 12,
@@ -171,8 +171,8 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 54.0,
-    "south_limit": -49.0,
+    "north_limit": 52.0,
+    "south_limit": -47.0,
     "water_pr_um": 15.57,
     "north_band": {
      "icy": 0,
@@ -181,10 +181,10 @@
      "z_max": null
     },
     "south_band": {
-     "icy": 1,
+     "icy": 3,
      "of": 20,
-     "z_min": 1.9568545757027087,
-     "z_max": 1.9568545757027087
+     "z_min": 1.3193755080338834,
+     "z_max": 2.183234128373505
     }
    }
   },
@@ -194,34 +194,34 @@
    "model": {
     "ls251": {
      "north_limit": 38.0,
-     "south_limit": -34.0,
+     "south_limit": -33.0,
      "north_band": {
       "icy": 8,
       "of": 12,
-      "z_min": 0.6552566303742362,
-      "z_max": 8.338647214284135
+      "z_min": 0.628289680017908,
+      "z_max": 2.2685789654751134
      },
      "south_band": {
-      "icy": 16,
+      "icy": 17,
       "of": 20,
-      "z_min": 0.5281922073090602,
-      "z_max": 2.3177459270384544
+      "z_min": 0.49698692812795436,
+      "z_max": 1.9482194772034982
      }
     },
     "ls71": {
-     "north_limit": 35.0,
+     "north_limit": 33.0,
      "south_limit": -38.0,
      "north_band": {
-      "icy": 11,
+      "icy": 12,
       "of": 12,
-      "z_min": 0.6612791413385662,
-      "z_max": 1.9954876387434881
+      "z_min": 0.6011752006168581,
+      "z_max": 1.5405332119221633
      },
      "south_band": {
       "icy": 12,
       "of": 20,
-      "z_min": 0.4240408102227618,
-      "z_max": 1.858443376247238
+      "z_min": 0.4066378295351259,
+      "z_max": 2.433564962374648
      }
     }
    },
@@ -233,8 +233,8 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 47.0,
-    "south_limit": -42.0,
+    "north_limit": 46.0,
+    "south_limit": -41.0,
     "water_pr_um": 40.0,
     "north_band": {
      "icy": 0,
@@ -243,10 +243,10 @@
      "z_max": null
     },
     "south_band": {
-     "icy": 8,
+     "icy": 9,
      "of": 20,
-     "z_min": 0.8390061294326089,
-     "z_max": 1.7749845938720064
+     "z_min": 0.7632591328160553,
+     "z_max": 1.8647250721751163
     }
    }
   },
@@ -255,35 +255,35 @@
    "model_water_pr_um": 128.0,
    "model": {
     "ls251": {
-     "north_limit": 34.0,
-     "south_limit": -29.0,
+     "north_limit": 33.0,
+     "south_limit": -27.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.5021871598159423,
-      "z_max": 1.605499570477191
+      "z_min": 0.46062067762931314,
+      "z_max": 1.430771069092127
      },
      "south_band": {
       "icy": 20,
       "of": 20,
-      "z_min": 0.5093833542702972,
-      "z_max": 1.4807244072094428
+      "z_min": 0.47535761303222834,
+      "z_max": 1.2788577198849393
      }
     },
     "ls71": {
-     "north_limit": 30.0,
+     "north_limit": 27.0,
      "south_limit": -33.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.5915339929604145,
-      "z_max": 1.1131977972880438
+      "z_min": 0.5227717099709006,
+      "z_max": 0.9715238352302049
      },
      "south_band": {
       "icy": 17,
       "of": 20,
-      "z_min": 0.4038619827049059,
-      "z_max": 1.9018904846480065
+      "z_min": 0.3806121075965783,
+      "z_max": 2.383701456007156
      }
     }
    },
@@ -295,20 +295,20 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 34.0,
-    "south_limit": -29.0,
+    "north_limit": 33.0,
+    "south_limit": -27.0,
     "water_pr_um": 128.0,
     "north_band": {
      "icy": 12,
      "of": 12,
-     "z_min": 0.5021871598159423,
-     "z_max": 1.605499570477191
+     "z_min": 0.46062067762931314,
+     "z_max": 1.430771069092127
     },
     "south_band": {
      "icy": 20,
      "of": 20,
-     "z_min": 0.5093833542702972,
-     "z_max": 1.4807244072094428
+     "z_min": 0.47535761303222834,
+     "z_max": 1.2788577198849393
     }
    }
   },
@@ -317,35 +317,35 @@
    "model_water_pr_um": 110.0,
    "model": {
     "ls251": {
-     "north_limit": 34.0,
-     "south_limit": -28.0,
+     "north_limit": 32.0,
+     "south_limit": -25.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.6251363348454508,
-      "z_max": 1.6106582947833692
+      "z_min": 0.5566248871873873,
+      "z_max": 1.324133965956126
      },
      "south_band": {
       "icy": 20,
       "of": 20,
-      "z_min": 0.603015516242393,
-      "z_max": 1.3858138720622513
+      "z_min": 0.5479210050008851,
+      "z_max": 1.2117909910716376
      }
     },
     "ls71": {
-     "north_limit": 29.0,
-     "south_limit": -33.0,
+     "north_limit": 25.0,
+     "south_limit": -32.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.6553456922856965,
-      "z_max": 0.9768226554627194
+      "z_min": 0.5871384079266871,
+      "z_max": 0.8244561279747677
      },
      "south_band": {
-      "icy": 17,
+      "icy": 18,
       "of": 20,
-      "z_min": 0.5415272163587186,
-      "z_max": 1.756013322228155
+      "z_min": 0.5025376323171313,
+      "z_max": 2.86445733667186
      }
     }
    },
@@ -357,20 +357,20 @@
    },
    "sensitivity": {
     "humidity": "wet",
-    "north_limit": 0.0,
+    "north_limit": 8.0,
     "south_limit": 0.0,
     "water_pr_um": 300.0,
     "north_band": {
      "icy": 12,
      "of": 12,
-     "z_min": 0.22267833873629195,
-     "z_max": 0.25558091203364514
+     "z_min": 0.20521268733255343,
+     "z_max": 0.24686502522156556
     },
     "south_band": {
      "icy": 20,
      "of": 20,
-     "z_min": 0.37707422526448736,
-     "z_max": 0.546726028614062
+     "z_min": 0.35052283482557267,
+     "z_max": 0.5233059412071843
     }
    }
   },
@@ -379,35 +379,35 @@
    "model_water_pr_um": 94.0,
    "model": {
     "ls251": {
-     "north_limit": 33.0,
-     "south_limit": -26.0,
+     "north_limit": 31.0,
+     "south_limit": -23.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.7623211647309902,
-      "z_max": 1.23765784377991
+      "z_min": 0.6559995604999739,
+      "z_max": 1.0189323034676456
      },
      "south_band": {
       "icy": 20,
       "of": 20,
-      "z_min": 0.7143656638531285,
-      "z_max": 1.093321005964293
+      "z_min": 0.6418507544675444,
+      "z_max": 0.9556374321520591
      }
     },
     "ls71": {
-     "north_limit": 27.0,
-     "south_limit": -32.0,
+     "north_limit": 23.0,
+     "south_limit": -31.0,
      "north_band": {
       "icy": 12,
       "of": 12,
-      "z_min": 0.7533680907720477,
-      "z_max": 0.9568897038343123
+      "z_min": 0.6477826970095564,
+      "z_max": 0.8018414926832107
      },
      "south_band": {
-      "icy": 18,
+      "icy": 19,
       "of": 20,
-      "z_min": 0.7121916486453079,
-      "z_max": 1.5685514055452066
+      "z_min": 0.642354488541308,
+      "z_max": 2.0935609578628047
      }
     }
    },
@@ -425,14 +425,14 @@
     "north_band": {
      "icy": 12,
      "of": 12,
-     "z_min": 0.05389611556330782,
-     "z_max": 0.10455347778162544
+     "z_min": 0.053360181607894686,
+     "z_max": 0.09738954267585734
     },
     "south_band": {
      "icy": 20,
      "of": 20,
-     "z_min": 0.24785003735103645,
-     "z_max": 0.3148902693588111
+     "z_min": 0.23562026355997312,
+     "z_max": 0.2963804223682645
     }
    }
   }
