@@ -211,6 +211,7 @@ def ice_boundary_section(path: Path) -> str:
         lines.append(f"| {r['obliquity']:.1f}° | {lim(a['north_limit'])} / {lim(a['south_limit'])} | "
                      f"{lim(b['north_limit'])} / {lim(b['south_limit'])} | {lim(c['north_limit'])} / "
                      f"{lim(c['south_limit'])} | {r['model_water_pr_um']:g} / {c['water_pr_um']:g} | {wet} |")
+    today = min(data["rows"], key=lambda r: abs(r["obliquity"] - 25.19))
     same = [r for r in data["rows"] if abs(r["model_water_pr_um"] - r["cb2007"]["water_pr_um"]) < 1e-6]
     dn = [r["model"]["ls251"]["north_limit"] - r["cb2007"]["north_limit"] for r in same]
     ds = [abs(abs(r["model"]["ls251"]["south_limit"]) - abs(r["cb2007"]["south_limit"])) for r in same]
@@ -221,7 +222,10 @@ def ice_boundary_section(path: Path) -> str:
         "map real albedo, thermal inertia and elevation, and the low, dark northern plains hold ice farther",
         "south; this grid is one zonal surface at the datum (the elevation table, `ice_table_elevation.npz`,",
         "moves the northern edge 1-3° south at -4 km below 30° tilt and 5-7° south from 30° up). Today the model puts the limit at",
-        "54°N / 50°S; C&B give 47°N / 46°S and the GCM-coupled model of Aharonson et al. (2026, Icarus 444,",
+        f"{lim(today['model']['ls251']['north_limit'])}N / {lim(today['model']['ls251']['south_limit'])}S; C&B give "
+        f"{lim(data['cb2007_present']['north_limit'])}N / {lim(data['cb2007_present']['south_limit'])}S (their "
+        "present orbit) and the GCM-coupled model of "
+        "Aharonson et al. (2026, Icarus 444,",
         "116772) about 58° in both hemispheres. With the wet table, ice was stable at every latitude at 40-45°",
         "tilt, which neither published model finds.",
         "",

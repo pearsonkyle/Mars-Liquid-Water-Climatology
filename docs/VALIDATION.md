@@ -186,7 +186,7 @@ sensitivity case (`data/results/freeze_thaw_grid_wet.npz`).
 map real albedo, thermal inertia and elevation, and the low, dark northern plains hold ice farther
 south; this grid is one zonal surface at the datum (the elevation table, `ice_table_elevation.npz`,
 moves the northern edge 1-3° south at -4 km below 30° tilt and 5-7° south from 30° up). Today the model puts the limit at
-54°N / 50°S; C&B give 47°N / 46°S and the GCM-coupled model of Aharonson et al. (2026, Icarus 444,
+53°N / 47°S; C&B give 47°N / 46°S (their present orbit) and the GCM-coupled model of Aharonson et al. (2026, Icarus 444,
 116772) about 58° in both hemispheres. With the wet table, ice was stable at every latitude at 40-45°
 tilt, which neither published model finds.
 
