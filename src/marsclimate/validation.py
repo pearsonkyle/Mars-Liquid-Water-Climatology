@@ -52,6 +52,8 @@ def run_benchmarks(grid: dict[str, NDArray]) -> list[Benchmark]:
                   "equatorward of ~35 deg", 30.0, 40.0, high_obl),
         Benchmark("Vos et al. 2023, JGR Planets", "ice margin at 15 deg obliquity, abs. latitude",
                   "about 60 deg", 55.0, 66.0, low_obl),
+        Benchmark("Aharonson et al. 2026, Icarus", "ice margin at 15 deg obliquity, abs. latitude (GCM humidity)",
+                  "boundary reaches ~70 deg", 65.0, 75.0, low_obl),
         Benchmark("Schorghofer 2007; Schorghofer & Forget 2012", "swing of the margin, 15 vs 35 deg obliquity (deg)",
                   "~35 deg (between ~30 and ~65)", 25.0, 45.0, edge_at(15) - edge_at(35)),
         Benchmark("Chamberlain & Boynton 2007, JGR", "northern limit shift for 25 -> 30 deg obliquity",

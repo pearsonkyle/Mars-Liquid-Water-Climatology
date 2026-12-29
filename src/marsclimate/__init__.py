@@ -14,4 +14,4 @@ validation  Benchmarks against published ice-table results.
 frames      The star sky in the explorer's frame (orbit north +y, Sun at Ls 90 on +x).
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
