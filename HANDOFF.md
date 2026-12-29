@@ -17,8 +17,8 @@ State as of 2026-12-29 (version 0.5.0).
 - 0.5.0 joins that spin-up fix with main's Chamberlain & Boynton (2007) water vapour (PR 10); every grid, the
   dust runs, the history, the site runs, VALIDATION.md, SITES.md and the web reference were rebuilt with both.
   The band totals depend on the spin-up, not on the humidity. The explorer's `ice.json`, `maps.json` and
-  `history.json` are exported in Mars-Brain-Coral-Network from grids without the spin-up fix: re-export them
-  there from these grids.
+  `history.json` are exported in Mars-Brain-Coral-Network (`scripts/export_web_data.py`, `export_spots.py`,
+  `export_history.py`) from these grids and copied here.
 
 ## Not done yet
 - Nominal atmosphere: no attenuation of sunlight. MSIM's standard (Kieffer-style) atmosphere is 5 K colder
