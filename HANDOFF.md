@@ -1,6 +1,6 @@
 # Handoff
 
-State as of 2026-12-16 (version 0.4.0).
+State as of 2026-12-29 (version 0.5.0).
 
 ## What exists
 - The website in `web/` (Explore, Analyze, Methods), deployed to GitHub Pages by `.github/workflows/pages.yml` from `main`.
@@ -14,6 +14,11 @@ State as of 2026-12-16 (version 0.4.0).
   ground was not spun up, which left high latitudes up to 13 K too warm at 12 m and the ice table up to 23%
   too deep. 0.4.0 shifts the column to the surface's annual mean after each spin-up year and is checked
   against Schorghofer's MSIM (docs/VALIDATION.md); the grids were rebuilt.
+- 0.5.0 joins that spin-up fix with main's Chamberlain & Boynton (2007) water vapour (PR 10); every grid, the
+  dust runs, the history, the site runs, VALIDATION.md, SITES.md and the web reference were rebuilt with both.
+  The band totals depend on the spin-up, not on the humidity. The explorer's `ice.json`, `maps.json` and
+  `history.json` are exported in Mars-Brain-Coral-Network from grids without the spin-up fix: re-export them
+  there from these grids.
 
 ## Not done yet
 - Nominal atmosphere: no attenuation of sunlight. MSIM's standard (Kieffer-style) atmosphere is 5 K colder

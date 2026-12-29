@@ -23,16 +23,16 @@ Sites at 30-50° latitude; the vapour column scales with obliquity and with each
 
 | Obliquity | Perihelion | Ice within 1 m, confirmed / rejected | same with TI 250, A 0.25 | 250 K crossings at 2 cm, confirmed / rejected | same with TI 250, A 0.25 | 2 cm ice peak, own minus uniform (K) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 25.19° | Ls 71 (northern summer) | 5% / 20% | 0% / 0% | 0% / 0% | 0% / 0% | -4.8 |
-| 25.19° | Ls 251 (southern summer, as today) | 1% / 6% | 0% / 0% | 0% / 0% | 0% / 0% | -3.0 |
-| 30° | Ls 71 (northern summer) | 47% / 44% | 12% / 20% | 0% / 0% | 0% / 0% | -5.0 |
-| 30° | Ls 251 (southern summer, as today) | 20% / 29% | 0% / 1% | 0% / 0% | 0% / 0% | -3.1 |
+| 25.19° | Ls 71 (northern summer) | 5% / 15% | 0% / 0% | 0% / 0% | 0% / 0% | -4.8 |
+| 25.19° | Ls 251 (southern summer, as today) | 1% / 5% | 0% / 0% | 0% / 0% | 0% / 0% | -3.0 |
+| 30° | Ls 71 (northern summer) | 69% / 71% | 91% / 66% | 3% / 8% | 0% / 0% | -5.0 |
+| 30° | Ls 251 (southern summer, as today) | 64% / 62% | 78% / 48% | 0% / 0% | 0% / 0% | -3.1 |
 | 35° | Ls 71 (northern summer) | 80% / 75% | 99% / 95% | 16% / 12% | 0% / 0% | -5.2 |
 | 35° | Ls 251 (southern summer, as today) | 73% / 74% | 99% / 85% | 0% / 1% | 0% / 0% | -3.3 |
-| 40° | Ls 71 (northern summer) | 90% / 91% | 100% / 100% | 30% / 20% | 55% / 32% | -5.4 |
-| 40° | Ls 251 (southern summer, as today) | 93% / 94% | 100% / 100% | 2% / 12% | 1% / 5% | -3.3 |
+| 40° | Ls 71 (northern summer) | 80% / 78% | 99% / 96% | 22% / 16% | 55% / 32% | -5.4 |
+| 40° | Ls 251 (southern summer, as today) | 75% / 75% | 99% / 81% | 0% / 1% | 1% / 5% | -3.3 |
 
-The measured surfaces are mostly below the grid's thermal inertia of 250 (median about 200) and a little darker. Lower inertia lets the annual mean fall and the ice table rise, so ice reaches within 1 m at lower obliquity than with the grid's surface (at 30°: about half the sites instead of a sixth), and crossings start at 35° rather than 40°. The same surfaces keep the ice 2 cm down 3-5 K cooler at its peak, so at 40° fewer sites cross 250 K than with the grid's surface. Confirmed and rejected images get similar answers; where they differ (40°, northern-summer perihelion: 30% against 20%) the uniform surface shows the same gap, so it comes from where the images are, not from their surfaces.
+The measured surfaces have a median thermal inertia of 199 and albedo 0.24, against the grid's 250 and 0.25. At 30° obliquity (northern-summer perihelion) ice is within 1 m at 69% of confirmed sites with their own surface and 91% with the grid's. With the dry Chamberlain & Boynton (2007) air the ice table sits near 1 m in these bands, so small changes of surface move sites across that line in both directions; which of inertia and albedo does it has not been separated. Ice 2 cm down first crosses 250 K at 30° with the sites' own surfaces and at 40° with the grid's; at 40° 22% of confirmed sites cross (rejected 16%) against 55% with the grid's surface, because the measured surfaces keep that ice a few kelvin cooler at its peak. Confirmed and rejected images get similar answers.
 
 ## Brain terrain against the rest of its own image
 
@@ -119,14 +119,14 @@ Overall -9.8 K with a scatter of 10.9 K. A dusty atmosphere (τ 0.5) makes it wo
 
 | Obliquity | Perihelion | Ice within 1 m, mosaic → night fit | 250 K crossings at 2 cm | mean surface, night fit minus mosaic (K) |
 | --- | --- | --- | --- | --- |
-| 25.19° | Ls 71 | 4% → 12% | 0% → 0% | -3.3 |
+| 25.19° | Ls 71 | 4% → 9% | 0% → 0% | -3.3 |
 | 25.19° | Ls 251 | 0% → 1% | 0% → 0% | -3.1 |
-| 30° | Ls 71 | 41% → 92% | 0% → 0% | -3.7 |
-| 30° | Ls 251 | 19% → 47% | 0% → 0% | -3.2 |
+| 30° | Ls 71 | 63% → 97% | 4% → 0% | -3.7 |
+| 30° | Ls 251 | 57% → 97% | 0% → 0% | -3.2 |
 | 35° | Ls 71 | 76% → 100% | 20% → 3% | -2.9 |
 | 35° | Ls 251 | 67% → 100% | 0% → 0% | -3.4 |
-| 40° | Ls 71 | 87% → 100% | 34% → 3% | -2.7 |
-| 40° | Ls 251 | 93% → 100% | 2% → 0% | -3.0 |
+| 40° | Ls 71 | 77% → 100% | 24% → 3% | -2.7 |
+| 40° | Ls 251 | 68% → 100% | 0% → 0% | -3.0 |
 
 With the inertia that matches THEMIS's nights the ground is colder, ice is stable nearer the surface at more sites, and fewer sites cross 250 K at 2 cm. Which inertia is right for this model is a calibration question that the mosaic alone cannot settle: the freeze-thaw shares in the tables above depend on it.
 

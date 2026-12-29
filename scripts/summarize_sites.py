@@ -83,6 +83,45 @@ def model_table(site: list[dict[str, str]], uniform: list[dict[str, str]], label
     return lines
 
 
+def _share(rows: list[dict[str, str]], labels: dict[str, str], test: str, obl: float, lsp: float, who: str) -> float:
+    pick = [r for r in rows if float(r["obliquity"]) == obl and float(r["ls_perihelion"]) == lsp
+            and BAND[0] <= abs(float(r["lat"])) <= BAND[1] and labels.get(r["name"]) == who]
+    if not pick:
+        return float("nan")
+    if test == "ice":
+        return 100 * float(np.mean([np.nan_to_num(float(r["ice_table_m"]), nan=99.0) <= 1.0 for r in pick]))
+    return 100 * float(np.mean([float(r["cycles_250"]) > 0 for r in pick]))
+
+
+def model_reading(site: list[dict[str, str]], uniform: list[dict[str, str]], labels: dict[str, str]) -> list[str]:
+    """The paragraph under the model table, with its numbers taken from the same runs."""
+    ti = np.median([float(r["thermal_inertia"]) for r in site])
+    alb = np.median([float(r["albedo"]) for r in site])
+    obls = sorted({float(r["obliquity"]) for r in site})
+
+    def first(rows: list[dict[str, str]]) -> str:
+        for o in obls:
+            if _share(rows, labels, "cyc", o, 71.0, "yes") > 0:
+                return f"{o:g}°"
+        return "none of the obliquities run"
+
+    own30, uni30 = _share(site, labels, "ice", 30.0, 71.0, "yes"), _share(uniform, labels, "ice", 30.0, 71.0, "yes")
+    own40, uni40 = _share(site, labels, "cyc", 40.0, 71.0, "yes"), _share(uniform, labels, "cyc", 40.0, 71.0, "yes")
+    rej40 = _share(site, labels, "cyc", 40.0, 71.0, "no")
+    return [
+        f"The measured surfaces have a median thermal inertia of {ti:.0f} and albedo {alb:.2f}, against the grid's "
+        f"250 and 0.25. At 30° obliquity (northern-summer perihelion) ice is within 1 m at {own30:.0f}% of confirmed "
+        f"sites with their own surface and {uni30:.0f}% with the grid's. With the dry Chamberlain & Boynton "
+        "(2007) air the ice table sits near 1 m in these bands, so small changes of surface move sites across "
+        "that line in both directions; which of inertia and albedo does it has not been separated. "
+        "Ice 2 cm down first crosses 250 K at "
+        f"{first(site)} with the sites' own surfaces and at {first(uniform)} with the grid's; at 40° "
+        f"{own40:.0f}% of confirmed sites cross (rejected {rej40:.0f}%) against {uni40:.0f}% with the grid's "
+        "surface, because the measured surfaces keep that ice a few kelvin cooler at its peak. Confirmed and "
+        "rejected images get similar answers.",
+    ]
+
+
 REGIONAL_LABELS = [
     ("weh_mons", "Neutron water-equivalent hydrogen, wt% (Wilson et al. 2018)"),
     ("h2o_grs", "GRS H2O, wt% (Boynton et al. 2007)"),
@@ -187,13 +226,7 @@ def main() -> None:
         "",
         *model_table(site_runs, uniform_runs, labels),
         "",
-        "The measured surfaces are mostly below the grid's thermal inertia of 250 (median about 200) and a little "
-        "darker. Lower inertia lets the annual mean fall and the ice table rise, so ice reaches within 1 m at "
-        "lower obliquity than with the grid's surface (at 30°: about half the sites instead of a sixth), and "
-        "crossings start at 35° rather than 40°. The same surfaces keep the ice 2 cm down 3-5 K cooler at its "
-        "peak, so at 40° fewer sites cross 250 K than with the grid's surface. Confirmed and rejected images get "
-        "similar answers; where they differ (40°, northern-summer perihelion: 30% against 20%) the uniform "
-        "surface shows the same gap, so it comes from where the images are, not from their surfaces.",
+        *model_reading(site_runs, uniform_runs, labels),
     ]
     terrain = ROOT / "data/results/terrain_ti_inside_outside.csv"
     signature = ROOT / "data/results/ice_signature.json"
