@@ -10,7 +10,7 @@ obliquity case:
 The ground below a few metres follows the annual-mean surface temperature, so the obliquity cycle (120 kyr) moves
 it only by the change in that mean. The annual skin depth of ice-cemented ground is reported for reference.
 
-Usage: python scripts/freezing_depth.py [--years 8] [--steps 24] [--ice-depth 0.2] [--bottom 40]
+Usage: python scripts/freezing_depth.py [--years 8] [--steps 24] [--ice-depth 0.8] [--bottom 40]
 Writes data/results/freezing_depth.json (read by scripts/validate_model.py).
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ def deepest_crossing(depth: NDArray[np.float64], tmax: NDArray[np.float64], thre
 
 
 def profile(latitudes: list[float], obliquity: float, ls_perihelion: float, eccentricity: float,
-            ice_depth: float = 0.2, years: int = 8, steps: int = 24, bottom: float = 40.0) -> dict:
+            ice_depth: float = 0.8, years: int = 8, steps: int = 24, bottom: float = 40.0) -> dict:
     """Annual max, mean and swing with depth for ice-cemented ground below ``ice_depth``."""
     lat = np.asarray(latitudes, dtype=float)
     res = run_model(Orbit(obliquity, eccentricity, ls_perihelion),
@@ -82,7 +82,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--years", type=int, default=8)
     ap.add_argument("--steps", type=int, default=24)
-    ap.add_argument("--ice-depth", type=float, default=0.2, help="depth to ice-cemented ground, m (0-2)")
+    ap.add_argument("--ice-depth", type=float, default=0.8, help="depth to ice-cemented ground, m (0-2)")
     ap.add_argument("--bottom", type=float, default=40.0, help="model bottom, m (15-100)")
     a = ap.parse_args()
     check_inputs(LATITUDES, [c[0] for c in CASES.values()], a.bottom)

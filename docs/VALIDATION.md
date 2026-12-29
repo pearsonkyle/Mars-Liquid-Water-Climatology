@@ -156,43 +156,43 @@ the brain terrain bands, so ice-table depths inside the bands are not compared w
 ## How deep the ground freezes and thaws
 
 `scripts/freezing_depth.py` runs the model to 40 m (8 years, ice-cemented
-ground below 0.2 m) at the brain terrain latitudes. The annual skin depth is
+ground below 0.8 m) at the brain terrain latitudes. The annual skin depth is
 4.35 m in ice-cemented ground and 0.91 m in dry
 regolith. Check: between 6 and 12 m the model's annual wave decays as exp(-z/d) of a uniform half-space
 (Carslaw & Jaeger 1959) to within 10% (`tests/test_freezing_depth.py`).
 
 | Case | Lat | Mean surface (K) | 273 K reaches (m) | 250 K reaches (m) | Max at 9 m (K) | Max at 15 m (K) | Swing at 9 / 15 m (K) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| today | 34°N | 215.9 | 0.003 | 0.024 | 215.8 | 215.4 | 0.5 / 0.2 |
-| today | 40°N | 212.1 | 0.001 | 0.022 | 212.4 | 211.8 | 0.7 / 0.2 |
-| today | 45°N | 208.2 | 0.000 | 0.020 | 208.8 | 208.2 | 0.8 / 0.3 |
-| today | 30°S | 215.7 | 0.020 | 0.050 | 216.7 | 216.1 | 0.9 / 0.3 |
-| today | 40°S | 208.9 | 0.019 | 0.049 | 210.7 | 210.0 | 1.2 / 0.4 |
-| today | 49°S | 200.3 | 0.016 | 0.045 | 203.2 | 202.6 | 1.5 / 0.5 |
-| tilt35 | 34°N | 213.9 | 0.005 | 0.027 | 214.5 | 214.0 | 0.8 / 0.3 |
-| tilt35 | 40°N | 209.9 | 0.004 | 0.027 | 211.3 | 210.7 | 1.0 / 0.3 |
-| tilt35 | 45°N | 205.9 | 0.003 | 0.027 | 208.1 | 207.5 | 1.3 / 0.4 |
-| tilt35 | 30°S | 212.5 | 0.022 | 0.056 | 214.6 | 213.9 | 1.2 / 0.4 |
-| tilt35 | 40°S | 205.0 | 0.024 | 0.060 | 208.6 | 208.0 | 1.6 / 0.5 |
-| tilt35 | 49°S | 193.5 | 0.025 | 0.059 | 200.3 | 200.1 | 2.1 / 0.7 |
-| tilt45_peN | 34°N | 203.5 | 0.028 | 0.067 | 209.1 | 208.8 | 1.8 / 0.5 |
-| tilt45_peN | 40°N | 197.7 | 0.031 | 0.072 | 205.3 | 205.3 | 2.0 / 0.6 |
-| tilt45_peN | 45°N | 193.8 | 0.035 | 0.077 | 202.6 | 202.8 | 2.2 / 0.7 |
-| tilt45_peN | 30°S | 213.3 | 0.007 | 0.029 | 214.1 | 213.5 | 0.9 / 0.3 |
-| tilt45_peN | 40°S | 206.2 | 0.005 | 0.030 | 209.3 | 208.6 | 1.5 / 0.5 |
-| tilt45_peN | 49°S | 200.1 | 0.004 | 0.035 | 205.3 | 204.7 | 2.0 / 0.7 |
-| tilt45_peS | 34°N | 211.2 | 0.006 | 0.030 | 212.8 | 212.2 | 1.1 / 0.3 |
-| tilt45_peS | 40°N | 206.3 | 0.005 | 0.030 | 209.6 | 209.2 | 1.4 / 0.5 |
-| tilt45_peS | 45°N | 202.4 | 0.005 | 0.032 | 207.1 | 206.8 | 1.7 / 0.7 |
-| tilt45_peS | 30°S | 207.8 | 0.026 | 0.063 | 211.5 | 210.9 | 1.6 / 0.5 |
-| tilt45_peS | 40°S | 197.7 | 0.031 | 0.072 | 204.8 | 204.6 | 2.2 / 0.7 |
-| tilt45_peS | 49°S | 191.3 | 0.038 | 0.083 | 200.5 | 200.5 | 2.5 / 0.8 |
+| today | 34°N | 215.8 | 0.004 | 0.025 | 215.1 | 214.9 | 0.2 / 0.1 |
+| today | 40°N | 212.0 | 0.002 | 0.023 | 211.5 | 211.3 | 0.2 / 0.1 |
+| today | 45°N | 207.9 | 0.000 | 0.022 | 208.0 | 207.7 | 0.3 / 0.1 |
+| today | 30°S | 215.4 | 0.022 | 0.063 | 216.2 | 216.0 | 0.3 / 0.1 |
+| today | 40°S | 208.3 | 0.022 | 0.067 | 210.3 | 210.1 | 0.4 / 0.1 |
+| today | 49°S | 195.8 | 0.020 | 0.064 | 201.9 | 202.0 | 0.6 / 0.2 |
+| tilt35 | 34°N | 213.6 | 0.005 | 0.030 | 213.8 | 213.6 | 0.3 / 0.1 |
+| tilt35 | 40°N | 209.4 | 0.004 | 0.030 | 210.6 | 210.4 | 0.4 / 0.1 |
+| tilt35 | 45°N | 202.7 | 0.003 | 0.031 | 206.8 | 206.9 | 0.5 / 0.2 |
+| tilt35 | 30°S | 211.9 | 0.026 | 0.081 | 214.2 | 214.1 | 0.5 / 0.1 |
+| tilt35 | 40°S | 200.6 | 0.030 | 0.102 | 207.6 | 207.8 | 0.7 / 0.2 |
+| tilt35 | 49°S | 190.5 | 0.033 | 0.122 | 201.2 | 201.5 | 0.8 / 0.3 |
+| tilt45_peN | 34°N | 199.8 | 0.036 | 0.135 | 209.0 | 209.5 | 0.6 / 0.3 |
+| tilt45_peN | 40°N | 194.7 | 0.044 | 0.179 | 206.2 | 206.9 | 0.7 / 0.4 |
+| tilt45_peN | 45°N | 190.9 | 0.054 | 0.217 | 204.1 | 205.0 | 0.7 / 0.5 |
+| tilt45_peN | 30°S | 212.9 | 0.008 | 0.032 | 213.4 | 213.2 | 0.3 / 0.1 |
+| tilt45_peN | 40°S | 203.8 | 0.006 | 0.036 | 208.7 | 208.7 | 0.6 / 0.2 |
+| tilt45_peN | 49°S | 197.5 | 0.006 | 0.052 | 205.4 | 205.5 | 0.8 / 0.2 |
+| tilt45_peS | 34°N | 209.2 | 0.007 | 0.033 | 211.8 | 211.7 | 0.4 / 0.2 |
+| tilt45_peS | 40°N | 203.8 | 0.006 | 0.036 | 208.9 | 209.1 | 0.5 / 0.3 |
+| tilt45_peS | 45°N | 199.9 | 0.006 | 0.042 | 206.9 | 207.2 | 0.6 / 0.3 |
+| tilt45_peS | 30°S | 203.7 | 0.032 | 0.109 | 210.6 | 210.7 | 0.7 / 0.2 |
+| tilt45_peS | 40°S | 194.6 | 0.044 | 0.177 | 205.8 | 206.2 | 0.8 / 0.3 |
+| tilt45_peS | 49°S | 188.6 | 0.066 | 0.249 | 202.5 | 203.1 | 0.9 / 0.3 |
 
-**Reading it.** 273 K never gets deeper than 3.8 cm and 250 K never deeper than
-8.3 cm, in any case. At 9-15 m the ground stays at 200-217 K with an annual
-swing under 2.5 K, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature
-(by at most 7 K at one latitude across these cases). Freezing and thawing at 9-15 m would need a mean
-surface temperature 56-73 K warmer than any orbital state here gives.
+**Reading it.** 273 K never gets deeper than 6.6 cm and 250 K never deeper than
+24.9 cm, in any case. At 9-15 m the ground stays at 201-216 K with an annual
+swing of at most 0.9 K at 9 m, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature
+(by at most 6 K at one latitude across these cases). Freezing and thawing at 9-15 m would need a mean
+surface temperature 57-72 K warmer than any orbital state here gives.
 
 **Not validated.** Geothermal heat flow and latent heat at the freezing front are not in the model; a
 heat flow of 20-30 mW/m² (Parro et al. 2017) warms 15 m by well under 1 K, so neither changes the result.

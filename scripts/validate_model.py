@@ -228,7 +228,7 @@ def freezing_depth_section(path: Path) -> str:
         "",
         f"**Reading it.** 273 K never gets deeper than {100 * d273:.1f} cm and 250 K never deeper than",
         f"{100 * d250:.1f} cm, in any case. At 9-15 m the ground stays at {min(t9):.0f}-{max(t9):.0f} K with an annual",
-        "swing under 2.5 K, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature",
+        f"swing of at most {max(r['swing_9m_K'] for r in data['rows']):.1f} K at 9 m, and the 120 kyr obliquity cycle only moves it with the annual-mean surface temperature",
         f"(by at most {shift:.0f} K at one latitude across these cases). Freezing and thawing at 9-15 m would need a mean",
         f"surface temperature {273 - max(t9):.0f}-{273 - min(t9):.0f} K warmer than any orbital state here gives.",
         "",
